@@ -20,6 +20,197 @@ subtitle: "Exponential, Weibull and AFT models: when assuming a shape for the ha
 This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
 :::
 
+## Course quiz: Chapter 5: Parametric regression models {#q5 .topic flag="keyq"}
+
+The course's own quiz, verbatim. Parametric survival models, hazard shapes and graphical checks, comparison with Cox regression, and interpretation of accelerated failure time models. Reading: Collett (2023), §5.1–5.13. The explanations are written for this app.
+
+:::: {.quiz}
+A log-cumulative hazard plot against log time is approximately a straight line. What does this suggest?
+
+- The survival times must follow an exponential distribution.
+- **A Weibull model is plausible, although the plot does not prove that it fits.**
+- The proportional hazards assumption has been established.
+- The survival times cannot be censored.
+
+::: {.exp}
+A straight line in this plot is what a Weibull model predicts, so Weibull is plausible. A plot cannot prove the fit, and an exponential model would additionally need slope 1.
+:::
+::::
+
+:::: {.quiz}
+Under an accelerated failure time model, what is the interpretation of the time ratio phi?
+
+- The shape parameter of the Weibull distribution.
+- The hazard ratio between the two groups.
+- **The median survival time of the new treatment is phi times that of the standard treatment.**
+- The probability of surviving beyond time t.
+
+::: {.exp}
+The time ratio stretches the time scale: any percentile of survival time, including the median, is phi times that of the reference.
+:::
+::::
+
+:::: {.quiz}
+A hazard is expected to rise after an intervention and then fall. Which statement about possible models is correct?
+
+- An exponential model can capture this pattern because its hazard is constant.
+- **A lognormal model or a suitable log-logistic model can describe such a pattern.**
+- A Weibull model can capture the rise and fall by choosing a suitable shape parameter.
+- All parametric survival models require a monotonic hazard.
+
+::: {.exp}
+Lognormal and log-logistic hazards can rise and then fall. Exponential (constant) and Weibull (monotonic) hazards cannot.
+:::
+::::
+
+:::: {.quiz}
+A Weibull AFT model fitted with survreg gives a treatment coefficient of -0.69. What does exp(-0.69) approximately represent?
+
+- A hazard ratio of 0.5 for treatment versus control.
+- The probability that a treated patient survives for 0.5 time units.
+- The proportion of patients who experience the event.
+- **A time ratio of 0.5: the estimated median survival time is about half that of the control group.**
+
+::: {.exp}
+In survreg the coefficient is on the log-time scale, so exp(-0.69) = 0.5 is a time ratio: times are halved. (The HR in a Weibull model is TR to the power -shape.)
+:::
+::::
+
+:::: {.quiz}
+A Cox model and a Weibull proportional hazards model give similar estimates, but the Weibull standard errors are smaller. How should the models be considered?
+
+- Always choose the Weibull model, because smaller standard errors prove it is correct.
+- **Consider the Weibull model if its assumptions are plausible, while also considering the analysis aim and model diagnostics.**
+- Reject both models because their standard errors differ.
+- Always choose the Cox model, because parametric models cannot estimate hazard ratios.
+
+::: {.exp}
+Smaller standard errors are the gain from a correct parametric assumption, not proof of it. Check the fit and think about the aim.
+:::
+::::
+
+:::: {.quiz}
+A Weibull model is fitted with shape parameter gamma = 0.6. What does this say about the hazard?
+
+- The hazard increases monotonically with time.
+- **The hazard decreases monotonically with time.**
+- The hazard is constant over time.
+- The hazard first rises and then falls.
+
+::: {.exp}
+Shape below 1 gives a monotonically decreasing hazard; above 1 increasing; exactly 1 constant (exponential).
+:::
+::::
+
+:::: {.quiz}
+A fitted Weibull curve follows the Kaplan–Meier curve reasonably closely during follow-up. What is a reasonable conclusion?
+
+- The Kaplan–Meier curve proves the hazard is constant.
+- The agreement proves the Weibull model is correct at all times.
+- Extrapolation beyond follow-up requires no assumptions about the hazard.
+- **The comparison supports the model as a possible description, but agreement in a sparse tail is uncertain.**
+
+::: {.exp}
+Agreement during follow-up supports the model, but few people remain in the tail, so agreement there is uncertain and extrapolation needs assumptions.
+:::
+::::
+
+## Course quiz: Chapter 7: Model checking in parametric models {#q7 .topic flag="keyq"}
+
+The course's own quiz, verbatim. Cox–Snell residuals, comparisons of fitted and Kaplan–Meier curves, influential observations, and uncertainty in model assessment. Reading: Collett (2023), §7.1.2, §7.2.4, §7.3–7.4. The explanations are written for this app.
+
+:::: {.quiz}
+A parametric survival model fits well. What pattern is expected in a plot of the estimated cumulative hazard of the Cox–Snell residuals against the residuals?
+
+- **Approximately a straight line through the origin with slope 1.**
+- A bell-shaped curve centred at 0.
+- A horizontal line at 1.
+- A straight line with slope 0.5.
+
+::: {.exp}
+If the model fits, Cox–Snell residuals behave like a (censored) sample from a unit exponential, whose cumulative hazard is the line y = x.
+:::
+::::
+
+:::: {.quiz}
+Why are the original event indicators retained when constructing a Cox–Snell residual plot?
+
+- To ensure that every residual is treated as an observed event.
+- To force the residuals to have a normal distribution.
+- Because censoring changes a Weibull model into a Cox model.
+- **Because a censored event time produces a censored residual.**
+
+::: {.exp}
+A censored survival time means the residual is also only a lower bound, so it must be treated as censored.
+:::
+::::
+
+:::: {.quiz}
+At a particular residual value, the estimated cumulative hazard of the Cox–Snell residuals lies above the line y = x. What does this mean at that point?
+
+- **The estimated residual cumulative hazard is higher than that of the unit exponential reference.**
+- The fitted model has been proven incorrect.
+- No patient is censored at that residual value.
+- The estimated residual cumulative hazard is lower than that of the unit exponential reference.
+
+::: {.exp}
+Above the line means the residuals accumulate hazard faster than the unit exponential reference at that point; a single point does not prove the model wrong.
+:::
+::::
+
+:::: {.quiz}
+The fitted survival curve is close to the Kaplan–Meier estimate throughout the observed follow-up. What is a reasonable interpretation?
+
+- **The model is a plausible summary of the observed data, but agreement does not prove that the model is correct.**
+- The hazard must be constant.
+- The agreement proves that the fitted distribution is correct at all times.
+- The model can be extrapolated without additional assumptions.
+
+::: {.exp}
+Close agreement makes the model a plausible summary of the observed data, but it does not prove the distribution is correct.
+:::
+::::
+
+:::: {.quiz}
+What is the difference between an influential observation and an observation with a large residual?
+
+- A large residual measures how much the estimate changes when a patient is omitted; influence measures censoring.
+- They are identical: every large residual must have a large effect on every coefficient.
+- Influence can only be assessed in Cox models.
+- **Influence concerns how much fitted estimates change when the observation is omitted; a large residual indicates the observation is poorly described by the model.**
+
+::: {.exp}
+A residual measures how badly one observation is fitted; influence measures how much the estimates change when it is left out. They need not go together.
+:::
+::::
+
+:::: {.quiz}
+A treatment hazard ratio is 0.36 (95% CI 0.10–1.28) in the full model and 0.49 (95% CI 0.12–2.05) after omitting one patient. What is an appropriate assessment?
+
+- The two estimates are independent, so overlapping intervals formally test whether the change is significant.
+- **The estimate changes and both intervals are wide; investigate the observation and consider the clinical relevance of the change.**
+- The overlapping intervals prove that the patient has no influence.
+- The patient must be removed because the estimate changed.
+
+::: {.exp}
+Overlapping intervals are not a formal test. The estimate moves and both intervals are wide: investigate the patient and judge whether the change matters clinically.
+:::
+::::
+
+:::: {.quiz}
+Why should predicted survival beyond the observed follow-up be interpreted cautiously, even when the fitted curve agrees with Kaplan–Meier during follow-up?
+
+- Kaplan–Meier estimates uniquely determine the survival curve at all later times.
+- A good fit during follow-up guarantees a good fit beyond it.
+- **The predictions depend on assumptions about the unobserved tail of the survival distribution.**
+- Parametric models cannot estimate survival probabilities.
+
+::: {.exp}
+Agreement during follow-up says nothing about the unobserved tail; predictions there rest on the model's assumptions.
+:::
+::::
+
+
 ### Planned content
 
 - Why assume a distribution: smooth curves, extrapolation, efficiency, and the price if the shape is wrong

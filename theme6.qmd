@@ -20,6 +20,102 @@ subtitle: "Models between the Cox model and the fully parametric ones"
 This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
 :::
 
+## Course quiz: Chapter 6: Flexible parametric models {#q6 .topic flag="keyq"}
+
+The course's own quiz, verbatim. Piecewise exponential hazards, flexible spline models, comparison using AIC, and interpretation of hazard ratios and survival curves. Reading: Collett (2023), §6.1–6.4. The explanations are written for this app.
+
+:::: {.quiz}
+What does a piecewise exponential model assume about the baseline hazard?
+
+- It must be a smooth curve that never changes direction.
+- **It is constant within each specified time interval but can change between intervals.**
+- It is the same as the survival probability.
+- It is constant over the whole follow-up period.
+
+::: {.exp}
+The baseline hazard is a step function: constant within each interval, free to jump between intervals.
+:::
+::::
+
+:::: {.quiz}
+A flexible parametric model has a spline baseline hazard and assumes proportional hazards for treatment. What can change over time?
+
+- Both hazards must be constant over time.
+- The treatment hazard ratio must change, while the baseline hazard stays constant.
+- Neither survival probabilities nor hazards can change.
+- **The baseline hazard can change, while the treatment hazard ratio remains constant.**
+
+::: {.exp}
+Under proportional hazards the baseline hazard (spline) can take any shape over time, while the hazard ratio stays constant.
+:::
+::::
+
+:::: {.quiz}
+A Royston-Parmar model for the log-cumulative hazard is fitted with zero internal knots. Which model is this equivalent to?
+
+- Log-logistic
+- **Weibull**
+- Exponential
+- Gompertz
+
+::: {.exp}
+With no internal knots, the log-cumulative hazard is linear in log t, which is exactly the Weibull model.
+:::
+::::
+
+:::: {.quiz}
+The estimated event hazard rises to a peak and then falls. Which statement is correct?
+
+- The pattern proves that treatment hazards are not proportional.
+- A Weibull model can capture this pattern by choosing a suitable shape parameter.
+- An exponential model can capture this pattern because its hazard is constant.
+- **A sufficiently flexible spline-based model may describe this pattern; the Weibull hazard is monotonic.**
+
+::: {.exp}
+A Weibull hazard can only rise or only fall. A spline on the log-cumulative hazard is flexible enough for a peak.
+:::
+::::
+
+:::: {.quiz}
+Models with one and three internal knots have AIC values 5147.9 and 5146.1, respectively. What is a reasonable interpretation?
+
+- **The three-knot model has the lower AIC, but the small difference does not prove it is correct.**
+- The one-knot model has the lower AIC and must be correct.
+- AIC cannot compare models with different numbers of parameters.
+- The three-knot model is certainly correct because it has more parameters.
+
+::: {.exp}
+Lower AIC is better, but a difference of about 2 is small, and AIC ranks models; it never proves one is correct.
+:::
+::::
+
+:::: {.quiz}
+A flexible proportional hazards model gives a treatment hazard ratio of 0.70 (95% CI 0.55–0.89). How should this be interpreted?
+
+- Exactly 70% of treated patients will experience the event.
+- The confidence interval proves that the model assumptions hold.
+- **The treatment group has an estimated 30% lower hazard than the reference group, with uncertainty described by the interval.**
+- The probability of the event is reduced by exactly 30% at every time.
+
+::: {.exp}
+HR 0.70 means a 30% lower hazard at any time, not a 30% lower probability of the event; the CI shows the uncertainty.
+:::
+::::
+
+:::: {.quiz}
+A fitted flexible model follows the Kaplan–Meier curve closely during follow-up. Why should its predictions beyond follow-up still be interpreted cautiously?
+
+- Close agreement proves that the same fit will continue indefinitely.
+- **Predictions in the unobserved tail depend on modelling assumptions that the observed data cannot directly verify.**
+- The Kaplan–Meier estimate determines the survival curve after the last observation.
+- A spline model cannot produce a survival probability.
+
+::: {.exp}
+Beyond the last observation there are no data to check the curve: the prediction rests only on the model's assumptions.
+:::
+::::
+
+
 ### Planned content
 
 - Piecewise exponential model: a constant hazard within each interval, and the link to Poisson regression

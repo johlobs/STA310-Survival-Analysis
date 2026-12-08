@@ -312,8 +312,15 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#q5" id="toc-q5" class="nav-link active" data-scroll-target="#q5">Course quiz: Chapter 5: Parametric regression models</a></li>
+  <li><a href="#q7" id="toc-q7" class="nav-link" data-scroll-target="#q7">Course quiz: Chapter 7: Model checking in parametric models</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -358,6 +365,111 @@ ul.task-list li input[type="checkbox"] {
 <p>This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.</p>
 </div>
 </div>
+<section id="q5" class="level2 topic" data-flag="keyq">
+<h2 class="topic anchored" data-flag="keyq" data-anchor-id="q5">Course quiz: Chapter 5: Parametric regression models</h2>
+<p>The course’s own quiz, verbatim. Parametric survival models, hazard shapes and graphical checks, comparison with Cox regression, and interpretation of accelerated failure time models. Reading: Collett (2023), §5.1–5.13. The explanations are written for this app.</p>
+<div class="sta310-quiz" data-question="A log-cumulative hazard plot against log time is approximately a straight line. What does this suggest?">
+  <div class="q-opt" data-correct="false">The survival times must follow an exponential distribution.</div>
+  <div class="q-opt" data-correct="true">A Weibull model is plausible, although the plot does not prove that it fits.</div>
+  <div class="q-opt" data-correct="false">The proportional hazards assumption has been established.</div>
+  <div class="q-opt" data-correct="false">The survival times cannot be censored.</div>
+  <div class="q-exp">A straight line in this plot is what a Weibull model predicts, so Weibull is plausible. A plot cannot prove the fit, and an exponential model would additionally need slope 1.</div>
+</div>
+<div class="sta310-quiz" data-question="Under an accelerated failure time model, what is the interpretation of the time ratio phi?">
+  <div class="q-opt" data-correct="false">The shape parameter of the Weibull distribution.</div>
+  <div class="q-opt" data-correct="false">The hazard ratio between the two groups.</div>
+  <div class="q-opt" data-correct="true">The median survival time of the new treatment is phi times that of the standard treatment.</div>
+  <div class="q-opt" data-correct="false">The probability of surviving beyond time t.</div>
+  <div class="q-exp">The time ratio stretches the time scale: any percentile of survival time, including the median, is phi times that of the reference.</div>
+</div>
+<div class="sta310-quiz" data-question="A hazard is expected to rise after an intervention and then fall. Which statement about possible models is correct?">
+  <div class="q-opt" data-correct="false">An exponential model can capture this pattern because its hazard is constant.</div>
+  <div class="q-opt" data-correct="true">A lognormal model or a suitable log-logistic model can describe such a pattern.</div>
+  <div class="q-opt" data-correct="false">A Weibull model can capture the rise and fall by choosing a suitable shape parameter.</div>
+  <div class="q-opt" data-correct="false">All parametric survival models require a monotonic hazard.</div>
+  <div class="q-exp">Lognormal and log-logistic hazards can rise and then fall. Exponential (constant) and Weibull (monotonic) hazards cannot.</div>
+</div>
+<div class="sta310-quiz" data-question="A Weibull AFT model fitted with survreg gives a treatment coefficient of -0.69. What does exp(-0.69) approximately represent?">
+  <div class="q-opt" data-correct="false">A hazard ratio of 0.5 for treatment versus control.</div>
+  <div class="q-opt" data-correct="false">The probability that a treated patient survives for 0.5 time units.</div>
+  <div class="q-opt" data-correct="false">The proportion of patients who experience the event.</div>
+  <div class="q-opt" data-correct="true">A time ratio of 0.5: the estimated median survival time is about half that of the control group.</div>
+  <div class="q-exp">In survreg the coefficient is on the log-time scale, so exp(-0.69) = 0.5 is a time ratio: times are halved. (The HR in a Weibull model is TR to the power -shape.)</div>
+</div>
+<div class="sta310-quiz" data-question="A Cox model and a Weibull proportional hazards model give similar estimates, but the Weibull standard errors are smaller. How should the models be considered?">
+  <div class="q-opt" data-correct="false">Always choose the Weibull model, because smaller standard errors prove it is correct.</div>
+  <div class="q-opt" data-correct="true">Consider the Weibull model if its assumptions are plausible, while also considering the analysis aim and model diagnostics.</div>
+  <div class="q-opt" data-correct="false">Reject both models because their standard errors differ.</div>
+  <div class="q-opt" data-correct="false">Always choose the Cox model, because parametric models cannot estimate hazard ratios.</div>
+  <div class="q-exp">Smaller standard errors are the gain from a correct parametric assumption, not proof of it. Check the fit and think about the aim.</div>
+</div>
+<div class="sta310-quiz" data-question="A Weibull model is fitted with shape parameter gamma = 0.6. What does this say about the hazard?">
+  <div class="q-opt" data-correct="false">The hazard increases monotonically with time.</div>
+  <div class="q-opt" data-correct="true">The hazard decreases monotonically with time.</div>
+  <div class="q-opt" data-correct="false">The hazard is constant over time.</div>
+  <div class="q-opt" data-correct="false">The hazard first rises and then falls.</div>
+  <div class="q-exp">Shape below 1 gives a monotonically decreasing hazard; above 1 increasing; exactly 1 constant (exponential).</div>
+</div>
+<div class="sta310-quiz" data-question="A fitted Weibull curve follows the Kaplan–Meier curve reasonably closely during follow-up. What is a reasonable conclusion?">
+  <div class="q-opt" data-correct="false">The Kaplan–Meier curve proves the hazard is constant.</div>
+  <div class="q-opt" data-correct="false">The agreement proves the Weibull model is correct at all times.</div>
+  <div class="q-opt" data-correct="false">Extrapolation beyond follow-up requires no assumptions about the hazard.</div>
+  <div class="q-opt" data-correct="true">The comparison supports the model as a possible description, but agreement in a sparse tail is uncertain.</div>
+  <div class="q-exp">Agreement during follow-up supports the model, but few people remain in the tail, so agreement there is uncertain and extrapolation needs assumptions.</div>
+</div>
+</section>
+<section id="q7" class="level2 topic" data-flag="keyq">
+<h2 class="topic anchored" data-flag="keyq" data-anchor-id="q7">Course quiz: Chapter 7: Model checking in parametric models</h2>
+<p>The course’s own quiz, verbatim. Cox–Snell residuals, comparisons of fitted and Kaplan–Meier curves, influential observations, and uncertainty in model assessment. Reading: Collett (2023), §7.1.2, §7.2.4, §7.3–7.4. The explanations are written for this app.</p>
+<div class="sta310-quiz" data-question="A parametric survival model fits well. What pattern is expected in a plot of the estimated cumulative hazard of the Cox–Snell residuals against the residuals?">
+  <div class="q-opt" data-correct="true">Approximately a straight line through the origin with slope 1.</div>
+  <div class="q-opt" data-correct="false">A bell-shaped curve centred at 0.</div>
+  <div class="q-opt" data-correct="false">A horizontal line at 1.</div>
+  <div class="q-opt" data-correct="false">A straight line with slope 0.5.</div>
+  <div class="q-exp">If the model fits, Cox–Snell residuals behave like a (censored) sample from a unit exponential, whose cumulative hazard is the line y = x.</div>
+</div>
+<div class="sta310-quiz" data-question="Why are the original event indicators retained when constructing a Cox–Snell residual plot?">
+  <div class="q-opt" data-correct="false">To ensure that every residual is treated as an observed event.</div>
+  <div class="q-opt" data-correct="false">To force the residuals to have a normal distribution.</div>
+  <div class="q-opt" data-correct="false">Because censoring changes a Weibull model into a Cox model.</div>
+  <div class="q-opt" data-correct="true">Because a censored event time produces a censored residual.</div>
+  <div class="q-exp">A censored survival time means the residual is also only a lower bound, so it must be treated as censored.</div>
+</div>
+<div class="sta310-quiz" data-question="At a particular residual value, the estimated cumulative hazard of the Cox–Snell residuals lies above the line y = x. What does this mean at that point?">
+  <div class="q-opt" data-correct="true">The estimated residual cumulative hazard is higher than that of the unit exponential reference.</div>
+  <div class="q-opt" data-correct="false">The fitted model has been proven incorrect.</div>
+  <div class="q-opt" data-correct="false">No patient is censored at that residual value.</div>
+  <div class="q-opt" data-correct="false">The estimated residual cumulative hazard is lower than that of the unit exponential reference.</div>
+  <div class="q-exp">Above the line means the residuals accumulate hazard faster than the unit exponential reference at that point; a single point does not prove the model wrong.</div>
+</div>
+<div class="sta310-quiz" data-question="The fitted survival curve is close to the Kaplan–Meier estimate throughout the observed follow-up. What is a reasonable interpretation?">
+  <div class="q-opt" data-correct="true">The model is a plausible summary of the observed data, but agreement does not prove that the model is correct.</div>
+  <div class="q-opt" data-correct="false">The hazard must be constant.</div>
+  <div class="q-opt" data-correct="false">The agreement proves that the fitted distribution is correct at all times.</div>
+  <div class="q-opt" data-correct="false">The model can be extrapolated without additional assumptions.</div>
+  <div class="q-exp">Close agreement makes the model a plausible summary of the observed data, but it does not prove the distribution is correct.</div>
+</div>
+<div class="sta310-quiz" data-question="What is the difference between an influential observation and an observation with a large residual?">
+  <div class="q-opt" data-correct="false">A large residual measures how much the estimate changes when a patient is omitted; influence measures censoring.</div>
+  <div class="q-opt" data-correct="false">They are identical: every large residual must have a large effect on every coefficient.</div>
+  <div class="q-opt" data-correct="false">Influence can only be assessed in Cox models.</div>
+  <div class="q-opt" data-correct="true">Influence concerns how much fitted estimates change when the observation is omitted; a large residual indicates the observation is poorly described by the model.</div>
+  <div class="q-exp">A residual measures how badly one observation is fitted; influence measures how much the estimates change when it is left out. They need not go together.</div>
+</div>
+<div class="sta310-quiz" data-question="A treatment hazard ratio is 0.36 (95% CI 0.10–1.28) in the full model and 0.49 (95% CI 0.12–2.05) after omitting one patient. What is an appropriate assessment?">
+  <div class="q-opt" data-correct="false">The two estimates are independent, so overlapping intervals formally test whether the change is significant.</div>
+  <div class="q-opt" data-correct="true">The estimate changes and both intervals are wide; investigate the observation and consider the clinical relevance of the change.</div>
+  <div class="q-opt" data-correct="false">The overlapping intervals prove that the patient has no influence.</div>
+  <div class="q-opt" data-correct="false">The patient must be removed because the estimate changed.</div>
+  <div class="q-exp">Overlapping intervals are not a formal test. The estimate moves and both intervals are wide: investigate the patient and judge whether the change matters clinically.</div>
+</div>
+<div class="sta310-quiz" data-question="Why should predicted survival beyond the observed follow-up be interpreted cautiously, even when the fitted curve agrees with Kaplan–Meier during follow-up?">
+  <div class="q-opt" data-correct="false">Kaplan–Meier estimates uniquely determine the survival curve at all later times.</div>
+  <div class="q-opt" data-correct="false">A good fit during follow-up guarantees a good fit beyond it.</div>
+  <div class="q-opt" data-correct="true">The predictions depend on assumptions about the unobserved tail of the survival distribution.</div>
+  <div class="q-opt" data-correct="false">Parametric models cannot estimate survival probabilities.</div>
+  <div class="q-exp">Agreement during follow-up says nothing about the unobserved tail; predictions there rest on the model’s assumptions.</div>
+</div>
 <section id="planned-content" class="level3">
 <h3 class="anchored" data-anchor-id="planned-content">Planned content</h3>
 <ul>
@@ -369,6 +481,7 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -757,6 +870,102 @@ window.STA310_TOPICS = [
   "page": "theme4.html",
 
   "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "q5",
+
+  "title": "Course quiz: Chapter 5: Parametric regression models",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q7",
+
+  "title": "Course quiz: Chapter 7: Model checking in parametric models",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q6",
+
+  "title": "Course quiz: Chapter 6: Flexible parametric models",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q8",
+
+  "title": "Course quiz: Chapter 8: Time-dependent variables",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q10",
+
+  "title": "Course quiz: Chapter 10: Frailty models",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q13",
+
+  "title": "Course quiz: Chapter 13: Multiple events and event history modelling",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "keyq"
 
  }
 
@@ -3077,178 +3286,351 @@ window.STA310_TOPICS = [
 <script>window.STA310_EPISODES = [{"id": "lecture1", "title": "Lecture 1 · The people who left early", "minutes": 17}];</script>
 
 <script>
+
 /* Podcast player for STA310.
+
    Reads window.STA310_EPISODES (written by build_podcast.py) and:
+
    1. on lectureN pages with an episode, adds a player under the title,
+
    2. on podcast.qmd (<div id="sta310-podcast">), lists all episodes with "play all".
+
    Plain <audio> keeps playing with the phone screen off; Media Session adds
+
    lock-screen title and skip buttons. Position is saved per episode. */
+
 (function () {
+
   'use strict';
 
+
+
   var EPISODES = window.STA310_EPISODES || [];
+
   var POS_KEY = 'sta310_podcast_pos';
+
   var RATE_KEY = 'sta310_podcast_rate';
+
   if (!EPISODES.length) return;
 
+
+
   function loadPositions() {
+
     try { return JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { return {}; }
+
   }
+
   function savePosition(id, seconds, done) {
+
     var all = loadPositions();
+
     all[id] = done ? -1 : Math.floor(seconds);
+
     localStorage.setItem(POS_KEY, JSON.stringify(all));
+
   }
+
   function src(ep) { return 'podcast/' + ep.id + '.mp3'; }
 
+
+
   /* Builds one player. queue = episodes to play in order; index = start. */
+
   function makePlayer(container, queue, index, onChange) {
+
     var current = index;
+
     var wrap = document.createElement('div');
+
     wrap.className = 'podcast-player';
+
     wrap.innerHTML =
+
       '<div class="podcast-head"><span class="podcast-icon">🎧</span>' +
+
       '<span class="podcast-title"></span></div>' +
+
       '<audio controls preload="metadata"></audio>' +
+
       '<div class="podcast-controls">' +
+
       '<button type="button" data-skip="-15">−15 s</button>' +
+
       '<button type="button" data-skip="30">+30 s</button>' +
+
       '<span class="podcast-rates"></span>' +
+
       '<a class="podcast-download" download>Download mp3</a>' +
+
       '</div>';
+
     container.appendChild(wrap);
 
+
+
     var audio = wrap.querySelector('audio');
+
     var titleEl = wrap.querySelector('.podcast-title');
+
     var download = wrap.querySelector('.podcast-download');
+
     var rates = wrap.querySelector('.podcast-rates');
+
     var rate = parseFloat(localStorage.getItem(RATE_KEY)) || 1;
 
+
+
     [1, 1.25, 1.5, 1.75].forEach(function (r) {
+
       var b = document.createElement('button');
+
       b.type = 'button';
+
       b.textContent = r + '×';
+
       b.dataset.rate = r;
+
       rates.appendChild(b);
+
     });
+
     function showRate() {
+
       rates.querySelectorAll('button').forEach(function (b) {
+
         b.classList.toggle('active', parseFloat(b.dataset.rate) === rate);
+
       });
+
       audio.playbackRate = rate;
+
     }
+
+
 
     function load(i, autoplay) {
+
       current = i;
+
       var ep = queue[i];
+
       titleEl.textContent = ep.title + ' (' + ep.minutes + ' min)';
+
       audio.src = src(ep);
+
       download.href = src(ep);
+
       var saved = loadPositions()[ep.id];
+
       audio.addEventListener('loadedmetadata', function once() {
+
         audio.removeEventListener('loadedmetadata', once);
+
         if (saved > 0 && saved < audio.duration - 5) audio.currentTime = saved;
+
         showRate();
+
       });
+
       if ('mediaSession' in navigator) {
+
         navigator.mediaSession.metadata = new MediaMetadata({
+
           title: ep.title, artist: 'STA310 study podcast', album: 'STA310 Molecular Epidemiology'
+
         });
+
       }
+
       if (autoplay) audio.play();
+
       if (onChange) onChange(i);
+
     }
+
+
 
     wrap.querySelectorAll('[data-skip]').forEach(function (b) {
+
       b.addEventListener('click', function () {
+
         audio.currentTime = Math.max(0, audio.currentTime + parseFloat(b.dataset.skip));
+
       });
+
     });
+
     rates.addEventListener('click', function (e) {
+
       if (!e.target.dataset.rate) return;
+
       rate = parseFloat(e.target.dataset.rate);
+
       localStorage.setItem(RATE_KEY, rate);
+
       showRate();
+
     });
+
+
 
     var lastSave = 0;
+
     audio.addEventListener('timeupdate', function () {
+
       if (Date.now() - lastSave > 5000) {
+
         lastSave = Date.now();
+
         savePosition(queue[current].id, audio.currentTime, false);
+
       }
+
     });
+
     audio.addEventListener('pause', function () {
+
       savePosition(queue[current].id, audio.currentTime, false);
+
     });
+
     audio.addEventListener('ended', function () {
+
       savePosition(queue[current].id, 0, true);
+
       if (current + 1 < queue.length) load(current + 1, true);
+
     });
+
+
 
     if ('mediaSession' in navigator) {
+
       var ms = navigator.mediaSession;
+
       ms.setActionHandler('play', function () { audio.play(); });
+
       ms.setActionHandler('pause', function () { audio.pause(); });
+
       ms.setActionHandler('seekbackward', function () { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+
       ms.setActionHandler('seekforward', function () { audio.currentTime += 30; });
+
       ms.setActionHandler('previoustrack', queue.length > 1 ? function () {
+
         if (current > 0) load(current - 1, true);
+
       } : null);
+
       ms.setActionHandler('nexttrack', queue.length > 1 ? function () {
+
         if (current + 1 < queue.length) load(current + 1, true);
+
       } : null);
+
     }
+
+
 
     load(index, false);
+
     return { load: load };
+
   }
 
+
+
   document.addEventListener('DOMContentLoaded', function () {
+
     /* 1. Lecture pages */
+
     var page = location.pathname.split('/').pop().replace('.html', '');
+
     var mine = EPISODES.filter(function (e) { return e.id === page; });
+
     var header = document.querySelector('#title-block-header');
+
     if (mine.length && header) {
+
       var box = document.createElement('div');
+
       box.className = 'podcast-box';
+
       header.after(box);
+
       makePlayer(box, mine, 0);
+
       var note = document.createElement('p');
+
       note.className = 'podcast-note';
+
       note.innerHTML = 'Two-host audio summary of this page (AI-written script, synthetic voices). ' +
+
         'All episodes: <a href="podcast.html">Podcast</a>.';
+
       box.appendChild(note);
+
     }
+
+
 
     /* 2. Podcast page */
+
     var list = document.getElementById('sta310-podcast');
+
     if (!list) return;
+
     var playerBox = document.createElement('div');
+
     list.appendChild(playerBox);
+
     var ol = document.createElement('ol');
+
     ol.className = 'podcast-list';
+
     list.appendChild(ol);
+
     var positions = loadPositions();
+
     var player;
 
+
+
     function mark(i) {
+
       ol.querySelectorAll('li').forEach(function (li, j) { li.classList.toggle('playing', i === j); });
+
     }
+
     EPISODES.forEach(function (ep, i) {
+
       var li = document.createElement('li');
+
       var p = positions[ep.id];
+
       var status = p === -1 ? ' ✓' : (p > 0 ? ' · started' : '');
+
       li.innerHTML = '<button type="button">▶</button> <span>' + ep.title +
+
         '</span> <span class="podcast-meta">' + ep.minutes + ' min' + status + '</span>';
+
       li.querySelector('button').addEventListener('click', function () { player.load(i, true); });
+
       ol.appendChild(li);
+
     });
+
     var firstUnfinished = EPISODES.findIndex(function (ep) { return positions[ep.id] !== -1; });
+
     player = makePlayer(playerBox, EPISODES, firstUnfinished < 0 ? 0 : firstUnfinished, mark);
+
   });
+
 })();
+
 </script>
+
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

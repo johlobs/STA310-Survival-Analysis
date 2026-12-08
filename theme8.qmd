@@ -20,6 +20,171 @@ subtitle: "Several events per person, and unmeasured differences between people 
 This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
 :::
 
+## Course quiz: Chapter 10: Frailty models {#q10 .topic flag="keyq"}
+
+The course's own quiz, verbatim. Shared frailty for clustered and recurrent-event data, conditional hazard ratios and cluster-robust standard errors. Reading: Collett (2023), §10.1.3, §10.3, §10.7. The explanations are written for this app.
+
+:::: {.quiz}
+Two kidneys from one donor are transplanted into different recipients. What does a shared donor frailty represent?
+
+- **An unobserved donor effect common to both recipients.**
+- A separate observed covariate for each recipient.
+- A fixed change in follow-up time.
+- The number of kidneys transplanted.
+
+::: {.exp}
+The frailty is an unobserved, random donor effect shared by both recipients, which makes their failure times correlated.
+:::
+::::
+
+:::: {.quiz}
+In a shared frailty model, what does a donor frailty of 1.4 imply?
+
+- The hazard ratio for age is 1.4.
+- **The hazard is 40% higher than for frailty 1, at the same covariate values.**
+- Both recipients will experience failure at the same time.
+- The probability of failure is 40% higher at every time.
+
+::: {.exp}
+Frailty multiplies the hazard: 1.4 means a 40% higher hazard than frailty 1 for the same covariates. It is not a probability.
+:::
+::::
+
+:::: {.quiz}
+What does a treatment hazard ratio from a shared frailty model compare?
+
+- Treatment groups regardless of frailty, as an absolute risk difference.
+- The frailty variances of the treatment groups.
+- Only people who have already experienced the event.
+- **People with the same frailty and other covariates, at the same time.**
+
+::: {.exp}
+The HR from a frailty model is conditional: it compares people with the same frailty and covariates at the same time.
+:::
+::::
+
+:::: {.quiz}
+What changes when cluster-robust standard errors are added to the same Cox model?
+
+- The model estimates a frailty for each cluster.
+- **The coefficient estimates stay the same, while their standard errors may change.**
+- The event times are assumed independent within clusters.
+- The coefficients must change and the standard errors stay the same.
+
+::: {.exp}
+Robust (sandwich) standard errors change only the uncertainty; the coefficient estimates are the same as in the ordinary Cox model.
+:::
+::::
+
+:::: {.quiz}
+A population hazard declines over time. Which explanation is possible?
+
+- Every conditional hazard must decline by the same amount.
+- The probability of survival must increase.
+- **Higher-risk members leave the risk set earlier, even if their conditional hazards are constant.**
+- Frailty has been proven to be absent.
+
+::: {.exp}
+Selection: the frailest die first, so those still at risk are more robust, and the population hazard falls even if each person's hazard is constant.
+:::
+::::
+
+:::: {.quiz}
+Why might the estimated variances from gamma and Gaussian shared frailty models differ?
+
+- Gaussian frailty assumes no between-cluster variation.
+- Both models must produce identical variances.
+- A different variance always proves one model is wrong.
+- **The models use different distributions and variance scales.**
+
+::: {.exp}
+Gamma and Gaussian (log-normal) frailty use different distributions and scales for the variance, so the numbers are not directly comparable.
+:::
+::::
+
+## Course quiz: Chapter 13: Multiple events and event history modelling {#q13 .topic flag="keyq"}
+
+The course's own quiz, verbatim. Recurrent-event data, risk intervals, Andersen–Gill and PWP models, robust standard errors and shared frailty. Reading: Collett (2023), §13.1.4–13.2.2. The explanations are written for this app.
+
+:::: {.quiz}
+A patient has events on days 4 and 9 and is followed to day 12. Which start–stop data represent this follow-up?
+
+- (4, 9] event only.
+- (0, 4] censored; (4, 9] event; (9, 12] event.
+- **(0, 4] event; (4, 9] event; (9, 12] censored.**
+- (0, 4] event; (0, 9] event; (0, 12] censored.
+
+::: {.exp}
+Each gap time is an interval in start–stop format: (0, 4] ends in an event, (4, 9] ends in an event, (9, 12] is censored.
+:::
+::::
+
+:::: {.quiz}
+Who can enter the risk set for a third event in a PWP model?
+
+- Only people who have already had three events.
+- **A person who has had two events and is still eligible for a third.**
+- Everyone under follow-up, including people with no previous events.
+- Only people censored before their second event.
+
+::: {.exp}
+PWP is conditional on event order: only people who have had two events (and are still followed) are at risk of a third.
+:::
+::::
+
+:::: {.quiz}
+What is a key difference between an AG model and an event-stratified PWP model?
+
+- **AG uses a common baseline intensity; PWP uses event-order-specific risk sets and baseline hazards.**
+- AG excludes all events after the first; PWP includes them.
+- PWP requires every person to experience the same number of events.
+- AG cannot use time-varying covariates.
+
+::: {.exp}
+Andersen–Gill has one common baseline intensity for all events; PWP stratifies by event number, with its own risk sets and baseline hazards.
+:::
+::::
+
+:::: {.quiz}
+Why use cluster-robust standard errors for repeated events?
+
+- They change the Cox treatment coefficient to remove confounding.
+- They ensure that standard errors are always larger.
+- **Events within a person may be dependent, affecting uncertainty.**
+- They automatically model each person’s unobserved frailty.
+
+::: {.exp}
+Events within the same person are correlated; robust standard errors account for that in the uncertainty without changing the estimates.
+:::
+::::
+
+:::: {.quiz}
+What is shared across the event intervals of a person in a recurrent-event frailty model?
+
+- The same event time for all intervals.
+- An assumption that all individuals have the same frailty.
+- **A person-specific unobserved effect on the hazard.**
+- A separate baseline hazard for each observed event.
+
+::: {.exp}
+A frailty is a person-specific random effect on the hazard, shared by all that person's intervals.
+:::
+::::
+
+:::: {.quiz}
+What is lost when only time to first hospital admission is analysed?
+
+- All information about treatment assignment.
+- The ability to handle censoring.
+- Information about whether the first admission occurred.
+- **Information about later admissions and their timing.**
+
+::: {.exp}
+Time to first event ignores every later admission and its timing, which is often the burden the study cares about.
+:::
+::::
+
+
 ### Planned content
 
 - Why time to first event wastes information, and why events within a person are correlated
