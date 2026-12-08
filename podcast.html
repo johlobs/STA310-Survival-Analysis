@@ -1,0 +1,3658 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Podcast – STA310 — Survival Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./dashboard.html" rel="next">
+<link href="./reading.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a06d91ce84fd25668039cca5222332b2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">STA310 — Survival Analysis</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-themes" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Themes</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-themes">    
+        <li>
+    <a class="dropdown-item" href="./theme1.html">
+ <span class="dropdown-text">1 · Time to event, censoring and the three functions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme2.html">
+ <span class="dropdown-text">2 · Kaplan–Meier, median survival and the log-rank test</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme3.html">
+ <span class="dropdown-text">3 · The Cox proportional hazards model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme4.html">
+ <span class="dropdown-text">4 · Checking the Cox model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme5.html">
+ <span class="dropdown-text">5 · Parametric models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme6.html">
+ <span class="dropdown-text">6 · Flexible parametric, proportional odds and cure models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme7.html">
+ <span class="dropdown-text">7 · Time-dependent covariates and joint models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme8.html">
+ <span class="dropdown-text">8 · Recurrent events and frailty</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme9.html">
+ <span class="dropdown-text">9 · Competing risks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./theme10.html">
+ <span class="dropdown-text">10 · Choosing a method</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="./schedule.html"> 
+<span class="menu-text">Schedule</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./reading.html"> 
+<span class="menu-text">Reading</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./podcast.html"> 
+<span class="menu-text">Podcast</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./dashboard.html"> 
+<span class="menu-text">Dashboard</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About the content</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://johlobs.github.io/" target="_blank"> 
+<span class="menu-text">All courses</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./podcast.html">Podcast</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Themes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 · Time to event, censoring and the three functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 · Kaplan–Meier, median survival and the log-rank test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 · The Cox proportional hazards model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 · Checking the Cox model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 · Parametric models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6 · Flexible parametric, proportional odds and cure models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7 · Time-dependent covariates and joint models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme8.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8 · Recurrent events and frailty</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9 · Competing risks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./theme10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 · Choosing a method</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./schedule.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schedule</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./reading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reading guide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./podcast.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Podcast</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dashboard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dashboard</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About the content</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Podcast</h1>
+<p class="subtitle lead">One audio episode per lecture, for listening on the go</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Each episode is a two-host conversation about one lecture. The scripts are written by AI from the course material, and the voices are synthetic (Kokoro text-to-speech, generated locally).</p>
+<p><strong>On a phone:</strong> start an episode and lock the screen; it keeps playing, and the lock screen shows play/pause and skip buttons. Your position in each episode is saved in this browser. For offline listening, use <em>Download mp3</em>.</p>
+<p>The first episode comes with lecture 1.</p>
+<div id="sta310-podcast">
+
+</div>
+
+
+
+</main> <!-- /main -->
+<script>
+
+window.STA310_TOPICS = [
+
+ {
+
+  "id": "t1-1",
+
+  "title": "1.1 What survival analysis is for",
+
+  "lecture": 1,
+
+  "label": "T1",
+
+  "page": "theme1.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t1-2",
+
+  "title": "1.2 Censoring",
+
+  "lecture": 1,
+
+  "label": "T1",
+
+  "page": "theme1.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t1-3",
+
+  "title": "1.3 Survivor, hazard and cumulative hazard",
+
+  "lecture": 1,
+
+  "label": "T1",
+
+  "page": "theme1.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t1-4",
+
+  "title": "1.4 Exam-style practice",
+
+  "lecture": 1,
+
+  "label": "T1",
+
+  "page": "theme1.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t2-1",
+
+  "title": "2.1 The Kaplan–Meier estimator",
+
+  "lecture": 2,
+
+  "label": "T2",
+
+  "page": "theme2.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t2-2",
+
+  "title": "2.2 Reading a Kaplan–Meier plot",
+
+  "lecture": 2,
+
+  "label": "T2",
+
+  "page": "theme2.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t2-3",
+
+  "title": "2.3 Median survival, median follow-up and RMST",
+
+  "lecture": 2,
+
+  "label": "T2",
+
+  "page": "theme2.html",
+
+  "flag": "lab"
+
+ },
+
+ {
+
+  "id": "t2-4",
+
+  "title": "2.4 The log-rank test",
+
+  "lecture": 2,
+
+  "label": "T2",
+
+  "page": "theme2.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t2-5",
+
+  "title": "2.5 When to use, and limitations",
+
+  "lecture": 2,
+
+  "label": "T2",
+
+  "page": "theme2.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t2-6",
+
+  "title": "2.6 Exam-style practice",
+
+  "lecture": 2,
+
+  "label": "T2",
+
+  "page": "theme2.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t3-1",
+
+  "title": "3.1 The model",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t3-2",
+
+  "title": "3.2 Interpreting hazard ratios",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t3-3",
+
+  "title": "3.3 Partial likelihood: how the β are estimated",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t3-4",
+
+  "title": "3.4 Reading `coxph` output",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "lab"
+
+ },
+
+ {
+
+  "id": "t3-5",
+
+  "title": "3.5 Several covariates and comparing models",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t3-6",
+
+  "title": "3.6 Predicted survival curves from a Cox model",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t3-7",
+
+  "title": "3.7 When to use, and limitations",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t3-8",
+
+  "title": "3.8 Exam-style practice",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t4-1",
+
+  "title": "4.1 What a violation looks like",
+
+  "lecture": 4,
+
+  "label": "T4",
+
+  "page": "theme4.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t4-2",
+
+  "title": "4.2 The log-minus-log plot",
+
+  "lecture": 4,
+
+  "label": "T4",
+
+  "page": "theme4.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t4-3",
+
+  "title": "4.3 Schoenfeld residuals and `cox.zph`",
+
+  "lecture": 4,
+
+  "label": "T4",
+
+  "page": "theme4.html",
+
+  "flag": "lab"
+
+ },
+
+ {
+
+  "id": "t4-4",
+
+  "title": "4.4 What to do when PH fails",
+
+  "lecture": 4,
+
+  "label": "T4",
+
+  "page": "theme4.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t4-5",
+
+  "title": "4.5 Other residuals, in one table",
+
+  "lecture": 4,
+
+  "label": "T4",
+
+  "page": "theme4.html",
+
+  "flag": "chapter"
+
+ },
+
+ {
+
+  "id": "t4-6",
+
+  "title": "4.6 Exam-style practice",
+
+  "lecture": 4,
+
+  "label": "T4",
+
+  "page": "theme4.html",
+
+  "flag": "inferred"
+
+ }
+
+];
+
+</script>
+
+<script>
+
+/* Topic status tracking for STA310.
+
+   Reads window.STA310_TOPICS (written by build_topics.py) and:
+
+   1. adds an exam-flag badge and a status control under every topic heading,
+
+   2. adds reviewed/total counters to the sidebar,
+
+   3. renders the dashboard when the page has <div id="sta310-dashboard">. */
+
+(function () {
+
+  'use strict';
+
+
+
+  var STORAGE_KEY = 'sta310_topic_status';
+
+  var TOPICS = window.STA310_TOPICS || [];
+
+
+
+  var STATUS_LABELS = {
+
+    '': 'Not reviewed',
+
+    'reviewed': 'Reviewed',
+
+    'confident': 'Confident'
+
+  };
+
+
+
+  var FLAG_BADGES = {
+
+    objective: {
+
+      text: '🎯 Syllabus learning outcome',
+
+      title: 'Teaches something stated in a learning outcome of the course syllabus, or on a learning goals slide.'
+
+    },
+
+    keyq: {
+
+      text: '❓ Instructor’s question',
+
+      title: 'Answers a question the instructor posed in class or on a slide.'
+
+    },
+
+    notes: {
+
+      text: '✏️ Emphasised in class',
+
+      title: 'Written down as important in the lecture notes taken in class.'
+
+    },
+
+    chapter: {
+
+      text: '📖 On the chapter list',
+
+      title: 'Covered by a chapter on the instructor’s list of relevant book chapters.'
+
+    },
+
+    lab: {
+
+      text: '🧪 In a computer exercise',
+
+      title: 'Practised in a computer exercise (cs1 to cs3). Lab content may also come on the written exam.'
+
+    },
+
+    inferred: {
+
+      text: '📌 Likely exam-relevant (AI-inferred)',
+
+      title: 'Inferred, not confirmed by the instructor.'
+
+    },
+
+    optional: {
+
+      text: '📎 Optional depth (beyond course scope)',
+
+      title: 'Useful for understanding, but beyond what the course material states so far.'
+
+    }
+
+  };
+
+
+
+  var EXAM_FLAGS = ['objective', 'keyq', 'notes', 'chapter', 'lab', 'inferred'];
+
+  var FLAG_ORDER = { objective: 0, keyq: 1, notes: 2, chapter: 3, lab: 4, inferred: 5 };
+
+  var FLAG_ICON = { objective: '🎯', keyq: '❓', notes: '✏️', chapter: '📖', lab: '🧪', inferred: '📌', optional: '📎' };
+
+  function isExam(t) { return EXAM_FLAGS.indexOf(t.flag) !== -1; }
+
+
+
+  /* Add one line per lecture page: key = 10 + lecture number, e.g. 11: 'Introduction'. */
+
+  var LECTURE_TITLES = {
+
+    1: 'Time to event and censoring',
+
+    2: 'Kaplan–Meier and the log-rank test',
+
+    3: 'The Cox model',
+
+    4: 'Checking the Cox model',
+
+    5: 'Parametric models',
+
+    6: 'Flexible parametric models',
+
+    7: 'Time-dependent covariates',
+
+    8: 'Recurrent events and frailty',
+
+    9: 'Competing risks',
+
+    10: 'Choosing a method'
+
+  };
+
+
+
+  /* Syllabus learning outcomes (the app's translation) and the topics that teach them. */
+
+  var OUTCOMES = [
+
+    { text: 'Explain basic concepts: time to event, censoring, survival and hazard functions',
+
+      ids: ['t1-1', 't1-2', 't1-3'] },
+
+    { text: 'Explain nonparametric, semiparametric and parametric models, hypothesis tests and relative measures',
+
+      ids: ['t2-4', 't3-1', 't3-2', 't3-3', 't3-4'] },
+
+    { text: 'Describe the purpose of advanced methods: nonproportional hazards, recurrent events, competing risks',
+
+      ids: ['t4-4'] },
+
+    { text: 'Visualise, estimate and interpret survival curves; carry out basic nonparametric tests',
+
+      ids: ['t2-1', 't2-2', 't2-3', 't2-4'] },
+
+    { text: 'Formulate, fit and evaluate regression based survival models with several covariates',
+
+      ids: ['t3-5', 't3-6', 't4-1', 't4-2', 't4-3', 't4-5'] },
+
+    { text: 'Critically evaluate the choice of method in relation to study design and research question',
+
+      ids: ['t2-5', 't3-7'] },
+
+    { text: 'Reflect on the role of survival analysis in evidence based decisions, sustainable development and equal health',
+
+      ids: [] }
+
+  ];
+
+
+
+  /* Evidence of progress: quiz answers and solved drills, stored in this browser. */
+
+  var WINS_KEY = 'sta310_wins';
+
+  function loadWins() {
+
+    try {
+
+      var w = JSON.parse(localStorage.getItem(WINS_KEY) || '{}');
+
+      return { quiz: w.quiz || {}, drills: w.drills || {}, skills: w.skills || {} };
+
+    } catch (e) { return { quiz: {}, drills: {}, skills: {} }; }
+
+  }
+
+  function saveWins(w) {
+
+    try { localStorage.setItem(WINS_KEY, JSON.stringify(w)); } catch (e) { /* storage blocked */ }
+
+  }
+
+  window.STA310_WINS = {
+
+    quizCorrect: function (question) {
+
+      var w = loadWins();
+
+      var isNew = !w.quiz[question];
+
+      w.quiz[question] = 1;
+
+      saveWins(w);
+
+      return { isNew: isNew, total: Object.keys(w.quiz).length };
+
+    },
+
+    drillSolved: function (name, skill) {
+
+      var w = loadWins();
+
+      w.drills[name] = (w.drills[name] || 0) + 1;
+
+      if (skill) w.skills[skill] = 1;
+
+      saveWins(w);
+
+      return w.drills[name];
+
+    }
+
+  };
+
+  function labelOf(t) { return t.label; }
+
+
+
+  /* ── storage ───────────────────────────────────────────────────────── */
+
+  function load() {
+
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+
+    catch (e) { return {}; }
+
+  }
+
+  function save(state) {
+
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    catch (e) { /* storage blocked: status still works for this page view */ }
+
+  }
+
+  var state = load();
+
+
+
+  function statusOf(id) { return state[id] || ''; }
+
+  function setStatus(id, value) {
+
+    if (value) { state[id] = value; } else { delete state[id]; }
+
+    save(state);
+
+    refreshAll();
+
+  }
+
+
+
+  /* ── helpers ───────────────────────────────────────────────────────── */
+
+  function currentPage() {
+
+    var last = window.location.pathname.split('/').pop();
+
+    return last === '' ? 'index.html' : last;
+
+  }
+
+  function el(tag, cls, text) {
+
+    var e = document.createElement(tag);
+
+    if (cls) e.className = cls;
+
+    if (text !== undefined) e.textContent = text;
+
+    return e;
+
+  }
+
+  function summarise(list) {
+
+    var s = { total: list.length, reviewed: 0, confident: 0 };
+
+    list.forEach(function (t) {
+
+      var st = statusOf(t.id);
+
+      if (st === 'reviewed' || st === 'confident') s.reviewed++;
+
+      if (st === 'confident') s.confident++;
+
+    });
+
+    return s;
+
+  }
+
+  function pct(n, d) { return d === 0 ? 0 : Math.round(100 * n / d); }
+
+
+
+  /* ── 1. topic bars on lecture pages ────────────────────────────────── */
+
+  var controls = [];
+
+
+
+  function statusGroup(id) {
+
+    var group = el('span', 'status-group');
+
+    group.setAttribute('role', 'group');
+
+    group.setAttribute('aria-label', 'Review status');
+
+    ['', 'reviewed', 'confident'].forEach(function (value) {
+
+      var btn = el('button', 'status-btn status-' + (value || 'none'), STATUS_LABELS[value]);
+
+      btn.type = 'button';
+
+      btn.addEventListener('click', function () { setStatus(id, value); });
+
+      group.appendChild(btn);
+
+      controls.push({ id: id, value: value, btn: btn });
+
+    });
+
+    return group;
+
+  }
+
+
+
+  function decorateTopics() {
+
+    var page = currentPage();
+
+    TOPICS.filter(function (t) { return t.page === page; }).forEach(function (t) {
+
+      var section = document.getElementById(t.id);
+
+      if (!section) return;
+
+      var heading = section.tagName === 'H2' ? section : section.querySelector('h2');
+
+      if (!heading) return;
+
+
+
+      var bar = el('div', 'topic-bar');
+
+
+
+      if (t.flag && FLAG_BADGES[t.flag]) {
+
+        var badge = el('span', 'flag-badge flag-' + t.flag, FLAG_BADGES[t.flag].text);
+
+        badge.title = FLAG_BADGES[t.flag].title;
+
+        bar.appendChild(badge);
+
+      }
+
+
+
+      bar.appendChild(statusGroup(t.id));
+
+      heading.parentNode.insertBefore(bar, heading.nextSibling);
+
+
+
+      /* Same buttons at the end of the topic, so there is no need to scroll back up. */
+
+      if (section.tagName !== 'H2') {
+
+        var endBar = el('div', 'topic-bar topic-bar-end');
+
+        endBar.appendChild(el('span', 'topic-end-label', 'End of topic: how did it go?'));
+
+        endBar.appendChild(statusGroup(t.id));
+
+        section.appendChild(endBar);
+
+      }
+
+    });
+
+
+
+    /* Page summary under the title */
+
+    var pageTopics = TOPICS.filter(function (t) { return t.page === page; });
+
+    if (pageTopics.length) {
+
+      var header = document.querySelector('#title-block-header') ||
+
+                   document.querySelector('.quarto-title-block');
+
+      if (header) {
+
+        var summary = el('div', 'page-progress');
+
+        summary.id = 'page-progress';
+
+        header.appendChild(summary);
+
+      }
+
+    }
+
+  }
+
+
+
+  function refreshControls() {
+
+    /* Colour the topic heading by status (yellow = reviewed, green = confident) */
+
+    TOPICS.forEach(function (t) {
+
+      var sec = document.getElementById(t.id);
+
+      if (!sec) return;
+
+      var h2 = sec.tagName === 'H2' ? sec : sec.querySelector('h2');
+
+      if (!h2) return;
+
+      h2.classList.toggle('topic-status-reviewed', statusOf(t.id) === 'reviewed');
+
+      h2.classList.toggle('topic-status-confident', statusOf(t.id) === 'confident');
+
+    });
+
+    controls.forEach(function (c) {
+
+      c.btn.classList.toggle('active', statusOf(c.id) === c.value);
+
+      c.btn.setAttribute('aria-pressed', statusOf(c.id) === c.value ? 'true' : 'false');
+
+    });
+
+    var summary = document.getElementById('page-progress');
+
+    if (summary) {
+
+      var page = currentPage();
+
+      var s = summarise(TOPICS.filter(function (t) { return t.page === page; }));
+
+      summary.innerHTML = '';
+
+      summary.appendChild(el('span', null,
+
+        'This page: ' + s.reviewed + '/' + s.total + ' topics reviewed · ' +
+
+        s.confident + ' confident'));
+
+      var bar = el('span', 'mini-bar');
+
+      var fillR = el('span', 'fill-reviewed'); fillR.style.width = pct(s.reviewed, s.total) + '%';
+
+      var fillC = el('span', 'fill-confident'); fillC.style.width = pct(s.confident, s.total) + '%';
+
+      bar.appendChild(fillR); bar.appendChild(fillC);
+
+      summary.appendChild(bar);
+
+    }
+
+  }
+
+
+
+  /* ── 2. sidebar counters ───────────────────────────────────────────── */
+
+  function refreshSidebar() {
+
+    document.querySelectorAll('#quarto-sidebar a').forEach(function (link) {
+
+      var href = (link.getAttribute('href') || '').split('#')[0].split('/').pop();
+
+      var list = TOPICS.filter(function (t) { return t.page === href; });
+
+      if (!list.length) return;
+
+      var s = summarise(list);
+
+      var tag = link.querySelector('.sidebar-count');
+
+      if (!tag) {
+
+        tag = el('span', 'sidebar-count');
+
+        link.appendChild(tag);
+
+      }
+
+      tag.textContent = s.reviewed + '/' + s.total;
+
+      tag.classList.toggle('done', s.reviewed === s.total);
+
+      tag.title = s.reviewed + ' of ' + s.total + ' topics reviewed, ' + s.confident + ' confident';
+
+    });
+
+  }
+
+
+
+  /* ── 3. dashboard ──────────────────────────────────────────────────── */
+
+  function statCard(label, s, cls) {
+
+    var card = el('div', 'dash-card ' + (cls || ''));
+
+    card.appendChild(el('div', 'dash-card-label', label));
+
+    card.appendChild(el('div', 'dash-card-value', pct(s.reviewed, s.total) + '%'));
+
+    card.appendChild(el('div', 'dash-card-sub',
+
+      s.reviewed + '/' + s.total + ' reviewed · ' + s.confident + ' confident (' +
+
+      pct(s.confident, s.total) + '%)'));
+
+    var bar = el('div', 'dash-bar');
+
+    var r = el('span', 'fill-reviewed'); r.style.width = pct(s.reviewed, s.total) + '%';
+
+    var c = el('span', 'fill-confident'); c.style.width = pct(s.confident, s.total) + '%';
+
+    bar.appendChild(r); bar.appendChild(c);
+
+    card.appendChild(bar);
+
+    return card;
+
+  }
+
+
+
+  function renderDashboard() {
+
+    var root = document.getElementById('sta310-dashboard');
+
+    if (!root) return;
+
+    root.innerHTML = '';
+
+
+
+    /* Evidence of progress */
+
+    var wins = loadWins();
+
+    var solved = Object.keys(wins.drills).reduce(function (n, k) { return n + wins.drills[k]; }, 0);
+
+    var quizRight = Object.keys(wins.quiz).length;
+
+    var confidentCount = summarise(TOPICS).confident;
+
+    root.appendChild(el('h2', null, 'Evidence that it is going well'));
+
+    var tiles = el('div', 'win-tiles');
+
+    [[quizRight, 'quiz questions you have answered correctly'],
+
+     [solved, 'drill problems you have solved in full'],
+
+     [Object.keys(wins.skills).length, 'different skills shown in the drills'],
+
+     [confidentCount, 'topics you marked as confident']].forEach(function (x) {
+
+      var tile = el('div', 'win-tile');
+
+      tile.appendChild(el('div', 'win-number', String(x[0])));
+
+      tile.appendChild(el('div', 'win-label', x[1]));
+
+      tiles.appendChild(tile);
+
+    });
+
+    root.appendChild(tiles);
+
+    var skillNames = Object.keys(wins.skills);
+
+    if (skillNames.length) {
+
+      root.appendChild(el('h3', null, 'What you have shown you can do'));
+
+      var skillList = el('ul', 'win-skills');
+
+      skillNames.forEach(function (s) { skillList.appendChild(el('li', null, '✓ ' + s)); });
+
+      root.appendChild(skillList);
+
+    } else {
+
+      root.appendChild(el('p', 'dash-note',
+
+        'Nothing here yet, and that is only because nothing has been tried. The first skill appears here when you have solved a drill.'));
+
+    }
+
+
+
+    root.appendChild(el('h2', null, 'Syllabus learning outcomes'));
+
+    root.appendChild(el('p', 'dash-note',
+
+      'What the course asks of you when it ends. Each bar fills as you mark the topics that teach the outcome.'));
+
+    var outTable = el('table', 'dash-table table');
+
+    var outBody = el('tbody');
+
+    OUTCOMES.forEach(function (o) {
+
+      var list = TOPICS.filter(function (t) { return o.ids.indexOf(t.id) !== -1; });
+
+      var s = summarise(list);
+
+      var tr = el('tr');
+
+      tr.appendChild(el('td', null, o.text));
+
+      var td = el('td');
+
+      var bar = el('div', 'dash-bar small');
+
+      var f = el('span', 'fill-reviewed'); f.style.width = pct(s.reviewed, s.total) + '%';
+
+      var g = el('span', 'fill-confident'); g.style.width = pct(s.confident, s.total) + '%';
+
+      bar.appendChild(f); bar.appendChild(g);
+
+      td.appendChild(bar);
+
+      td.appendChild(el('span', 'bar-label', s.reviewed + '/' + s.total));
+
+      tr.appendChild(td);
+
+      outBody.appendChild(tr);
+
+    });
+
+    outTable.appendChild(outBody);
+
+    root.appendChild(outTable);
+
+
+
+    /* Rollup cards */
+
+    root.appendChild(el('h2', null, 'Topic status'));
+
+    var cards = el('div', 'dash-cards');
+
+    cards.appendChild(statCard('All topics', summarise(TOPICS)));
+
+    cards.appendChild(statCard('✍️ Exam-relevant (🎯 ❓ ✏️ 📖 📌)',
+
+      summarise(TOPICS.filter(isExam)), 'card-exam'));
+
+    cards.appendChild(statCard('🎯 Syllabus learning outcomes',
+
+      summarise(TOPICS.filter(function (t) { return t.flag === 'objective'; })), 'card-objective'));
+
+    cards.appendChild(statCard('✏️ Emphasised in class',
+
+      summarise(TOPICS.filter(function (t) { return t.flag === 'notes'; })), 'card-notes'));
+
+    cards.appendChild(statCard('📌 Likely relevant (AI-inferred)',
+
+      summarise(TOPICS.filter(function (t) { return t.flag === 'inferred'; })), 'card-inferred'));
+
+    cards.appendChild(statCard('📎 Optional depth',
+
+      summarise(TOPICS.filter(function (t) { return t.flag === 'optional'; })), 'card-optional'));
+
+    root.appendChild(cards);
+
+
+
+    var legend = el('p', 'dash-legend');
+
+    legend.innerHTML = '<span class="key key-reviewed"></span> reviewed (includes confident) &nbsp; ' +
+
+                       '<span class="key key-confident"></span> confident';
+
+    root.appendChild(legend);
+
+
+
+    /* Per-lecture table */
+
+    root.appendChild(el('h2', null, 'Progress per page'));
+
+    var table = el('table', 'dash-table table');
+
+    var thead = el('thead');
+
+    var hr = el('tr');
+
+    ['Page', 'Topics', '✍️ Exam', '📎', 'Reviewed', 'Confident'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+
+    thead.appendChild(hr); table.appendChild(thead);
+
+    var tbody = el('tbody');
+
+    for (var n = 1; n <= 30; n++) {
+
+      var list = TOPICS.filter(function (t) { return t.lecture === n; });
+
+      if (!list.length) continue;
+
+      var s = summarise(list);
+
+      var tr = el('tr');
+
+      var tdName = el('td');
+
+      var a = el('a', null, labelOf(list[0]) + ' · ' + (LECTURE_TITLES[n] || ''));
+
+      a.href = list[0].page;
+
+      tdName.appendChild(a);
+
+      tr.appendChild(tdName);
+
+      tr.appendChild(el('td', 'num', String(s.total)));
+
+      [list.filter(isExam).length,
+
+       list.filter(function (t) { return t.flag === 'optional'; }).length].forEach(function (k) {
+
+        tr.appendChild(el('td', 'num', k ? String(k) : '–'));
+
+      });
+
+      [['reviewed', s.reviewed], ['confident', s.confident]].forEach(function (pair) {
+
+        var td = el('td');
+
+        var bar = el('div', 'dash-bar small');
+
+        var f = el('span', 'fill-' + pair[0]); f.style.width = pct(pair[1], s.total) + '%';
+
+        bar.appendChild(f);
+
+        td.appendChild(bar);
+
+        td.appendChild(el('span', 'bar-label', pair[1] + '/' + s.total));
+
+        tr.appendChild(td);
+
+      });
+
+      tbody.appendChild(tr);
+
+    }
+
+    table.appendChild(tbody);
+
+    root.appendChild(table);
+
+
+
+    /* To-do list: flagged topics that are not yet confident */
+
+    root.appendChild(el('h2', null, 'Exam topics not yet confident'));
+
+    root.appendChild(el('p', 'dash-note',
+
+      'In priority order: 🎯 syllabus outcomes, ❓ instructor questions, ✏️ emphasised in class, 📖 chapter list, 📌 AI-inferred. Optional depth (📎) is left out. ' +
+
+      'Click a topic to jump to it.'));
+
+    var todo = TOPICS.filter(function (t) {
+
+      return (t.flag in FLAG_ORDER) && statusOf(t.id) !== 'confident';
+
+    });
+
+    todo.sort(function (a, b) {
+
+      if (FLAG_ORDER[a.flag] !== FLAG_ORDER[b.flag]) return FLAG_ORDER[a.flag] - FLAG_ORDER[b.flag];
+
+      return a.lecture - b.lecture;
+
+    });
+
+    if (!todo.length) {
+
+      root.appendChild(el('p', 'dash-done', 'Every flagged topic is marked confident. 🎉'));
+
+    } else {
+
+      var ul = el('ul', 'dash-todo');
+
+      todo.forEach(function (t) {
+
+        var li = el('li');
+
+        li.appendChild(el('span', 'dot dot-' + (statusOf(t.id) || 'none')));
+
+        li.appendChild(el('span', 'todo-flag', FLAG_ICON[t.flag] || ''));
+
+        var link = el('a', null, labelOf(t) + ' · ' + t.title);
+
+        link.href = t.page + '#' + t.id;
+
+        li.appendChild(link);
+
+        li.appendChild(el('span', 'todo-status', STATUS_LABELS[statusOf(t.id)]));
+
+        ul.appendChild(li);
+
+      });
+
+      root.appendChild(ul);
+
+    }
+
+
+
+    /* Backup / reset */
+
+    root.appendChild(el('h2', null, 'Backup and reset'));
+
+    root.appendChild(el('p', 'dash-note',
+
+      'Status is saved in this browser only. Export a backup before clearing browser data or switching device.'));
+
+    var tools = el('div', 'dash-tools');
+
+
+
+    var exportBtn = el('button', 'btn btn-outline-secondary btn-sm', 'Export progress (.json)');
+
+    exportBtn.addEventListener('click', function () {
+
+      var blob = new Blob([JSON.stringify({ status: state, wins: loadWins() }, null, 1)], { type: 'application/json' });
+
+      var link = document.createElement('a');
+
+      link.href = URL.createObjectURL(blob);
+
+      link.download = 'sta310-progress.json';
+
+      link.click();
+
+      URL.revokeObjectURL(link.href);
+
+    });
+
+    tools.appendChild(exportBtn);
+
+
+
+    var importLabel = el('label', 'btn btn-outline-secondary btn-sm', 'Import progress');
+
+    var input = document.createElement('input');
+
+    input.type = 'file';
+
+    input.accept = 'application/json';
+
+    input.style.display = 'none';
+
+    input.addEventListener('change', function () {
+
+      var file = input.files[0];
+
+      if (!file) return;
+
+      file.text().then(function (text) {
+
+        try {
+
+          var data = JSON.parse(text);
+
+          state = data.status || data;
+
+          save(state);
+
+          if (data.wins) saveWins(data.wins);
+
+          refreshAll();
+
+        } catch (e) { alert('That file is not a valid progress export.'); }
+
+      });
+
+    });
+
+    importLabel.appendChild(input);
+
+    tools.appendChild(importLabel);
+
+
+
+    var resetBtn = el('button', 'btn btn-outline-danger btn-sm', 'Reset all progress');
+
+    resetBtn.addEventListener('click', function () {
+
+      if (confirm('Reset every topic status and all quiz and drill results?')) {
+
+        state = {};
+
+        save(state);
+
+        saveWins({ quiz: {}, drills: {}, skills: {} });
+
+        refreshAll();
+
+      }
+
+    });
+
+    tools.appendChild(resetBtn);
+
+    root.appendChild(tools);
+
+  }
+
+
+
+  function refreshAll() {
+
+    refreshControls();
+
+    refreshSidebar();
+
+    renderDashboard();
+
+  }
+
+
+
+  function init() {
+
+    decorateTopics();
+
+    refreshAll();
+
+  }
+
+
+
+  if (document.readyState === 'loading') {
+
+    document.addEventListener('DOMContentLoaded', init);
+
+  } else {
+
+    init();
+
+  }
+
+})();
+
+</script>
+
+<script>
+
+(function () {
+
+  'use strict';
+
+
+
+  function shuffle(arr) {
+
+    for (var i = arr.length - 1; i > 0; i--) {
+
+      var j = Math.floor(Math.random() * (i + 1));
+
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+
+    }
+
+    return arr;
+
+  }
+
+
+
+  function buildQuiz(src) {
+
+    var question = src.getAttribute('data-question') || '';
+
+    var opts     = shuffle(Array.from(src.querySelectorAll('.q-opt')));
+
+    var expText  = (src.querySelector('.q-exp') || {}).textContent || '';
+
+    var ctxEl    = src.querySelector('.q-ctx');
+
+
+
+    var wrap = document.createElement('div');
+
+    wrap.style.cssText = [
+
+      'border:1px solid #dee2e6;border-radius:8px;',
+
+      'padding:1rem 1.25rem;margin:1.2rem 0;background:#f8f9fa;'
+
+    ].join('');
+
+
+
+    if (ctxEl) {
+
+      var ctx = document.createElement('div');
+
+      ctx.style.cssText = [
+
+        'background:#e9ecef;border-radius:4px;',
+
+        'padding:0.5rem 0.85rem;margin-bottom:0.8rem;',
+
+        'overflow-x:auto;'
+
+      ].join('');
+
+      ctx.innerHTML = ctxEl.innerHTML;
+
+      wrap.appendChild(ctx);
+
+    }
+
+
+
+    var qEl = document.createElement('p');
+
+    qEl.style.cssText = 'font-weight:600;margin:0 0 0.7rem;font-size:0.93rem;';
+
+    qEl.textContent = '\u2753  ' + question;
+
+    wrap.appendChild(qEl);
+
+
+
+    var answered = false;
+
+    var btns = opts.map(function (opt) {
+
+      var correct = opt.getAttribute('data-correct') === 'true';
+
+      var btn = document.createElement('button');
+
+      btn.textContent = opt.textContent.trim();
+
+      btn.setAttribute('data-correct', String(correct));
+
+      btn.style.cssText = [
+
+        'display:block;width:100%;text-align:left;',
+
+        'padding:0.38rem 0.85rem;margin:0.28rem 0;',
+
+        'border:1px solid #ced4da;border-radius:5px;',
+
+        'background:#fff;cursor:pointer;font-size:0.87rem;',
+
+        'transition:background 0.12s,border-color 0.12s;'
+
+      ].join('');
+
+      btn.addEventListener('mouseover', function () {
+
+        if (!answered) btn.style.background = '#e9ecef';
+
+      });
+
+      btn.addEventListener('mouseout', function () {
+
+        if (!answered) btn.style.background = '#fff';
+
+      });
+
+      btn.addEventListener('click', function () {
+
+        if (answered) return;
+
+        answered = true;
+
+        var gotIt = correct;
+
+        var winNote = null;
+
+        if (gotIt && window.STA310_WINS) {
+
+          var res = window.STA310_WINS.quizCorrect(question);
+
+          winNote = 'Correct. ' + res.total + (res.total === 1 ? ' question' : ' questions') + ' answered correctly so far.';
+
+        }
+
+        btns.forEach(function (b) {
+
+          var c = b.getAttribute('data-correct') === 'true';
+
+          b.style.cursor = 'default';
+
+          b.style.fontWeight = c ? '600' : 'normal';
+
+          if (c) {
+
+            b.style.background  = '#d4edda';
+
+            b.style.borderColor = '#28a745';
+
+            b.style.color       = '#155724';
+
+            b.textContent       = '\u2713  ' + b.textContent;
+
+          } else {
+
+            b.style.background  = '#f8d7da';
+
+            b.style.borderColor = '#dc3545';
+
+            b.style.color       = '#721c24';
+
+          }
+
+        });
+
+        if (expText) {
+
+          var box = document.createElement('div');
+
+          box.style.cssText = [
+
+            'margin-top:0.7rem;padding:0.55rem 0.9rem;',
+
+            'background:#e8f4fd;border-left:3px solid #0d6efd;',
+
+            'border-radius:4px;font-size:0.85rem;color:#1a1a2e;'
+
+          ].join('');
+
+          box.textContent = expText;
+
+          wrap.appendChild(box);
+
+        }
+
+        if (winNote) {
+
+          var note = document.createElement('div');
+
+          note.className = 'win-note';
+
+          note.textContent = winNote;
+
+          wrap.appendChild(note);
+
+        }
+
+        var retry = document.createElement('button');
+
+        retry.textContent = 'Try again';
+
+        retry.style.cssText = [
+
+          'margin-top:0.5rem;padding:0.22rem 0.75rem;font-size:0.78rem;',
+
+          'border:1px solid #adb5bd;border-radius:4px;',
+
+          'background:#fff;cursor:pointer;color:#6c757d;'
+
+        ].join('');
+
+        retry.addEventListener('click', function () {
+
+          wrap.parentNode.replaceChild(buildQuiz(src), wrap);
+
+        });
+
+        wrap.appendChild(retry);
+
+      });
+
+      wrap.appendChild(btn);
+
+      return btn;
+
+    });
+
+
+
+    return wrap;
+
+  }
+
+
+
+  function init() {
+
+    document.querySelectorAll('.sta310-quiz').forEach(function (div) {
+
+      div.parentNode.replaceChild(buildQuiz(div), div);
+
+    });
+
+  }
+
+
+
+  if (document.readyState === 'loading') {
+
+    document.addEventListener('DOMContentLoaded', init);
+
+  } else {
+
+    init();
+
+  }
+
+})();
+
+</script>
+
+<script>
+
+/* Randomised calculation drills for STA310.
+
+   Place <div class="drill" data-drill="NAME"></div> in a page.
+
+   Each drill shows a fresh problem, lets you type answers, checks them,
+
+   and reveals a full worked solution. "New problem" draws new numbers. */
+
+(function () {
+
+  'use strict';
+
+
+
+  /* ── helpers ───────────────────────────────────────────────────────── */
+
+  function rnd(min, max, dp) {
+
+    var f = Math.pow(10, dp || 0);
+
+    return Math.round((min + Math.random() * (max - min)) * f) / f;
+
+  }
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function fmt(x, dp) {
+
+    if (typeof dp !== 'number') dp = 3;
+
+    return Number(x).toFixed(dp);
+
+  }
+
+  function h(tag, attrs, html) {
+
+    var e = document.createElement(tag);
+
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+
+      if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+
+    });
+
+    if (html !== undefined) e.innerHTML = html;
+
+    return e;
+
+  }
+
+  function table(header, rows) {
+
+    var s = '<' + 'table class="table table-sm drill-table"><thead><tr>';
+
+    header.forEach(function (c) { s += '<th>' + c + '</th>'; });
+
+    s += '</tr></thead><tbody>';
+
+    rows.forEach(function (r) {
+
+      s += '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+
+    });
+
+    return s + '</tbody></' + 'table>';
+
+  }
+
+  function close(a, b, tol) {
+
+    if (isNaN(a)) return false;
+
+    return Math.abs(a - b) <= (tol !== undefined ? tol : Math.max(0.005, Math.abs(b) * 0.02));
+
+  }
+
+  function typeset(el) {
+
+    if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([el]);
+
+  }
+
+
+
+  /* ── drill definitions ─────────────────────────────────────────────
+
+     Each returns { title, question (html), inputs: [{label, answer, tol}], solution (html) } */
+
+  var DRILLS = {};
+
+
+
+  /* Each table of made-up data is drawn fresh. Formulas are always given in the
+
+     question: the instructor said not to memorise them. */
+
+
+
+  function sortNum(a) { return a.slice().sort(function (x, y) { return x - y; }); }
+
+  function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
+
+
+
+  /* Kaplan–Meier by hand. Data: distinct times, each event or censored. */
+
+  DRILLS.km = function () {
+
+    var n = pick([7, 8, 9]);
+
+    var times = [], t = 0;
+
+    for (var i = 0; i < n; i++) { t += pick([1, 1, 2, 2, 3]); times.push(t); }
+
+    var status = times.map(function () { return Math.random() < 0.7 ? 1 : 0; });
+
+    status[0] = 1; status[1] = 1; status[2] = 1;
+
+    var s = 1, rows = [], at = n, median = null;
+
+    times.forEach(function (tt, k) {
+
+      if (status[k] === 1) {
+
+        s = s * (at - 1) / at;
+
+        rows.push([tt, at, 1, fmt(s, 3)]);
+
+        if (median === null && s <= 0.5 + 1e-9) median = tt;
+
+      }
+
+      at--;
+
+    });
+
+    var shown = times.map(function (tt, k) { return tt + (status[k] ? '' : '+'); }).join(', ');
+
+    var noMedian = median === null;
+
+    var inputs = [{ label: 'S(t) right after the last event time', answer: s, tol: 0.006 },
+
+                  { label: 'Is the median survival reached?', options: ['Yes', 'No, the curve never reaches 0.5'], answer: noMedian ? 1 : 0 }];
+
+    if (!noMedian) inputs.splice(1, 0, { label: 'Median survival time', answer: median, tol: 0.01 });
+
+    return {
+
+      title: 'Kaplan–Meier estimate by hand',
+
+      skill: 'You can build a Kaplan–Meier curve by hand, including what censoring does to it.',
+
+      question: '<p>Follow up times in months for ' + n + ' people (+ means censored): <b>' + shown + '</b>.</p>' +
+
+        '<p>At each event time, S(t) = S(previous) × (1 − events / number at risk). The median is the first time S(t) is at or below 0.5.</p>',
+
+      inputs: inputs,
+
+      solution: table(['Event time', 'At risk', 'Events', 'S(t)'], rows) +
+
+        '<p>Censored people have no row of their own, but each one lowers the number at risk at the next event time.</p>' +
+
+        '<p>' + (noMedian ? 'S(t) stays above 0.5, so the median is <b>not reached</b>. That is a result, not an error: report it as such.' : 'First S(t) ≤ 0.5 is at t = <b>' + median + '</b>.') + '</p>'
+
+    };
+
+  };
+
+
+
+  /* Number at risk with censoring */
+
+  DRILLS.atrisk = function () {
+
+    var n = pick([20, 30, 40, 50, 60]);
+
+    var d = rnd(3, 8), c = rnd(2, 7);
+
+    var t = pick([6, 12, 24]);
+
+    var atRisk = n - d - c;
+
+    return {
+
+      title: 'Who is still at risk?',
+
+      skill: 'You can count the risk set when people have been censored.',
+
+      question: '<p>A cohort starts with <b>' + n + '</b> people. Just before month ' + t + ', <b>' + d + '</b> have had the event and <b>' + c + '</b> have been censored. Nobody has an event or is censored exactly at month ' + t + '.</p>',
+
+      inputs: [
+
+        { label: 'Number at risk at month ' + t, answer: atRisk, tol: 0.01 },
+
+        { label: 'What did the censored people contribute?', options: ['Their event free time up to censoring', 'Nothing: they are dropped from the data', 'One event each at their censoring time'], answer: 0 }
+
+      ],
+
+      solution: '<p>At risk = ' + n + ' − ' + d + ' − ' + c + ' = <b>' + atRisk + '</b>.</p><p>Censored people count in every risk set up to the moment they leave. That partial information is exactly what dropping them would throw away.</p>'
+
+    };
+
+  };
+
+
+
+  /* Classify the censoring */
+
+  DRILLS.censortype = function () {
+
+    var cases = [
+
+      { s: 'A trial ends after 5 years. A participant who enrolled 3 years ago has not had the event.', a: 0, why: 'The event, if it comes, lies after the last observation: right censoring by the end of the study.' },
+
+      { s: 'A participant moves abroad and cannot be followed up further.', a: 0, why: 'Loss to follow up. We know only that the event had not happened by then: right censoring.' },
+
+      { s: 'Infection is tested at yearly visits. A person tests negative at year 2 and positive at year 3.', a: 1, why: 'The event happened somewhere between two visits: interval censoring.' },
+
+      { s: 'At the first ever screening, a person already has the condition; when it began is unknown.', a: 2, why: 'The event happened before the first observation: left censoring.' },
+
+      { s: 'A nursing home study can only include people alive at age 70, so people who died earlier are never seen.', a: 3, why: 'These people never enter the data at all, which is left truncation (delayed entry), not censoring.' }
+
+    ];
+
+    var c = pick(cases);
+
+    return {
+
+      title: 'Which kind of incomplete observation?',
+
+      skill: 'You can tell the types of censoring and truncation apart.',
+
+      question: '<p>' + c.s + '</p>',
+
+      inputs: [{ label: 'This is', options: ['Right censoring', 'Interval censoring', 'Left censoring', 'Left truncation'], answer: c.a }],
+
+      solution: '<p>' + c.why + '</p>'
+
+    };
+
+  };
+
+
+
+  /* Log rank by hand */
+
+  DRILLS.logrank = function () {
+
+    var n1 = pick([10, 12, 15, 20]), n2 = pick([10, 12, 15, 20]);
+
+    var rows = [], O1 = 0, O2 = 0, E1 = 0, a = n1, b = n2, time = 0;
+
+    for (var i = 0; i < 4; i++) {
+
+      time += pick([1, 2, 3]);
+
+      var d1 = pick([0, 1, 1, 2]), d2 = pick([0, 0, 1]);
+
+      if (d1 + d2 === 0) d1 = 1;
+
+      var e = (d1 + d2) * a / (a + b);
+
+      rows.push([time, a, d1, b, d2, fmt(e, 3)]);
+
+      O1 += d1; O2 += d2; E1 += e;
+
+      a -= d1; b -= d2;
+
+    }
+
+    var E2 = O1 + O2 - E1;
+
+    var chi = Math.pow(O1 - E1, 2) / E1 + Math.pow(O2 - E2, 2) / E2;
+
+    return {
+
+      title: 'The log rank test: observed vs expected',
+
+      skill: 'You can explain a log rank test from observed and expected events.',
+
+      question: '<p>Two groups with no censoring in this time span:</p>' +
+
+        table(['Event time', 'At risk A', 'Events A', 'At risk B', 'Events B'], rows.map(function (r) { return r.slice(0, 5); })) +
+
+        '<p>At each event time, expected events in A = total events × (at risk A / total at risk). Then an approximate statistic is (O<sub>A</sub> − E<sub>A</sub>)²/E<sub>A</sub> + (O<sub>B</sub> − E<sub>B</sub>)²/E<sub>B</sub>, compared with χ² on 1 degree of freedom (5% critical value 3.84).</p>',
+
+      inputs: [
+
+        { label: 'Expected events in group A, in total', answer: E1, tol: 0.03 },
+
+        { label: 'Approximate test statistic', answer: chi, tol: 0.04 },
+
+        { label: 'Group A had', options: ['More events than expected', 'Fewer events than expected'], answer: O1 > E1 ? 0 : 1 }
+
+      ],
+
+      solution: table(['Event time', 'At risk A', 'Events A', 'At risk B', 'Events B', 'Expected A'], rows) +
+
+        '<p>O<sub>A</sub> = ' + O1 + ', E<sub>A</sub> = ' + fmt(E1, 3) + '; O<sub>B</sub> = ' + O2 + ', E<sub>B</sub> = ' + fmt(E2, 3) + '.</p>' +
+
+        '<p>Statistic = ' + fmt(Math.pow(O1 - E1, 2) / E1, 3) + ' + ' + fmt(Math.pow(O2 - E2, 2) / E2, 3) + ' = <b>' + fmt(chi, 3) + '</b>. ' +
+
+        (chi > 3.84 ? 'Above 3.84: evidence of a difference between the curves.' : 'Below 3.84: no clear evidence of a difference. That is not the same as evidence that the curves are equal.') + '</p>' +
+
+        '<p>R\'s <code>survdiff()</code> uses a more exact variance, so its value differs somewhat from this approximation.</p>'
+
+    };
+
+  };
+
+
+
+  /* β to HR and percent change */
+
+  DRILLS.hr = function () {
+
+    var isProtective = Math.random() < 0.5;
+
+    var beta = (isProtective ? -1 : 1) * rnd(0.15, 0.9, 2);
+
+    var hr = Math.exp(beta);
+
+    var pctChange = Math.abs(hr - 1) * 100;
+
+    var name = pick(['current smoking', 'a new home visit programme', 'living alone', 'regular exercise']);
+
+    return {
+
+      title: 'From coefficient to hazard ratio',
+
+      skill: 'You can translate a Cox coefficient into a hazard ratio and put it in words.',
+
+      question: '<p>In a Cox model the coefficient for <b>' + name + '</b> (yes vs no) is β = <b>' + fmt(beta, 2) + '</b>. The hazard ratio is HR = exp(β).</p>',
+
+      inputs: [
+
+        { label: 'Hazard ratio', answer: hr, tol: 0.01 },
+
+        { label: 'Percent change in the hazard (size only)', answer: pctChange, tol: 1 },
+
+        { label: 'At any given time, among those still event free, the "yes" group has', options: ['A higher event rate', 'A lower event rate'], answer: hr > 1 ? 0 : 1 }
+
+      ],
+
+      solution: '<p>HR = exp(' + fmt(beta, 2) + ') = <b>' + fmt(hr, 3) + '</b>, so the hazard is ' + fmt(pctChange, 0) + '% ' + (hr > 1 ? 'higher' : 'lower') + ', given the other covariates.</p>' +
+
+        '<p>It is a statement about the hazard. It does <b>not</b> say that ' + fmt(pctChange, 0) + '% ' + (hr > 1 ? 'more' : 'fewer') + ' people have the event by the end of follow up, and it does not say that survival time is ' + fmt(pctChange, 0) + '% ' + (hr > 1 ? 'shorter' : 'longer') + '.</p>'
+
+    };
+
+  };
+
+
+
+  /* HR for a continuous covariate over several units */
+
+  DRILLS.hrunits = function () {
+
+    var beta = rnd(0.01, 0.06, 3);
+
+    var k = pick([5, 10, 20]);
+
+    var hrOne = Math.exp(beta), hrK = Math.exp(k * beta);
+
+    return {
+
+      title: 'Hazard ratio for a continuous covariate',
+
+      skill: 'You can rescale a hazard ratio for a continuous covariate.',
+
+      question: '<p>For age in years, a Cox model gives β = <b>' + fmt(beta, 3) + '</b>. Then HR per k years = exp(k × β).</p>',
+
+      inputs: [
+
+        { label: 'HR per 1 year', answer: hrOne, tol: 0.005 },
+
+        { label: 'HR per ' + k + ' years', answer: hrK, tol: 0.02 },
+
+        { label: 'Multiplying the 1 year HR by ' + k + ' gives', options: ['The same answer', 'A wrong answer: HRs multiply, they do not add'], answer: 1 }
+
+      ],
+
+      solution: '<p>exp(' + fmt(beta, 3) + ') = <b>' + fmt(hrOne, 3) + '</b>. Per ' + k + ' years: exp(' + k + ' × ' + fmt(beta, 3) + ') = <b>' + fmt(hrK, 3) + '</b>, which equals ' + fmt(hrOne, 3) + '<sup>' + k + '</sup>.</p>' +
+
+        '<p>The linear scale is the log hazard: effects add there, so they multiply on the HR scale. The model also assumes each extra year has the same effect, which should be checked.</p>'
+
+    };
+
+  };
+
+
+
+  /* CI from β and SE */
+
+  DRILLS.hrci = function () {
+
+    var beta = (Math.random() < 0.5 ? -1 : 1) * rnd(0.1, 0.7, 2);
+
+    var se = rnd(0.08, 0.35, 2);
+
+    var lo = Math.exp(beta - 1.96 * se), hi = Math.exp(beta + 1.96 * se);
+
+    var includes = lo < 1 && hi > 1;
+
+    var z = beta / se;
+
+    return {
+
+      title: 'Confidence interval and Wald test',
+
+      skill: 'You can get a confidence interval for a hazard ratio and read it.',
+
+      question: '<p>A Cox model gives β = <b>' + fmt(beta, 2) + '</b> with standard error <b>' + fmt(se, 2) + '</b>. The 95% CI for the HR is exp(β ± 1.96 × SE); the Wald statistic is z = β / SE.</p>',
+
+      inputs: [
+
+        { label: 'Lower limit of the CI for the HR', answer: lo, tol: 0.015 },
+
+        { label: 'Upper limit', answer: hi, tol: 0.03 },
+
+        { label: 'Wald z', answer: z, tol: 0.05 },
+
+        { label: 'At the 5% level', options: ['Significant: the CI excludes 1', 'Not significant: the CI includes 1'], answer: includes ? 1 : 0 }
+
+      ],
+
+      solution: '<p>exp(' + fmt(beta, 2) + ' ± 1.96 × ' + fmt(se, 2) + ') = (<b>' + fmt(lo, 3) + '</b>, <b>' + fmt(hi, 3) + '</b>). z = ' + fmt(z, 2) + '.</p>' +
+
+        '<p>The interval is symmetric on the log scale, not on the HR scale: it is built for β first and then transformed. Check by HR: exp(' + fmt(beta, 2) + ') = ' + fmt(Math.exp(beta), 3) + ', and the upper limit lies further from it than the lower.</p>'
+
+    };
+
+  };
+
+
+
+  /* Proportional hazards: S1 = S0^HR */
+
+  DRILLS.phsurv = function () {
+
+    var s0 = pick([0.9, 0.85, 0.8, 0.7, 0.6, 0.5]);
+
+    var hr = pick([0.5, 0.6, 0.75, 1.3, 1.5, 2]);
+
+    var s1 = Math.pow(s0, hr);
+
+    return {
+
+      title: 'What a hazard ratio does to survival',
+
+      skill: 'You can turn a hazard ratio into survival probabilities.',
+
+      question: '<p>Under proportional hazards, S<sub>exposed</sub>(t) = S<sub>reference</sub>(t)<sup>HR</sup>. At 5 years, the reference group has S = <b>' + s0 + '</b>, and the HR is <b>' + hr + '</b>.</p>',
+
+      inputs: [
+
+        { label: 'S at 5 years, exposed', answer: s1, tol: 0.006 },
+
+        { label: 'Risk ratio at 5 years (1 − S exposed) / (1 − S reference)', answer: (1 - s1) / (1 - s0), tol: 0.02 },
+
+        { label: 'Compared with the HR, this risk ratio is', options: ['Exactly the same', 'Closer to 1'], answer: 1 }
+
+      ],
+
+      solution: '<p>' + s0 + '<sup>' + hr + '</sup> = <b>' + fmt(s1, 3) + '</b>. Risk by 5 years: ' + fmt(1 - s1, 3) + ' vs ' + fmt(1 - s0, 3) + ', risk ratio <b>' + fmt((1 - s1) / (1 - s0), 2) + '</b>.</p>' +
+
+        '<p>The HR of ' + hr + ' is not the risk ratio. The two are close when events are rare, and they drift apart as the risk grows, with the risk ratio closer to 1.</p>'
+
+    };
+
+  };
+
+
+
+  /* Exponential model */
+
+  DRILLS.exponential = function () {
+
+    var events = rnd(10, 60), py = pick([200, 400, 500, 800, 1000]);
+
+    var rate = events / py;
+
+    var t = pick([1, 2, 5]);
+
+    return {
+
+      title: 'The exponential model: rate, survival, median',
+
+      skill: 'You can use the exponential model: rate, survival and median.',
+
+      question: '<p>A cohort has <b>' + events + '</b> events over <b>' + py + '</b> person years. Under an exponential model the rate is λ = events / person time, S(t) = exp(−λt), and the median is ln(2) / λ.</p>',
+
+      inputs: [
+
+        { label: 'Rate λ per person year', answer: rate, tol: 0.002 },
+
+        { label: 'S(' + t + ')', answer: Math.exp(-rate * t), tol: 0.01 },
+
+        { label: 'Median survival in years', answer: Math.log(2) / rate, tol: Math.max(0.1, 0.02 * Math.log(2) / rate) }
+
+      ],
+
+      solution: '<p>λ = ' + events + ' / ' + py + ' = <b>' + fmt(rate, 3) + '</b>. S(' + t + ') = exp(−' + fmt(rate, 3) + ' × ' + t + ') = <b>' + fmt(Math.exp(-rate * t), 3) + '</b>. Median = 0.693 / ' + fmt(rate, 3) + ' = <b>' + fmt(Math.log(2) / rate, 1) + '</b> years.</p>' +
+
+        '<p>The whole model rests on a constant hazard: someone event free after 10 years has the same rate as a newcomer. Whether that is plausible is the question to ask.</p>'
+
+    };
+
+  };
+
+
+
+  /* Weibull shape and AFT */
+
+  DRILLS.weibull = function () {
+
+    var shape = pick([0.6, 0.8, 1, 1.4, 2]);
+
+    var tr = pick([0.6, 0.8, 1.25, 1.5, 2]);
+
+    var dir = shape > 1 ? 0 : (shape < 1 ? 1 : 2);
+
+    var hr = Math.pow(tr, -shape);
+
+    return {
+
+      title: 'Weibull: hazard shape, time ratio and hazard ratio',
+
+      skill: 'You can read a Weibull shape and move between time ratio and hazard ratio.',
+
+      question: '<p>A Weibull model has shape p = <b>' + shape + '</b>. Its hazard rises if p > 1, falls if p < 1, and is constant if p = 1. A treatment has time ratio TR = <b>' + tr + '</b>. For a Weibull model, HR = TR<sup>−p</sup>.</p>',
+
+      inputs: [
+
+        { label: 'The hazard over time', options: ['Rises', 'Falls', 'Stays constant (exponential)'], answer: dir },
+
+        { label: 'Hazard ratio for the treatment', answer: hr, tol: 0.02 },
+
+        { label: 'TR = ' + tr + ' means that survival times are', options: ['Longer with treatment', 'Shorter with treatment'], answer: tr > 1 ? 0 : 1 }
+
+      ],
+
+      solution: '<p>HR = ' + tr + '<sup>−' + shape + '</sup> = <b>' + fmt(hr, 3) + '</b>.</p>' +
+
+        '<p>TR = ' + tr + ' stretches or shrinks the time axis: the time by which any given share of people have had the event is multiplied by ' + tr + '. TR above 1 is good when the event is bad, and it goes with HR below 1. Direction flips between the two scales; the message does not.</p>'
+
+    };
+
+  };
+
+
+
+  /* Restricted mean survival time */
+
+  DRILLS.rmst = function () {
+
+    var t1 = pick([2, 3, 4]), t2 = t1 + pick([2, 3]), tau = t2 + pick([2, 3]);
+
+    var s1 = pick([0.9, 0.8]), s2 = s1 - pick([0.2, 0.3]);
+
+    var area = t1 * 1 + (t2 - t1) * s1 + (tau - t2) * s2;
+
+    return {
+
+      title: 'Restricted mean survival time from a curve',
+
+      skill: 'You can read restricted mean survival time as an area under a curve.',
+
+      question: '<p>A survival curve is 1 until year ' + t1 + ', then ' + s1 + ' until year ' + t2 + ', then ' + fmt(s2, 1) + ' until year ' + tau + '. The restricted mean survival time up to τ = ' + tau + ' is the area under the curve from 0 to τ.</p>',
+
+      inputs: [{ label: 'Restricted mean survival time, in years', answer: area, tol: 0.02 }],
+
+      solution: '<p>Add the rectangles: ' + t1 + ' × 1 + ' + (t2 - t1) + ' × ' + s1 + ' + ' + (tau - t2) + ' × ' + fmt(s2, 1) + ' = <b>' + fmt(area, 2) + '</b> years.</p>' +
+
+        '<p>In words: on average, a person lives event free ' + fmt(area, 1) + ' of the first ' + tau + ' years. It needs no proportional hazards and is measured in time, which is easy to communicate.</p>'
+
+    };
+
+  };
+
+
+
+  /* Competing risks: 1−KM vs cumulative incidence */
+
+  DRILLS.competing = function () {
+
+    var n = pick([100, 200, 400]);
+
+    var f = n / 100;
+
+    var d1 = [pick([5, 10]) * f, pick([5, 10]) * f];
+
+    var d2 = [pick([10, 15, 20]) * f, pick([10, 15]) * f];
+
+    var at = n, sAll = 1, cif = 0, km = 1;
+
+    var rows = [];
+
+    for (var i = 0; i < 2; i++) {
+
+      var inc = sAll * d1[i] / at;
+
+      cif += inc;
+
+      km *= (1 - d1[i] / at);
+
+      sAll *= (1 - (d1[i] + d2[i]) / at);
+
+      rows.push(['Year ' + (i + 1), at, d1[i], d2[i]]);
+
+      at -= d1[i] + d2[i];
+
+    }
+
+    return {
+
+      title: 'Competing risks: why 1 − KM says too much',
+
+      skill: 'You can show why 1 − KM overstates the risk when there are competing events.',
+
+      question: '<p>Relapse is the event of interest; death before relapse is a competing event. No other censoring.</p>' +
+
+        table(['Period', 'At risk', 'Relapses', 'Deaths'], rows) +
+
+        '<p>Treating deaths as censored: risk = 1 − Π(1 − relapses / at risk). The cumulative incidence adds, per period, S<sub>any</sub>(start) × relapses / at risk, where S<sub>any</sub> is the probability of having had neither event so far.</p>',
+
+      inputs: [
+
+        { label: '1 − KM at the end of year 2', answer: 1 - km, tol: 0.004 },
+
+        { label: 'Cumulative incidence at the end of year 2', answer: cif, tol: 0.004 },
+
+        { label: 'Which one answers "what share will actually relapse by year 2"?', options: ['1 − KM', 'Cumulative incidence'], answer: 1 }
+
+      ],
+
+      solution: '<p>1 − KM = <b>' + fmt(1 - km, 3) + '</b>; cumulative incidence = <b>' + fmt(cif, 3) + '</b>.</p>' +
+
+        '<p>Treating death as censoring pretends those people could still relapse later, in a world where they cannot die. So 1 − KM overstates the share who actually relapse. Here the share is simply the relapses divided by the starting group: ' + (d1[0] + d1[1]) + ' / ' + n + ' = ' + fmt((d1[0] + d1[1]) / n, 3) + '.</p>'
+
+    };
+
+  };
+
+
+
+  /* Choosing a method */
+
+  DRILLS.chooser = function () {
+
+    var cases = [
+
+      { s: 'You want to show and compare the survival of three treatment groups, unadjusted, in a report.', a: 0, why: 'Kaplan–Meier curves with number at risk, and a log rank test.' },
+
+      { s: 'You want the effect of a treatment adjusted for age, sex and stage, with no assumption on the shape of the baseline hazard.', a: 1, why: 'A Cox model estimates hazard ratios and leaves the baseline hazard unspecified.' },
+
+      { s: 'A health economist needs survival predicted 20 years beyond the 5 years of follow up.', a: 2, why: 'Extrapolation needs a specified hazard shape, so a parametric model, and the extrapolation stays an assumption.' },
+
+      { s: 'You want the risk of dying from cancer in a frail group where many die from other causes first.', a: 3, why: 'Deaths from other causes are competing events: use cumulative incidence (and cause specific or Fine–Gray models for regression).' },
+
+      { s: 'Patients are hospitalised several times each, and every hospitalisation should count.', a: 4, why: 'Repeated events per person need a recurrent event approach that handles dependence within a person.' }
+
+    ];
+
+    var c = pick(cases);
+
+    return {
+
+      title: 'Which method fits the question?',
+
+      skill: 'You can match a research question to a survival method.',
+
+      question: '<p>' + c.s + '</p>',
+
+      inputs: [{ label: 'First choice', options: ['Kaplan–Meier and log rank', 'Cox model', 'Parametric model', 'Competing risks methods', 'Recurrent event methods'], answer: c.a }],
+
+      solution: '<p>' + c.why + '</p>'
+
+    };
+
+  };
+
+
+
+
+
+  /* S(t) and H(t): H = −log S, S = exp(−H) (theme 1) */
+
+  DRILLS.sh = function () {
+
+    var s = rnd(0.15, 0.95, 2);
+
+    var hval = rnd(0.1, 2.5, 1);
+
+    var t = pick([2, 3, 5, 10]);
+
+    return {
+
+      title: 'From survival to cumulative hazard and back',
+
+      skill: 'You can move between S(t) and H(t).',
+
+      question: '<p>Use H(t) = −log S(t) and S(t) = exp(−H(t)) (natural log).</p>' +
+
+        '<p>(a) In cohort A, <b>' + Math.round(s * 100) + '%</b> are event-free at ' + t + ' years: S(' + t + ') = ' + s + '.</p>' +
+
+        '<p>(b) In cohort B the cumulative hazard at ' + t + ' years is H(' + t + ') = <b>' + hval + '</b>.</p>',
+
+      inputs: [
+
+        { label: '(a) H(' + t + ') in cohort A', answer: -Math.log(s), tol: 0.01 },
+
+        { label: '(a) Proportion who had the event by ' + t + ' years', answer: 1 - s, tol: 0.01 },
+
+        { label: '(b) S(' + t + ') in cohort B', answer: Math.exp(-hval), tol: 0.01 },
+
+        { label: '(b) Can H(t) be above 1?', options: ['Yes, it is not a probability', 'No, it is a probability'], answer: 0 }
+
+      ],
+
+      solution: '<p>(a) H = −log(' + s + ') = <b>' + fmt(-Math.log(s), 3) + '</b>. The proportion with the event is 1 − S = <b>' + fmt(1 - s, 2) + '</b>, which is <i>not</i> the same as H.</p>' +
+
+        '<p>(b) S = exp(−' + hval + ') = <b>' + fmt(Math.exp(-hval), 3) + '</b>. H is accumulated risk (the odometer), so it can exceed 1; at H = 1, S = 0.37.</p>' +
+
+        '<p>Magnitude check: small H gives S close to 1; H around 1 gives S around a third.</p>'
+
+    };
+
+  };
+
+
+
+  /* Read one line of coxph output (theme 3) */
+
+  DRILLS.coxread = function () {
+
+    var c = pick([
+
+      { v: 'smoker', d: 'smokers versus non-smokers', unit: null },
+
+      { v: 'treatment', d: 'new treatment versus placebo', unit: null },
+
+      { v: 'stage_III', d: 'stage III versus stage I (reference)', unit: null },
+
+      { v: 'age', d: 'per 1 year of age', unit: 10 },
+
+      { v: 'bmi', d: 'per 1 kg/m² of BMI', unit: 5 }
+
+    ]);
+
+    var beta = c.unit ? rnd(-0.06, 0.08, 3) : rnd(-0.9, 1.1, 2);
+
+    if (Math.abs(beta) < (c.unit ? 0.005 : 0.05)) beta = c.unit ? 0.02 : 0.3;
+
+    var se = c.unit ? rnd(0.008, 0.03, 3) : rnd(0.12, 0.45, 2);
+
+    var hr = Math.exp(beta), lo = Math.exp(beta - 1.96 * se), hi = Math.exp(beta + 1.96 * se);
+
+    var sig = (lo > 1 || hi < 1) ? 0 : 1;
+
+    var z = beta / se;
+
+    var inputs = [
+
+      { label: 'Hazard ratio exp(coef)', answer: hr, tol: 0.01 },
+
+      { label: 'Lower 95% limit exp(coef − 1.96 × se)', answer: lo, tol: 0.01 },
+
+      { label: 'Upper 95% limit exp(coef + 1.96 × se)', answer: hi, tol: 0.015 },
+
+      { label: 'Significant at the 5% level?', options: ['Yes: the CI excludes 1', 'No: the CI includes 1'], answer: sig }
+
+    ];
+
+    if (c.unit) inputs.push({ label: 'HR per ' + c.unit + ' units', answer: Math.exp(c.unit * beta), tol: 0.015 });
+
+    return {
+
+      title: 'Read a line of coxph output',
+
+      skill: 'You can turn a Cox coefficient into a hazard ratio with a confidence interval.',
+
+      question: '<p>A Cox model gives this line for <b>' + c.v + '</b> (' + c.d + '):</p>' +
+
+        '<pre>' + '            coef  se(coef)      z\n' + (c.v + '            ').slice(0, 10) + '  ' + fmt(beta, c.unit ? 3 : 2) + '    ' + fmt(se, c.unit ? 3 : 2) + '  ' + fmt(z, 2) + '</pre>',
+
+      inputs: inputs,
+
+      solution: '<p>HR = exp(' + fmt(beta, 3) + ') = <b>' + fmt(hr, 3) + '</b>. CI = exp(' + fmt(beta, 3) + ' ± 1.96 × ' + fmt(se, 3) + ') = <b>' + fmt(lo, 3) + '</b> to <b>' + fmt(hi, 3) + '</b>. ' +
+
+        (sig === 0 ? 'The interval excludes 1, so the effect is significant at 5% (|z| = ' + fmt(Math.abs(z), 2) + ' > 1.96).' : 'The interval includes 1, so it is not significant at 5% (|z| = ' + fmt(Math.abs(z), 2) + ' < 1.96).') + '</p>' +
+
+        (c.unit ? '<p>Per ' + c.unit + ' units: exp(' + c.unit + ' × ' + fmt(beta, 3) + ') = <b>' + fmt(Math.exp(c.unit * beta), 3) + '</b>. Multiply before exponentiating.</p>' : '') +
+
+        '<p>Sentence: "At any time during follow-up, the hazard ' + (c.unit ? 'per ' + c.unit + ' units higher ' + c.v : 'for ' + c.d) + ' is ' + fmt(c.unit ? Math.exp(c.unit * beta) : hr, 2) + ' times as large, holding the other covariates fixed."</p>'
+
+    };
+
+  };
+
+
+
+  /* Likelihood ratio test for nested models (theme 3) */
+
+  DRILLS.lrt = function () {
+
+    var q = pick([1, 2, 3, 4]);
+
+    var crit = { 1: 3.84, 2: 5.99, 3: 7.81, 4: 9.49 }[q];
+
+    var small = rnd(180, 420, 1);
+
+    var drop = pick([rnd(0.4, crit - 0.6, 1), rnd(crit + 0.5, crit + 9, 1)]);
+
+    var big = Math.round((small - drop) * 10) / 10;
+
+    drop = Math.round((small - big) * 10) / 10;
+
+    var k = rnd(2, 5, 0);
+
+    return {
+
+      title: 'Likelihood ratio test: does the bigger model help?',
+
+      skill: 'You can compare two nested Cox models with a likelihood ratio test.',
+
+      question: '<p>Model 1 has ' + k + ' covariates and −2 log L = <b>' + fmt(small, 1) + '</b>. Model 2 has the same ' + k + ' plus <b>' + q + '</b> more, and −2 log L = <b>' + fmt(big, 1) + '</b>. Both are fitted to the same data.</p>' +
+
+        '<p>LR statistic = (−2 log L of model 1) − (−2 log L of model 2), compared with χ² on df = number of added coefficients. 5% critical values: 3.84 (1 df), 5.99 (2), 7.81 (3), 9.49 (4).</p>',
+
+      inputs: [
+
+        { label: 'LR statistic', answer: drop, tol: 0.05 },
+
+        { label: 'Degrees of freedom', answer: q, tol: 0 },
+
+        { label: 'Conclusion at the 5% level', options: ['Reject H0: the added covariates improve the model', 'Keep H0: prefer the smaller model'], answer: drop > crit ? 0 : 1 }
+
+      ],
+
+      solution: '<p>LR = ' + fmt(small, 1) + ' − ' + fmt(big, 1) + ' = <b>' + fmt(drop, 1) + '</b> on <b>' + q + '</b> df. Critical value ' + crit + '. ' +
+
+        (drop > crit ? 'Since ' + fmt(drop, 1) + ' > ' + crit + ', reject H0 (all ' + q + ' added coefficients are 0).' : 'Since ' + fmt(drop, 1) + ' < ' + crit + ', H0 is not rejected: the smaller model is enough.') + '</p>' +
+
+        '<p>H0: β = 0 for every added covariate. H1: at least one of them is not 0. The bigger model always has the smaller −2 log L; the test asks whether the drop is larger than chance.</p>'
+
+    };
+
+  };
+
+
+
+  /* Read a cox.zph table (theme 4) */
+
+  DRILLS.zph = function () {
+
+    var names = ['treatment', 'age', 'stage', 'sex', 'smoking'];
+
+    var bad = rnd(0, 4, 0);
+
+    var rows = names.map(function (n, i) {
+
+      var p = i === bad ? rnd(0.001, 0.02, 3) : rnd(0.12, 0.95, 2);
+
+      return [n, fmt(rnd(0.05, 2.5, 2), 2), '1', String(p)];
+
+    });
+
+    var globalP = rnd(0.01, 0.06, 3);
+
+    rows.push(['GLOBAL', fmt(rnd(8, 15, 1), 1), '5', String(globalP)]);
+
+    return {
+
+      title: 'Read a cox.zph table',
+
+      skill: 'You can spot a proportional hazards violation in cox.zph output.',
+
+      question: '<p>H0 for each row: the effect of that covariate is constant over time (proportional hazards). The GLOBAL row tests all covariates together.</p>' +
+
+        table(['', 'chisq', 'df', 'p'], rows),
+
+      inputs: [
+
+        { label: 'Which covariate shows evidence against PH?', options: names, answer: bad },
+
+        { label: 'What does a small p-value here mean?', options: ['The HR for it changes over time', 'The covariate has no effect'], answer: 0 },
+
+        { label: 'A good next step', options: ['Look at the Schoenfeld residual plot for it', 'Drop the covariate from the model'], answer: 0 }
+
+      ],
+
+      solution: '<p><b>' + names[bad] + '</b> has a small p-value, so its hazard ratio seems to change over follow-up. The others give no evidence against PH.</p>' +
+
+        '<p>Look at <code>plot(cox.zph(fit))</code> for that covariate: a trend in the smoothed line shows <i>how</i> the effect changes. In a large data set even a tiny, harmless change can be significant, so judge the size from the plot. Remedies: stratify by it (if it is only a nuisance variable), let its effect depend on time, or use a different model. Dropping a confounder is not a remedy.</p>'
+
+    };
+
+  };
+
+
+
+  /* ── rendering ─────────────────────────────────────────────────────── */
+
+  function render(box) {
+
+    var name = box.getAttribute('data-drill');
+
+    if (!DRILLS[name]) { box.textContent = 'Unknown drill: ' + name; return; }
+
+    var d = DRILLS[name]();
+
+    box.innerHTML = '';
+
+    box.appendChild(h('div', { 'class': 'drill-title' }, '🧮 ' + d.title));
+
+    box.appendChild(h('div', { 'class': 'drill-question' }, d.question));
+
+
+
+    var form = h('div', { 'class': 'drill-inputs' });
+
+    var fields = d.inputs.map(function (inp) {
+
+      var row = h('label', { 'class': 'drill-row' });
+
+      row.appendChild(h('span', { 'class': 'drill-label' }, inp.label));
+
+      var field;
+
+      if (inp.options) {
+
+        field = h('select', { 'class': 'form-select form-select-sm drill-select' });
+
+        field.appendChild(h('option', { value: '' }, 'Choose …'));
+
+        inp.options.forEach(function (o, i) { field.appendChild(h('option', { value: String(i) }, o)); });
+
+      } else {
+
+        field = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off' });
+
+      }
+
+      row.appendChild(field);
+
+      var mark = h('span', { 'class': 'drill-mark' });
+
+      row.appendChild(mark);
+
+      form.appendChild(row);
+
+      return { inp: inp, field: field, mark: mark };
+
+    });
+
+    box.appendChild(form);
+
+
+
+    var btns = h('div', { 'class': 'drill-buttons' });
+
+    var check = h('button', { type: 'button', 'class': 'btn btn-sm btn-primary' }, 'Check');
+
+    var show = h('button', { type: 'button', 'class': 'btn btn-sm btn-outline-secondary' }, 'Show solution');
+
+    var again = h('button', { type: 'button', 'class': 'btn btn-sm btn-outline-secondary' }, 'New problem ↻');
+
+    btns.appendChild(check); btns.appendChild(show); btns.appendChild(again);
+
+    box.appendChild(btns);
+
+
+
+    var sol = h('div', { 'class': 'drill-solution' }, d.solution);
+
+    sol.style.display = 'none';
+
+    box.appendChild(sol);
+
+
+
+    var counted = false;
+
+    var winBox = h('div', { 'class': 'win-note' });
+
+    winBox.style.display = 'none';
+
+    box.insertBefore(winBox, sol);
+
+
+
+    check.addEventListener('click', function () {
+
+      var allRight = true;
+
+      fields.forEach(function (f) {
+
+        var raw = f.field.value.replace(',', '.').replace('×10', 'e').trim();
+
+        if (raw === '') { f.mark.textContent = ''; allRight = false; return; }
+
+        var ok = f.inp.options ? parseInt(raw, 10) === f.inp.answer
+
+                               : close(parseFloat(raw), f.inp.answer, f.inp.tol);
+
+        f.mark.textContent = ok ? '✓' : '✗';
+
+        f.mark.className = 'drill-mark ' + (ok ? 'ok' : 'bad');
+
+        if (!ok) allRight = false;
+
+      });
+
+      if (allRight && !counted && window.STA310_WINS) {
+
+        counted = true;
+
+        var nSolved = window.STA310_WINS.drillSolved(name, d.skill);
+
+        winBox.textContent = 'All correct. ' + (d.skill ? d.skill + ' ' : '') +
+
+          '(' + nSolved + (nSolved === 1 ? ' problem' : ' problems') + ' of this type solved.)';
+
+        winBox.style.display = 'block';
+
+      }
+
+    });
+
+    show.addEventListener('click', function () {
+
+      sol.style.display = sol.style.display === 'none' ? 'block' : 'none';
+
+      show.textContent = sol.style.display === 'none' ? 'Show solution' : 'Hide solution';
+
+      typeset(sol);
+
+    });
+
+    again.addEventListener('click', function () { render(box); });
+
+    typeset(box);
+
+  }
+
+
+
+  function init() {
+
+    document.querySelectorAll('.drill').forEach(render);
+
+  }
+
+  if (document.readyState === 'loading') {
+
+    document.addEventListener('DOMContentLoaded', init);
+
+  } else {
+
+    init();
+
+  }
+
+})();
+
+</script>
+
+<script>window.STA310_EPISODES = [{"id": "lecture1", "title": "Lecture 1 · The people who left early", "minutes": 17}];</script>
+
+<script>
+/* Podcast player for STA310.
+   Reads window.STA310_EPISODES (written by build_podcast.py) and:
+   1. on lectureN pages with an episode, adds a player under the title,
+   2. on podcast.qmd (<div id="sta310-podcast">), lists all episodes with "play all".
+   Plain <audio> keeps playing with the phone screen off; Media Session adds
+   lock-screen title and skip buttons. Position is saved per episode. */
+(function () {
+  'use strict';
+
+  var EPISODES = window.STA310_EPISODES || [];
+  var POS_KEY = 'sta310_podcast_pos';
+  var RATE_KEY = 'sta310_podcast_rate';
+  if (!EPISODES.length) return;
+
+  function loadPositions() {
+    try { return JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function savePosition(id, seconds, done) {
+    var all = loadPositions();
+    all[id] = done ? -1 : Math.floor(seconds);
+    localStorage.setItem(POS_KEY, JSON.stringify(all));
+  }
+  function src(ep) { return 'podcast/' + ep.id + '.mp3'; }
+
+  /* Builds one player. queue = episodes to play in order; index = start. */
+  function makePlayer(container, queue, index, onChange) {
+    var current = index;
+    var wrap = document.createElement('div');
+    wrap.className = 'podcast-player';
+    wrap.innerHTML =
+      '<div class="podcast-head"><span class="podcast-icon">🎧</span>' +
+      '<span class="podcast-title"></span></div>' +
+      '<audio controls preload="metadata"></audio>' +
+      '<div class="podcast-controls">' +
+      '<button type="button" data-skip="-15">−15 s</button>' +
+      '<button type="button" data-skip="30">+30 s</button>' +
+      '<span class="podcast-rates"></span>' +
+      '<a class="podcast-download" download>Download mp3</a>' +
+      '</div>';
+    container.appendChild(wrap);
+
+    var audio = wrap.querySelector('audio');
+    var titleEl = wrap.querySelector('.podcast-title');
+    var download = wrap.querySelector('.podcast-download');
+    var rates = wrap.querySelector('.podcast-rates');
+    var rate = parseFloat(localStorage.getItem(RATE_KEY)) || 1;
+
+    [1, 1.25, 1.5, 1.75].forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = r + '×';
+      b.dataset.rate = r;
+      rates.appendChild(b);
+    });
+    function showRate() {
+      rates.querySelectorAll('button').forEach(function (b) {
+        b.classList.toggle('active', parseFloat(b.dataset.rate) === rate);
+      });
+      audio.playbackRate = rate;
+    }
+
+    function load(i, autoplay) {
+      current = i;
+      var ep = queue[i];
+      titleEl.textContent = ep.title + ' (' + ep.minutes + ' min)';
+      audio.src = src(ep);
+      download.href = src(ep);
+      var saved = loadPositions()[ep.id];
+      audio.addEventListener('loadedmetadata', function once() {
+        audio.removeEventListener('loadedmetadata', once);
+        if (saved > 0 && saved < audio.duration - 5) audio.currentTime = saved;
+        showRate();
+      });
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: ep.title, artist: 'STA310 study podcast', album: 'STA310 Molecular Epidemiology'
+        });
+      }
+      if (autoplay) audio.play();
+      if (onChange) onChange(i);
+    }
+
+    wrap.querySelectorAll('[data-skip]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        audio.currentTime = Math.max(0, audio.currentTime + parseFloat(b.dataset.skip));
+      });
+    });
+    rates.addEventListener('click', function (e) {
+      if (!e.target.dataset.rate) return;
+      rate = parseFloat(e.target.dataset.rate);
+      localStorage.setItem(RATE_KEY, rate);
+      showRate();
+    });
+
+    var lastSave = 0;
+    audio.addEventListener('timeupdate', function () {
+      if (Date.now() - lastSave > 5000) {
+        lastSave = Date.now();
+        savePosition(queue[current].id, audio.currentTime, false);
+      }
+    });
+    audio.addEventListener('pause', function () {
+      savePosition(queue[current].id, audio.currentTime, false);
+    });
+    audio.addEventListener('ended', function () {
+      savePosition(queue[current].id, 0, true);
+      if (current + 1 < queue.length) load(current + 1, true);
+    });
+
+    if ('mediaSession' in navigator) {
+      var ms = navigator.mediaSession;
+      ms.setActionHandler('play', function () { audio.play(); });
+      ms.setActionHandler('pause', function () { audio.pause(); });
+      ms.setActionHandler('seekbackward', function () { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+      ms.setActionHandler('seekforward', function () { audio.currentTime += 30; });
+      ms.setActionHandler('previoustrack', queue.length > 1 ? function () {
+        if (current > 0) load(current - 1, true);
+      } : null);
+      ms.setActionHandler('nexttrack', queue.length > 1 ? function () {
+        if (current + 1 < queue.length) load(current + 1, true);
+      } : null);
+    }
+
+    load(index, false);
+    return { load: load };
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    /* 1. Lecture pages */
+    var page = location.pathname.split('/').pop().replace('.html', '');
+    var mine = EPISODES.filter(function (e) { return e.id === page; });
+    var header = document.querySelector('#title-block-header');
+    if (mine.length && header) {
+      var box = document.createElement('div');
+      box.className = 'podcast-box';
+      header.after(box);
+      makePlayer(box, mine, 0);
+      var note = document.createElement('p');
+      note.className = 'podcast-note';
+      note.innerHTML = 'Two-host audio summary of this page (AI-written script, synthetic voices). ' +
+        'All episodes: <a href="podcast.html">Podcast</a>.';
+      box.appendChild(note);
+    }
+
+    /* 2. Podcast page */
+    var list = document.getElementById('sta310-podcast');
+    if (!list) return;
+    var playerBox = document.createElement('div');
+    list.appendChild(playerBox);
+    var ol = document.createElement('ol');
+    ol.className = 'podcast-list';
+    list.appendChild(ol);
+    var positions = loadPositions();
+    var player;
+
+    function mark(i) {
+      ol.querySelectorAll('li').forEach(function (li, j) { li.classList.toggle('playing', i === j); });
+    }
+    EPISODES.forEach(function (ep, i) {
+      var li = document.createElement('li');
+      var p = positions[ep.id];
+      var status = p === -1 ? ' ✓' : (p > 0 ? ' · started' : '');
+      li.innerHTML = '<button type="button">▶</button> <span>' + ep.title +
+        '</span> <span class="podcast-meta">' + ep.minutes + ' min' + status + '</span>';
+      li.querySelector('button').addEventListener('click', function () { player.load(i, true); });
+      ol.appendChild(li);
+    });
+    var firstUnfinished = EPISODES.findIndex(function (ep) { return positions[ep.id] !== -1; });
+    player = makePlayer(playerBox, EPISODES, firstUnfinished < 0 ? 0 : firstUnfinished, mark);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./reading.html" class="pagination-link" aria-label="Reading guide">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Reading guide</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./dashboard.html" class="pagination-link" aria-label="Dashboard">
+        <span class="nav-page-text">Dashboard</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>STA310 · University of Gothenburg · Built with Quarto + WebR</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
