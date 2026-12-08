@@ -1,0 +1,60 @@
+---
+title: "STA310 — Survival Analysis"
+subtitle: "Interactive study reference and exam-prep tracker"
+toc: false
+---
+
+This app is a study companion for STA310 Survival Analysis (University of Gothenburg, autumn 2026). It is organised by **theme**, not by lecture: each theme page collects what the lectures, Collett's book and the computer exercises say about one idea, and points to the lectures and book pages it builds on.
+
+## How the theme pages work
+
+Each page is meant to be short enough to finish. It gives the definition and purpose of each method, shows **real R output together with the code that produced it** and explains how to read it, and names the confusions that cost points. Then you practise:
+
+- 🧮 **drills** with fresh numbers every time ("New problem"), checked instantly,
+- ✏️ **paper tasks** to draw or calculate by hand, with a hidden worked answer,
+- **quizzes** and **exam-style written questions** with model answers.
+
+Mark each topic *Reviewed* or *Confident*, at the top or at the end of the topic. The [dashboard](dashboard.qmd) shows your progress per learning outcome.
+
+| Theme | Status | Time |
+|---|---|---|
+| [1 · Time to event, censoring and the three functions](theme1.qmd) | ready | 2 h |
+| [2 · Kaplan–Meier, median survival and the log-rank test](theme2.qmd) | ready | 3.5 h |
+| [3 · The Cox proportional hazards model](theme3.qmd) | ready | 5 h |
+| [4 · Checking the Cox model](theme4.qmd) | ready | 3 h |
+| [5 · Parametric models](theme5.qmd) | skeleton | 3 h |
+| [6 · Flexible parametric, proportional odds and cure models](theme6.qmd) | skeleton | 3 h |
+| [7 · Time-dependent covariates and joint models](theme7.qmd) | skeleton | 4 h |
+| [8 · Recurrent events and frailty](theme8.qmd) | skeleton | 3 h |
+| [9 · Competing risks](theme9.qmd) | skeleton | 3 h |
+| [10 · Choosing a method](theme10.qmd) | skeleton | 4 h |
+
+In total about 34 hours, so the whole app fits in one full-time week with some time to spare for the reading guide.
+
+**What the exam is likely to ask.** Judging by the programme's earlier written exams (Regression methods, Advanced statistical methods), expect to interpret output and plots, decide true or false with a reason, state hypotheses and assumptions, and do small calculations, but not to write code. The computer exercises may also be examined. The instructors said formulas need not be memorised.
+
+## The course
+
+The course is about statistical methods for time to event data: censoring, survival and hazard functions, Kaplan–Meier, the Cox proportional hazards model, parametric alternatives, and an overview of nonproportional hazards, recurrent events and competing risks. Particular weight is placed on interpreting results in medical and epidemiological settings.
+
+| Part | Credits | Grades |
+|---|---|---|
+| Individual written exam | 4 | U / G / VG |
+| Two computer exercises with written reports | 2 | U / G |
+| Seminar, active participation | 1.5 | U / G |
+
+**Written exam: Sunday 17 January 2027, 14:00–18:00.** Mandatory seminar: Friday 18 December 2026. Re-exam: Saturday 6 March 2027. Full list on the [schedule](schedule.qmd). Teachers: Kirsten Mehlig and Erik Bülow.
+
+From the course introduction, according to the lecture notes: do not memorise formulas; a list of the relevant book chapters will come; the exercise reports should be brief and show understanding and interpretation.
+
+## Learning outcomes
+
+The app's translation of the syllabus. After the course you should be able to:
+
+- explain basic concepts: time to event, censoring, survival and hazard functions
+- explain the principles of nonparametric, semiparametric and parametric models for analysing and comparing survival, including hypothesis tests and relative measures
+- describe the purpose of advanced methods: nonproportional hazards, recurrent events and competing risks
+- visualise, estimate and interpret survival curves, and carry out basic nonparametric tests
+- formulate, fit and evaluate regression based survival models with several covariates
+- critically evaluate the choice of method in relation to study design and research question
+- reflect on the role of survival analysis in evidence based decisions, sustainable development and equal health outcomes

@@ -1,0 +1,14 @@
+---
+title: "Dashboard"
+subtitle: "Your progress, and the evidence for it"
+toc: false
+---
+
+Quiz answers, solved drills and the status you set on each topic add up here. Everything is stored in this browser only, so use *Export progress* to keep a backup. It fills up as lectures are added.
+
+::: {#sta310-dashboard}
+:::
+
+```{=html}
+<noscript>The dashboard needs JavaScript.</noscript>
+```

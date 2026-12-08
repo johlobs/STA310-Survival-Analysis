@@ -1,0 +1,13 @@
+---
+title: "Podcast"
+subtitle: "One audio episode per lecture, for listening on the go"
+engine: knitr
+---
+
+Each episode is a two-host conversation about one lecture. The scripts are written by AI from the course material, and the voices are synthetic (Kokoro text-to-speech, generated locally).
+
+**On a phone:** start an episode and lock the screen; it keeps playing, and the lock screen shows play/pause and skip buttons. Your position in each episode is saved in this browser. For offline listening, use *Download mp3*.
+
+The first episode comes with lecture 1.
+
+<div id="sta310-podcast"></div>

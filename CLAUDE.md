@@ -1,0 +1,35 @@
+# STA310 — Interactive Study App
+
+Quarto + WebR study app for STA310 Survival Analysis (University of Gothenburg, autumn 2026). Template: the STA530 app. Course material is in the parent folder. Teachers Kirsten Mehlig and Erik Bülow (spelling from TimeEdit; Notes.docx misspells them). Exam 2027-01-17, seminar 2026-12-18, re-exam 2027-03-06: see `schedule.qmd`. Main book: Collett 2023, 4th ed. (`STA310_Literature list.pdf`, replaces the older docx that named Broström). `Book.pdf` is only the first 56 PDF pages. Course files `../Literature/STA310 course 2026 - Exercises chapter 1.pdf` (exercises) and `formula-sheet.pdf` follow the book chapters; do not copy book text to the public site (exercise sheets: see reading guide below). Lecture slides: `../Lecture 1 - 6nov2026.pdf`, `../lecture 2 10nov2026.pdf`. Notes.docx has a personal remark; never publish Notes.docx or quote that remark.
+
+## Book and reading guide
+Full Collett is `../Literature/Collett 2023 - Modelling survival data in medical research (4th ed).pdf` (557 PDF pages; literature files are named "Author Year - Title"): **printed page = PDF page − 17**. Always give chapter, section and printed page numbers in the app. `reading.qmd` is the reading tracker (sections with priority core/skim/seminar/skip/estimated, checkboxes in localStorage `sta310_reading`, guiding questions, replicate-an-example with `sta310r` data `dX.Y`, quizzes). When a lecture arrives: update the lecture table, correct the estimated priorities, add guiding questions and checks for that chapter. Course exercise sheets (`chapter-NN.pdf`) are embedded verbatim on the reading page at the user's request (2026-11-10), with app-written suggested answers; ask before publishing since they are course material. Cox (1972) is in `../Literature/`: optional, summary + §1–5 + §7.
+
+## Podcast: campfire series
+Maya (A, af_nicole) tells survival analysis at a campfire. Cast v2 (2026-11-10, unexpected gender dynamic): Leo 11 (B, am_puck natural, speed 1.08; theories about who Maya is), Mira 19 (C, af_bella; confident, falls into traps, trap counter), Dana 47 (D, af_river; actuary and the expert: life tables, history, word origins, pushes back), Arthur 82 (E, am_santa pitch 0.90 speed 0.88; retiree taking the course, anxious about the exam). VOICES take (voice, lang, pitch, speed). Fire directives: `# ignite` (match + fire catching, start), `# log` (log on the fire), `# wind`; the crackle bed fades to embers at the end. Opening ritual: "Before there were books, there was this. A fire, and someone who remembered." Write "event-free" in scripts. Old episode kept as `podcast/lecture1_v1.mp3`. These voices replace Sam and the listener questions; all other study-podcast format rules apply. `AMBIENCE = True` in `build_podcast.py` adds a synthetic campfire crackle. Episode 1 secret: censored people matter via the risk set. Series secret: one idea ties the course together (candidate: the risk set / conditioning on still being at risk; Maya says "Close. Not yet." to "risk set").
+
+## Videos
+`video/build_video.py <name>`: matplotlib steps + Kokoro narration (Maya) + ffmpeg (imageio-ffmpeg) → `Documents/Studier/Videolektioner/Lektion STA310 video N - Topic/STA310 video N - Topic.mp4` (one folder per video lesson, with a questions-and-answers Word document from `STA520 Molecular Epidemiology/Exam/video/make_lesson_docs.py`). One figure or function per video, every symbol defined in the "On this slide" panel. Pilot: `functions` (S, h, H; lecture 2). Videos complement the podcast, which avoids depending on figures.
+
+## Content structure: theme pages (decided 2026-12-08)
+Content lives in `theme1.qmd` … `theme10.qmd`, one per theme mapped to the syllabus outcomes, NOT one page per lecture. Each page has a `.theme-meta` box (outcomes, lectures, Collett sections with printed pages, computer exercise, data, **estimated time**), a collapsible "Before you start", topics, and a final exam-style practice topic. Themes 1–4 are built; 5–10 are skeletons ("Not built yet" + planned content) to be built after the user's feedback on 1–4. New lectures feed into the matching theme, not a new page.
+
+**Lean rule (user):** only the essentials, enough to understand the purpose of each method. The whole app must fit in ~40 h (her pace ≈ 20 min per real task); keep the per-theme time estimate in the meta box and the index table honest. Per topic: definition with an everyday example, what it is for, real R output **with the code shown** plus a "How to read" table (`::: {.read-output}`), 1–2 common confusions, then practice: 🧮 drills, ✏️ paper tasks (`callout-note icon=false` task + `callout-tip collapse` answer, worked by R where possible), quizzes, a collapsible exam-style written question. Leave out technical plumbing (file formats, data reshaping) unless the output depends on it.
+
+**Exam style** (from STA140/STA240 exams): interpret output and plots, true/false with reasons, H0/H1, assumptions, small calculations; no code writing. Lab (cs1–cs3) content may be examined: flag `lab` (🧪). Formulas are given, never to be memorised.
+
+**Data:** Collett's examples via `sta310r` (`breast`, `myeloma`, `hyper`, `iud`, …) are allowed (user 2026-12-08), plus survival package data (`veteran`). Use `ties = "breslow"` when matching Collett/lecture numbers (R default is Efron). Every number in the prose must match the rendered output: check `_site/themeN.html` after render. Never use `scottish_mbc_cohort` (graded cs2 data).
+
+**Podcast and videos** are separate tracks (see above); they no longer gate page building.
+
+## Topics
+Level-2 headings drive the dashboard: `## 3.2 Title {#t3-2 .topic flag="objective"}`. Flags: objective, keyq, notes, chapter, lab (🧪 computer exercise), inferred, optional. Theme pages use group = theme number (label T1…T10, titles in `LECTURE_TITLES` in `_topics.html`). Map topic ids to learning outcomes in `OUTCOMES` in `_topics.html`. IDs must stay stable. Status buttons appear under each topic heading AND at the end of the topic; the heading turns yellow (reviewed) or green (confident). `_drafts/` (old syllabus-based module drafts) is not rendered or committed.
+
+## Includes
+`_topics.html` (status, dashboard, evidence panel, localStorage `sta310_topic_status`, `sta310_wins`), `_quiz.html`, `_drills.html` (drills: km, atrisk, censortype, logrank, hr, hrunits, hrci, phsurv, exponential, weibull, rmst, competing, chooser, sh, coxread, lrt, zph; not yet placed: hr, hrci, exponential, weibull, competing, chooser), `_podcast.html`, `_podcast-data.html`.
+
+## Rules
+English content. No long book text; book examples and data may be used with references. Instructors: do not memorise formulas, so give formulas in drill questions and focus on interpretation. No answers to graded exercises; do not publish results from exercise data. Quiz options of equal length.
+
+## Render and deploy
+`$env:QUARTO_R = "C:\Program Files\R\R-4.4.3\bin"; quarto render` (R 4.6.1 lacks packages). Check `_site` is non-empty, then commit/push master and `quarto publish gh-pages --no-render --no-prompt`.

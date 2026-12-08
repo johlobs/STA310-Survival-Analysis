@@ -1,0 +1,416 @@
+---
+title: "3 · The Cox proportional hazards model"
+subtitle: "Hazard ratios, partial likelihood, reading coxph output, comparing models and predicted survival"
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({ library(survival); library(sta310r) })
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+breast$stain_f <- factor(breast$stain, levels = 1:2, labels = c("negative", "positive"))
+```
+
+::: {.theme-meta}
+**Learning outcomes (syllabus):** explain the principles of semiparametric models, including hypothesis tests and interpretation of relative measures. Formulate, estimate and evaluate regression-based survival models with several covariates.
+
+**Lectures:** 2 (10 Nov, the model and partial likelihood), 3 (12 Nov, hazard ratio, multivariable models, risk-adjusted survival), 4 (17 Nov, ties, model building, likelihood ratio test, AIC, concordance).
+
+**Collett 2023:** §3.1–3.5 The model, fitting, tests and comparing models, pp. 49–69 · §3.6 Model selection, pp. 69–75 · §3.9 Interpretation, pp. 82–88 · §3.10 Estimating survivor functions, pp. 88–95 · §3.12 Concordance, pp. 98–103 · §3.14 PH and the log-rank test, pp. 110–112. Optional: Vittinghoff et al. (2012) ch. 6, pp. 203–224.
+
+**Computer exercise:** cs2 (Cox regression for a metastatic breast cancer cohort).
+
+**Data on this page:** `breast` (lectures 2–3), `myeloma` (Collett Example 3.2, lecture 4) and `hyper` (Collett's hypernephroma example, lecture 3), from the course package `sta310r`.
+
+**Estimated time:** about 5 hours. This is the core of the course.
+:::
+
+::: {.callout-note collapse="true"}
+## Before you start (click to check)
+
+1. **The hazard** ([theme 1](theme1.qmd#t1-3)) is the event rate right now among those still at risk.
+2. **From logistic regression (STA140):** a coefficient is on the log scale, so $\exp(\beta)$ is the ratio measure (there: an odds ratio). For a continuous $x$, the effect of $k$ units is $\exp(k\beta)$.
+3. **Dummy variables:** a factor with $m$ levels becomes $m-1$ indicator variables, each compared with the reference level.
+:::
+
+## 3.1 The model {#t3-1 .topic flag="objective"}
+
+::: {.callout-tip}
+## Definition
+$$h(t \mid x) = h_0(t)\,\exp(\beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p)$$
+:::
+
+Read it part by part:
+
+| Part | What it is | Depends on |
+|---|---|---|
+| $t$ | **Time** since the time origin | the clock |
+| $x_1, \dots, x_p$ | **Covariates** of a person: treatment, age, stage | the person, not the clock |
+| $h_0(t)$ | **Baseline hazard**: the hazard of a person with all $x = 0$. Any shape, never estimated as a formula. | time only |
+| $\exp(\beta x)$ | **Multiplier**: how much higher or lower this person's hazard is than baseline | covariates only |
+
+**The key idea.** Time enters only through $h_0(t)$, and covariates only through $\exp(\beta x)$. So for two people, the **ratio** of their hazards does not contain $t$. Their hazards stay **proportional** over the whole follow-up. That is the *proportional hazards assumption* (checking it: [theme 4](theme4.qmd)).
+
+**Why "semiparametric".** The covariate part has parameters ($\beta$). The time part $h_0(t)$ is left completely free, with no distribution assumed. Half parametric, half not.
+
+**Why no intercept.** In linear and logistic regression the intercept is the level for $x = 0$. In Cox regression that level is $h_0(t)$, which is a whole function, so a constant intercept would just be absorbed into it (lecture 3).
+
+::: {.callout-warning}
+## Common confusion: x is not time
+$x$ is something about the **person** (for example stain = positive). $t$ is the **clock**. The "baseline" in baseline hazard means "**the reference person**" ($x = 0$), not "time 0". Everyone in the data has the same $\beta$. Different people have different $x$, so their multipliers $\exp(\beta x)$ differ.
+:::
+
+## 3.2 Interpreting hazard ratios {#t3-2 .topic flag="objective"}
+
+For two people who differ by **one unit** in $x_1$ and are equal on all other covariates:
+
+$$\text{HR} = \frac{h_0(t)\exp(\beta_1 (x_1+1) + \dots)}{h_0(t)\exp(\beta_1 x_1 + \dots)} = \exp(\beta_1)$$
+
+$h_0(t)$ and all the other covariates cancel. That is why the HR is the same at every $t$.
+
+| Covariate type | Interpretation of $\exp(\beta)$ | Example sentence |
+|---|---|---|
+| **Binary** | Hazard in the group coded 1 relative to the group coded 0 | "Positive staining: hazard of death 2.5 times that of negative staining" |
+| **Continuous** | Multiplicative change in hazard **per one unit**. For $k$ units: $\exp(k\beta)$ | "Per 10 mg/dl higher BUN, the hazard is $\exp(10 \times 0.0186) = 1.20$ times higher" |
+| **Factor** ($m$ levels) | $m-1$ HRs, **each against the reference level** | "Age over 70 versus under 60: HR 3.8" |
+| **Adjusted** (several $x$) | Same as above, **with the other covariates held fixed** | "…comparing patients with the same haemoglobin" |
+
+### What a hazard ratio of 0.5 does and does not mean
+
+| Statement | Correct? |
+|---|---|
+| At any time, among those still alive, the death rate is half as large | **Yes**. This is the definition. |
+| The hazard (instantaneous rate) of death is halved | **Yes** |
+| The probability of dying is halved | **No.** Probabilities over a period are not halved. Under PH, $S_1(t) = S_0(t)^{\text{HR}}$, so if $S_0 = 0.6$, then $S_1 = 0.6^{0.5} = 0.77$: the risk of dying falls from 0.40 to 0.23, which is not half. |
+| Patients live twice as long | **No**, not in general. HR is about rates, not times. Time ratios come from AFT models ([theme 5](theme5.qmd)). |
+
+### HR, risk ratio and odds ratio are different things
+
+Lecture 3 fits the breast data both ways. Logistic regression of "died yes/no" gives **OR = 3.01**. Cox regression gives **HR = 2.48**. The OR ignores *when* people died and treats censored women as survivors, so it is not the same measure. Only when the event is rare and follow-up is short are OR, RR and HR roughly equal.
+
+<div class="drill" data-drill="coxread"></div>
+
+<div class="drill" data-drill="hrunits"></div>
+
+
+## 3.3 Partial likelihood: how the β are estimated {#t3-3 .topic flag="notes"}
+
+### First: likelihood versus probability
+
+The same formula can be read in two directions.
+
+| | Probability | Likelihood |
+|---|---|---|
+| What is fixed | the parameter $\beta$ | the observed data |
+| What varies | the possible data | $\beta$ |
+| Question | "If $\beta = 0.9$, how probable is what we might see?" | "We saw these data. Which $\beta$ makes them most probable?" |
+| Sums to 1? | Yes, over all possible data | **No**, it is not a probability distribution for $\beta$ |
+
+Estimation = choose the $\beta$ with the **largest likelihood** (maximum likelihood).
+
+### The partial likelihood, in words
+
+The Cox model does not specify $h_0(t)$, so the ordinary likelihood cannot be written down. Cox's idea: look only at the **moments when someone has the event**, and ask:
+
+> Given that *someone* in the risk set had the event at this moment, what is the probability that it was **this** person?
+
+$$\frac{h(t \mid x_\text{this person})}{\sum_{\text{at risk}} h(t \mid x_j)} = \frac{h_0(t)\exp(\beta x_\text{this})}{\sum_{\text{at risk}} h_0(t)\exp(\beta x_j)} = \frac{\exp(\beta x_\text{this})}{\sum_{\text{at risk}} \exp(\beta x_j)}$$
+
+**$h_0(t)$ cancels**, so it never has to be estimated. Multiply these fractions over all event times. That product is the **partial likelihood**: "partial" because it uses only the event times and the **order** of events, not their exact times (lecture 2). Censored people never get a fraction of their own, but they sit in the denominators (the risk sets) until they are censored.
+
+### A four-person example, by hand and by `coxph`
+
+Four patients: A (exposed, $x = 1$) dies at month 2, B ($x = 0$) dies at month 4, C ($x = 1$) dies at month 6, D ($x = 0$) is censored at month 8.
+
+| Event time | Risk set | Who had the event | Contribution |
+|---|---|---|---|
+| 2 | A, B, C, D | A ($x=1$) | $\dfrac{e^{\beta}}{2e^{\beta} + 2}$ |
+| 4 | B, C, D | B ($x=0$) | $\dfrac{1}{e^{\beta} + 2}$ |
+| 6 | C, D | C ($x=1$) | $\dfrac{e^{\beta}}{e^{\beta} + 1}$ |
+
+```{r}
+#| label: pl-by-hand
+#| fig-width: 7
+#| fig-height: 4
+partial_likelihood <- function(beta) {
+  exp(beta) / (2 * exp(beta) + 2) *      # month 2: A among A, B, C, D
+  1 / (exp(beta) + 2) *                  # month 4: B among B, C, D
+  exp(beta) / (exp(beta) + 1)            # month 6: C among C, D
+}
+beta_grid <- seq(-2, 4, by = 0.01)
+log_pl <- log(partial_likelihood(beta_grid))
+beta_hat <- beta_grid[which.max(log_pl)]
+
+base_plot(c(-2, 4), range(log_pl), xlab = "beta", ylab = "log partial likelihood")
+lines(beta_grid, log_pl, col = col_blue, lwd = 2.4)
+abline(v = beta_hat, lty = 2, col = col_orange)
+text(beta_hat, min(log_pl) + 0.3, paste("maximum at beta =", round(beta_hat, 2)), pos = 4, col = col_orange)
+
+# The same estimate from coxph:
+four <- data.frame(time = c(2, 4, 6, 8), status = c(1, 1, 1, 0), x = c(1, 0, 1, 0))
+coef(coxph(Surv(time, status) ~ x, data = four))
+```
+
+`coxph` finds the same maximum as the hand calculation. Exposed people tended to die **first** while unexposed people were still at risk, so a positive $\beta$ makes the observed order most probable.
+
+::: {.callout-note icon=false}
+## ✏️ On paper: write a partial likelihood
+
+Three patients: P (treated, $x = 1$) dies at week 5, Q ($x = 0$) is censored at week 7, R ($x = 0$) dies at week 9.
+
+(a) At each event time, write down the risk set.
+(b) Write the partial likelihood as a product of fractions in $\beta$.
+(c) Without calculating: will $\hat\beta$ be positive or negative? Why?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+
+(a) Week 5: P, Q, R. Week 9: only R (Q was censored at 7, P has died).
+(b) $PL(\beta) = \dfrac{e^{\beta}}{e^{\beta} + 1 + 1} \times \dfrac{1}{1} = \dfrac{e^{\beta}}{e^{\beta} + 2}$. The second fraction is 1: R is the only one at risk, so it carries no information about $\beta$.
+(c) Positive. The treated patient died first while two untreated were still at risk, and the fraction grows with $\beta$. (With so few data it grows without limit, so $\hat\beta$ would be $+\infty$. Real data need many events.)
+:::
+
+**Ties** (lecture 4). When several events share a recorded time, the software approximates. R's default is **Efron**; Collett and the lecture tables use **Breslow**. That is why R output can differ slightly from the slides. Below, `ties = "breslow"` is used to match them.
+
+## 3.4 Reading `coxph` output {#t3-4 .topic flag="lab"}
+
+```{r}
+#| label: cox-breast
+fit_stain <- coxph(Surv(time, status) ~ stain_f, data = breast)
+summary(fit_stain)
+```
+
+::: {.read-output}
+| Part | What it means | Here |
+|---|---|---|
+| `n= 45, number of events= 26` | People and events. **Events**, not $n$, drive the precision. | 26 deaths |
+| `coef` | $\hat\beta$, log hazard ratio | 0.909 |
+| `exp(coef)` | **Hazard ratio**, positive versus negative (the reference) | 2.48 |
+| `se(coef)` | Standard error of $\hat\beta$ (log scale) | 0.50 |
+| `z`, `Pr(>|z|)` | Wald test of H0: $\beta = 0$; $z = \hat\beta/\text{SE}$ | z = 1.82, p = 0.07 |
+| `exp(-coef)` | HR the other way round (negative versus positive) | 0.40 |
+| `lower .95`, `upper .95` | 95% CI for the HR: $\exp(\hat\beta \pm 1.96\,\text{SE})$ | 0.93 to 6.63. **Includes 1.** |
+| `Concordance` | Proportion of comparable pairs where the person with higher predicted risk had the event first. 0.5 = coin toss, 1 = perfect. | 0.60, weak discrimination |
+| Three global tests | H0: **all** $\beta = 0$ | LR p = 0.05, Wald p = 0.07, score p = 0.06 |
+:::
+
+**Exam reading.** "Women with positive staining had an estimated hazard of death 2.5 times that of women with negative staining (HR 2.48, 95% CI 0.93 to 6.63, p = 0.07). The interval includes 1, so the data are also compatible with no difference."
+
+### The three tests
+
+| Test | Compares | Note |
+|---|---|---|
+| **Likelihood ratio** | $-2\log\hat L$ of the model with and without the covariates | Generally the most reliable in small samples |
+| **Wald** | $\hat\beta / \text{SE}$ | The test behind the per-coefficient p-values |
+| **Score** | Slope of the log-likelihood at $\beta = 0$ | **With one binary covariate it is the log-rank test.** Here 3.52 against log-rank 3.51 ([theme 2](theme2.qmd#t2-4)); the small difference is a tie handled differently. |
+
+The three usually agree. In small samples they can differ, as here (p 0.05 to 0.07). Do not pick the one you like best; state which you report.
+
+
+
+## 3.5 Several covariates and comparing models {#t3-5 .topic flag="objective"}
+
+Lecture 4, multiple myeloma: 48 patients, 36 deaths. Which blood values predict survival?
+
+```{r}
+#| label: myeloma-hb-bun
+fit_hb_bun <- coxph(Surv(time, status) ~ hb + bun, data = myeloma, ties = "breslow")
+fit_hb_bun
+```
+
+- **hb** (haemoglobin, g/dl): HR = 0.875 per 1 g/dl. Higher haemoglobin, lower hazard: about 12.5% lower per g/dl, **with BUN held fixed**.
+- **bun** (blood urea nitrogen, mg/dl): HR = 1.019 per 1 mg/dl, which is small per unit. Per 10 mg/dl: $\exp(10 \times 0.0186) = 1.20$. **Always pick a meaningful unit** before judging whether an effect is "small".
+
+### Likelihood ratio test for nested models
+
+Two models are **nested** when one contains all covariates of the other plus some more. Compare them by the drop in $-2\log\hat L$. Under H0 (the extra coefficients are all 0) the drop is $\chi^2$ with df = the number of extra coefficients.
+
+```{r}
+#| label: myeloma-lrt
+fit_all <- coxph(Surv(time, status) ~ age + sex + bun + ca + hb + pcells + protein,
+                 data = myeloma, ties = "breslow")
+c(minus2logL_hb_bun = -2 * fit_hb_bun$loglik[2],
+  minus2logL_all    = -2 * fit_all$loglik[2])
+anova(fit_hb_bun, fit_all)
+AIC(fit_hb_bun, fit_all)
+```
+
+**Reading.** $-2\log\hat L$ falls from 202.9 to 199.7 when 5 more covariates are added. The drop of 3.2 on 5 df gives p = 0.66. H0, that age, sex, calcium, plasma cells and protein add nothing once Hb and BUN are in the model, is not rejected. The smaller model is preferred. AIC agrees (206.9 against 213.7, **lower is better**).
+
+| Tool | Use for | Rule |
+|---|---|---|
+| LR test | **Nested** models | Smaller $-2\log\hat L$ is better; test the drop against $\chi^2_{\text{df}}$ |
+| AIC $= -2\log\hat L + 2q$ | Also **non-nested** models (bun alone versus hb alone) | Lower is better; no p-value |
+
+<div class="drill" data-drill="lrt"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **The value of $\hat L$ alone means nothing.** Only differences between models fitted **to the same data** do (lecture 4).
+- **Univariable p-values are a poor guide** to a multivariable model. Correlated covariates share information, so a variable can look strong alone and weak once another is in the model, or the other way round. Check for collinearity (lecture 4: VIF below about 2).
+- **Rule of thumb:** about **10 events per covariate** (lecture 3). With 36 deaths, seven covariates is already a lot.
+:::
+
+## 3.6 Predicted survival curves from a Cox model {#t3-6 .topic flag="notes"}
+
+The Cox model gives hazard ratios without $h_0(t)$. To draw **survival curves** for specific patients you need the baseline survivor function $S_0(t)$, which R estimates afterwards (Breslow's estimator). Then
+
+$$S(t \mid x) = S_0(t)^{\exp(\beta x)}$$
+
+- $S_0(t)$: survival of the **reference person** ($x = 0$).
+- Raising it to the power $\exp(\beta x)$: if the HR is above 1, the power is above 1 and the curve lies **lower**.
+
+Lecture 3, hypernephroma (kidney cancer): age group (below 60, 60–70, above 70) and whether the kidney was removed (nephrectomy).
+
+```{r}
+#| label: hyper-model
+hyper$age_group <- factor(hyper$age, levels = 1:3, labels = c("<60", "60-70", ">70"))
+fit_hyper <- coxph(Surv(time, status) ~ age_group + nephrectomy, data = hyper, ties = "breslow")
+fit_hyper
+```
+
+```{r}
+#| label: hyper-curves
+#| fig-width: 8
+#| fig-height: 5
+new_patients <- data.frame(age_group   = factor(c("<60", "<60", ">70", ">70"), levels = c("<60", "60-70", ">70")),
+                           nephrectomy = c(1, 0, 1, 0))
+predicted <- survfit(fit_hyper, newdata = new_patients)
+base_plot(c(0, 120), c(0, 1), xlab = "Months", ylab = "Predicted survival")
+cols <- c(col_blue, col_blue, col_orange, col_orange)
+for (k in 1:4) lines(predicted[k], col = cols[k], lty = c(1, 2, 1, 2)[k], lwd = 2.2, conf.int = FALSE)
+legend("topright", bty = "n", lwd = 2.2, col = cols, lty = c(1, 2, 1, 2),
+       legend = c("<60, nephrectomy", "<60, no nephrectomy", ">70, nephrectomy", ">70, no nephrectomy"))
+```
+
+::: {.callout-note icon=false}
+## ✏️ On paper: what a hazard ratio does to a survival curve
+
+The reference group has $S_0(1) = 0.9$, $S_0(2) = 0.7$, $S_0(3) = 0.5$, $S_0(4) = 0.4$ (years).
+(a) Compute $S(t) = S_0(t)^{\text{HR}}$ for HR = 2 and for HR = 0.5 at each year.
+(b) Sketch all three curves on one axis.
+(c) Can the curves cross under the Cox model?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+
+| Year | $S_0$ | HR = 2 | HR = 0.5 |
+|---|---|---|---|
+| 1 | 0.90 | 0.81 | 0.95 |
+| 2 | 0.70 | 0.49 | 0.84 |
+| 3 | 0.50 | 0.25 | 0.71 |
+| 4 | 0.40 | 0.16 | 0.63 |
+
+(c) No. Raising every value to the same power keeps the order at every time point: HR above 1 is always below, HR below 1 always above. Crossing curves in data are a warning sign for proportional hazards ([theme 4](theme4.qmd)). Note also that HR = 2 does **not** double the risk of death: at year 2 it goes from 0.30 to 0.51.
+:::
+
+<div class="drill" data-drill="phsurv"></div>
+
+**Reading.** Nephrectomy: HR = 0.24, a much lower hazard. Over 70 versus below 60: HR = 3.8. Every curve is the reference curve raised to some power, so **the curves never cross**: that is what the model assumes, not something the data showed (lecture 3).
+
+::: {.callout-tip}
+## Centring
+If $x = 0$ is not a real person (age 0, BMI 0), $S_0(t)$ is the survival of a person who does not exist. Centring covariates (age − mean age) makes the baseline curve belong to an "average" person.
+:::
+
+## 3.7 When to use, and limitations {#t3-7 .topic flag="inferred"}
+
+**When to use.** When you want a **relative effect** (HR) for a treatment or exposure, **adjusted** for other variables, and do not care about the shape of the baseline hazard. It is the standard model in medical survival papers.
+
+**Limitations.** It needs **proportional hazards** ([theme 4](theme4.qmd)). The HR is **relative**, so report absolute survival too. It does not model $h_0(t)$, so it cannot extrapolate or give a smooth hazard ([theme 5](theme5.qmd)).
+
+## 3.8 Exam-style practice {#t3-8 .topic flag="inferred"}
+
+:::: {.quiz}
+::: {.ctx}
+```
+             coef exp(coef) se(coef)      z      p
+treatment  -0.42      0.66     0.15  -2.80  0.005
+age         0.03      1.03     0.01   3.00  0.003
+```
+:::
+How do you interpret exp(coef) = 0.66 for treatment (1 = new drug, 0 = standard)?
+
+- **At any time, the hazard is 34% lower on the new drug**
+- Patients on the new drug live 34% longer on average
+- The probability of dying is 34% lower on the new drug
+- 66% of patients on the new drug survive the study
+
+::: {.exp}
+At any time, among those still at risk, the hazard on the new drug is 0.66 times that on standard treatment, for patients of the same age. That is a 34% lower hazard. It is not a statement about survival time or about the probability of dying over the whole period.
+:::
+::::
+
+:::: {.quiz}
+Using the same output: what is the hazard ratio for 10 years higher age?
+
+- 1.03
+- 1.30
+- **1.35**
+- 10.3
+
+::: {.exp}
+exp(10 × 0.03) = exp(0.3) ≈ 1.35. Multiply the coefficient by the number of units before exponentiating. Equivalently, 1.03^10 ≈ 1.34; the small difference is rounding.
+:::
+::::
+
+:::: {.quiz}
+Why does the Cox model have no intercept?
+
+- **It is absorbed into the baseline hazard**
+- The intercept is always exactly zero
+- Cox models are fitted without covariates
+- The intercept is in the concordance
+
+::: {.exp}
+It is absorbed into the baseline hazard h0(t). A constant on the log-hazard scale would just multiply h0(t), which is left free anyway, so it cannot be separated from it.
+:::
+::::
+
+:::: {.quiz}
+True or false: in the partial likelihood, censored individuals contribute nothing.
+
+- True
+- **False**
+
+::: {.exp}
+False. They have no fraction of their own (they never had the event), but they are in the risk set, the denominator, at every event time before they were censored. That is how they carry information.
+:::
+::::
+
+:::: {.quiz}
+Model 1 has −2 log L = 310.4 with 3 covariates. Model 2 adds 2 covariates and has −2 log L = 302.1. What is the likelihood ratio test?
+
+- **Chi-square 8.3 on 2 df**
+- Chi-square 8.3 on 5 df
+- Chi-square 302.1 on 5 df
+- Chi-square 1.03 on 2 df
+
+::: {.exp}
+The drop is 310.4 − 302.1 = 8.3, on df = number of added coefficients = 2. The 5% critical value for 2 df is 5.99, so p < 0.05 (p ≈ 0.016): the two added covariates improve the model.
+:::
+::::
+
+:::: {.quiz}
+A factor with four ECOG levels (0, 1, 2, 3; reference 0) is in a Cox model. How do you test whether ECOG matters at all?
+
+- **A likelihood ratio test on 3 df**
+- Look at the smallest of the three p-values
+- A Wald test of the level 3 coefficient only
+- A log-rank test for each pair of levels
+
+::: {.exp}
+A likelihood ratio test comparing the model with and without ECOG, on 3 df (four levels, three dummies). Each per-level p-value only compares one level with the reference.
+:::
+::::
+
+::: {.callout-important collapse="true"}
+## Exam-style written question (click for a model answer)
+**Using the myeloma output in 3.5: (a) Interpret the hazard ratio for haemoglobin. (b) Is the effect statistically significant? (c) Why is it possible to talk about the effect of haemoglobin without specifying the BUN value?**
+
+*Model answer.* (a) For two patients with the same BUN, a 1 g/dl higher haemoglobin is associated with a hazard of death that is 0.875 times as large, about 12.5% lower, at any time during follow-up. (b) Yes at the 5% level: Wald p = 0.03, and the 95% CI for the HR (about 0.77 to 0.99) excludes 1. (c) The model has no interaction between Hb and BUN, so the HR for Hb, $\exp(\beta_{hb})$, is the same at every BUN value: $h_0(t)$ and the BUN term cancel in the ratio.
+:::

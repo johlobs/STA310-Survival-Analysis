@@ -1,0 +1,28 @@
+---
+title: "9 · Competing risks"
+subtitle: "When another event prevents the event of interest"
+---
+
+::: {.theme-meta}
+**Learning outcomes (syllabus):** Describe the purpose of models with several types of outcome (competing risks).
+
+**Lectures:** 10 (8 Dec, competing risks). More may follow in the remaining lectures.
+
+**Collett 2023:** Ch 12 Competing risks, pp. 353–372 (core: §12.1–12.5)
+
+**Computer exercise:** Not yet listed.
+
+**Estimated time when built:** about 3 hours.
+:::
+
+::: {.callout-note}
+## Not built yet
+This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+:::
+
+### Planned content
+
+- Why 1 − KM overestimates the risk of the event of interest when competing events occur
+- Cumulative incidence function (Aalen–Johansen)
+- Cause-specific hazards versus the Fine and Gray subdistribution hazard: aetiology versus prediction
+- Drill: competing

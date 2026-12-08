@@ -1,0 +1,28 @@
+---
+title: "10 · Choosing a method"
+subtitle: "Matching the research question and study design to a survival method"
+---
+
+::: {.theme-meta}
+**Learning outcomes (syllabus):** Critically evaluate the choice of method in relation to study design and research question. Reflect on the role of survival analysis in evidence-based decisions that support sustainable development and equal health outcomes.
+
+**Lectures:** All lectures; question session 12 Jan
+
+**Collett 2023:** §3.6 Strategy for model selection, pp. 69–75 · §4.5 Recommendations, pp. 145–146
+
+**Computer exercise:** All computer exercises.
+
+**Estimated time when built:** about 4 hours.
+:::
+
+::: {.callout-note}
+## Not built yet
+This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+:::
+
+### Planned content
+
+- A decision table: question → estimand → method (KM, log-rank, Cox, parametric, RMST, time-dependent, recurrent, competing risks)
+- Mixed exam: questions from all themes in random order
+- Survival analysis in decisions: absolute versus relative measures, and equity (who is censored, who is missing)
+- Drill: chooser

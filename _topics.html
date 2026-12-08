@@ -1,0 +1,489 @@
+<script>
+/* Topic status tracking for STA310.
+   Reads window.STA310_TOPICS (written by build_topics.py) and:
+   1. adds an exam-flag badge and a status control under every topic heading,
+   2. adds reviewed/total counters to the sidebar,
+   3. renders the dashboard when the page has <div id="sta310-dashboard">. */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'sta310_topic_status';
+  var TOPICS = window.STA310_TOPICS || [];
+
+  var STATUS_LABELS = {
+    '': 'Not reviewed',
+    'reviewed': 'Reviewed',
+    'confident': 'Confident'
+  };
+
+  var FLAG_BADGES = {
+    objective: {
+      text: '🎯 Syllabus learning outcome',
+      title: 'Teaches something stated in a learning outcome of the course syllabus, or on a learning goals slide.'
+    },
+    keyq: {
+      text: '❓ Instructor’s question',
+      title: 'Answers a question the instructor posed in class or on a slide.'
+    },
+    notes: {
+      text: '✏️ Emphasised in class',
+      title: 'Written down as important in the lecture notes taken in class.'
+    },
+    chapter: {
+      text: '📖 On the chapter list',
+      title: 'Covered by a chapter on the instructor’s list of relevant book chapters.'
+    },
+    lab: {
+      text: '🧪 In a computer exercise',
+      title: 'Practised in a computer exercise (cs1 to cs3). Lab content may also come on the written exam.'
+    },
+    inferred: {
+      text: '📌 Likely exam-relevant (AI-inferred)',
+      title: 'Inferred, not confirmed by the instructor.'
+    },
+    optional: {
+      text: '📎 Optional depth (beyond course scope)',
+      title: 'Useful for understanding, but beyond what the course material states so far.'
+    }
+  };
+
+  var EXAM_FLAGS = ['objective', 'keyq', 'notes', 'chapter', 'lab', 'inferred'];
+  var FLAG_ORDER = { objective: 0, keyq: 1, notes: 2, chapter: 3, lab: 4, inferred: 5 };
+  var FLAG_ICON = { objective: '🎯', keyq: '❓', notes: '✏️', chapter: '📖', lab: '🧪', inferred: '📌', optional: '📎' };
+  function isExam(t) { return EXAM_FLAGS.indexOf(t.flag) !== -1; }
+
+  /* Add one line per lecture page: key = 10 + lecture number, e.g. 11: 'Introduction'. */
+  var LECTURE_TITLES = {
+    1: 'Time to event and censoring',
+    2: 'Kaplan–Meier and the log-rank test',
+    3: 'The Cox model',
+    4: 'Checking the Cox model',
+    5: 'Parametric models',
+    6: 'Flexible parametric models',
+    7: 'Time-dependent covariates',
+    8: 'Recurrent events and frailty',
+    9: 'Competing risks',
+    10: 'Choosing a method'
+  };
+
+  /* Syllabus learning outcomes (the app's translation) and the topics that teach them. */
+  var OUTCOMES = [
+    { text: 'Explain basic concepts: time to event, censoring, survival and hazard functions',
+      ids: ['t1-1', 't1-2', 't1-3'] },
+    { text: 'Explain nonparametric, semiparametric and parametric models, hypothesis tests and relative measures',
+      ids: ['t2-4', 't3-1', 't3-2', 't3-3', 't3-4'] },
+    { text: 'Describe the purpose of advanced methods: nonproportional hazards, recurrent events, competing risks',
+      ids: ['t4-4'] },
+    { text: 'Visualise, estimate and interpret survival curves; carry out basic nonparametric tests',
+      ids: ['t2-1', 't2-2', 't2-3', 't2-4'] },
+    { text: 'Formulate, fit and evaluate regression based survival models with several covariates',
+      ids: ['t3-5', 't3-6', 't4-1', 't4-2', 't4-3', 't4-5'] },
+    { text: 'Critically evaluate the choice of method in relation to study design and research question',
+      ids: ['t2-5', 't3-7'] },
+    { text: 'Reflect on the role of survival analysis in evidence based decisions, sustainable development and equal health',
+      ids: [] }
+  ];
+
+  /* Evidence of progress: quiz answers and solved drills, stored in this browser. */
+  var WINS_KEY = 'sta310_wins';
+  function loadWins() {
+    try {
+      var w = JSON.parse(localStorage.getItem(WINS_KEY) || '{}');
+      return { quiz: w.quiz || {}, drills: w.drills || {}, skills: w.skills || {} };
+    } catch (e) { return { quiz: {}, drills: {}, skills: {} }; }
+  }
+  function saveWins(w) {
+    try { localStorage.setItem(WINS_KEY, JSON.stringify(w)); } catch (e) { /* storage blocked */ }
+  }
+  window.STA310_WINS = {
+    quizCorrect: function (question) {
+      var w = loadWins();
+      var isNew = !w.quiz[question];
+      w.quiz[question] = 1;
+      saveWins(w);
+      return { isNew: isNew, total: Object.keys(w.quiz).length };
+    },
+    drillSolved: function (name, skill) {
+      var w = loadWins();
+      w.drills[name] = (w.drills[name] || 0) + 1;
+      if (skill) w.skills[skill] = 1;
+      saveWins(w);
+      return w.drills[name];
+    }
+  };
+  function labelOf(t) { return t.label; }
+
+  /* ── storage ───────────────────────────────────────────────────────── */
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { /* storage blocked: status still works for this page view */ }
+  }
+  var state = load();
+
+  function statusOf(id) { return state[id] || ''; }
+  function setStatus(id, value) {
+    if (value) { state[id] = value; } else { delete state[id]; }
+    save(state);
+    refreshAll();
+  }
+
+  /* ── helpers ───────────────────────────────────────────────────────── */
+  function currentPage() {
+    var last = window.location.pathname.split('/').pop();
+    return last === '' ? 'index.html' : last;
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function summarise(list) {
+    var s = { total: list.length, reviewed: 0, confident: 0 };
+    list.forEach(function (t) {
+      var st = statusOf(t.id);
+      if (st === 'reviewed' || st === 'confident') s.reviewed++;
+      if (st === 'confident') s.confident++;
+    });
+    return s;
+  }
+  function pct(n, d) { return d === 0 ? 0 : Math.round(100 * n / d); }
+
+  /* ── 1. topic bars on lecture pages ────────────────────────────────── */
+  var controls = [];
+
+  function statusGroup(id) {
+    var group = el('span', 'status-group');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Review status');
+    ['', 'reviewed', 'confident'].forEach(function (value) {
+      var btn = el('button', 'status-btn status-' + (value || 'none'), STATUS_LABELS[value]);
+      btn.type = 'button';
+      btn.addEventListener('click', function () { setStatus(id, value); });
+      group.appendChild(btn);
+      controls.push({ id: id, value: value, btn: btn });
+    });
+    return group;
+  }
+
+  function decorateTopics() {
+    var page = currentPage();
+    TOPICS.filter(function (t) { return t.page === page; }).forEach(function (t) {
+      var section = document.getElementById(t.id);
+      if (!section) return;
+      var heading = section.tagName === 'H2' ? section : section.querySelector('h2');
+      if (!heading) return;
+
+      var bar = el('div', 'topic-bar');
+
+      if (t.flag && FLAG_BADGES[t.flag]) {
+        var badge = el('span', 'flag-badge flag-' + t.flag, FLAG_BADGES[t.flag].text);
+        badge.title = FLAG_BADGES[t.flag].title;
+        bar.appendChild(badge);
+      }
+
+      bar.appendChild(statusGroup(t.id));
+      heading.parentNode.insertBefore(bar, heading.nextSibling);
+
+      /* Same buttons at the end of the topic, so there is no need to scroll back up. */
+      if (section.tagName !== 'H2') {
+        var endBar = el('div', 'topic-bar topic-bar-end');
+        endBar.appendChild(el('span', 'topic-end-label', 'End of topic: how did it go?'));
+        endBar.appendChild(statusGroup(t.id));
+        section.appendChild(endBar);
+      }
+    });
+
+    /* Page summary under the title */
+    var pageTopics = TOPICS.filter(function (t) { return t.page === page; });
+    if (pageTopics.length) {
+      var header = document.querySelector('#title-block-header') ||
+                   document.querySelector('.quarto-title-block');
+      if (header) {
+        var summary = el('div', 'page-progress');
+        summary.id = 'page-progress';
+        header.appendChild(summary);
+      }
+    }
+  }
+
+  function refreshControls() {
+    /* Colour the topic heading by status (yellow = reviewed, green = confident) */
+    TOPICS.forEach(function (t) {
+      var sec = document.getElementById(t.id);
+      if (!sec) return;
+      var h2 = sec.tagName === 'H2' ? sec : sec.querySelector('h2');
+      if (!h2) return;
+      h2.classList.toggle('topic-status-reviewed', statusOf(t.id) === 'reviewed');
+      h2.classList.toggle('topic-status-confident', statusOf(t.id) === 'confident');
+    });
+    controls.forEach(function (c) {
+      c.btn.classList.toggle('active', statusOf(c.id) === c.value);
+      c.btn.setAttribute('aria-pressed', statusOf(c.id) === c.value ? 'true' : 'false');
+    });
+    var summary = document.getElementById('page-progress');
+    if (summary) {
+      var page = currentPage();
+      var s = summarise(TOPICS.filter(function (t) { return t.page === page; }));
+      summary.innerHTML = '';
+      summary.appendChild(el('span', null,
+        'This page: ' + s.reviewed + '/' + s.total + ' topics reviewed · ' +
+        s.confident + ' confident'));
+      var bar = el('span', 'mini-bar');
+      var fillR = el('span', 'fill-reviewed'); fillR.style.width = pct(s.reviewed, s.total) + '%';
+      var fillC = el('span', 'fill-confident'); fillC.style.width = pct(s.confident, s.total) + '%';
+      bar.appendChild(fillR); bar.appendChild(fillC);
+      summary.appendChild(bar);
+    }
+  }
+
+  /* ── 2. sidebar counters ───────────────────────────────────────────── */
+  function refreshSidebar() {
+    document.querySelectorAll('#quarto-sidebar a').forEach(function (link) {
+      var href = (link.getAttribute('href') || '').split('#')[0].split('/').pop();
+      var list = TOPICS.filter(function (t) { return t.page === href; });
+      if (!list.length) return;
+      var s = summarise(list);
+      var tag = link.querySelector('.sidebar-count');
+      if (!tag) {
+        tag = el('span', 'sidebar-count');
+        link.appendChild(tag);
+      }
+      tag.textContent = s.reviewed + '/' + s.total;
+      tag.classList.toggle('done', s.reviewed === s.total);
+      tag.title = s.reviewed + ' of ' + s.total + ' topics reviewed, ' + s.confident + ' confident';
+    });
+  }
+
+  /* ── 3. dashboard ──────────────────────────────────────────────────── */
+  function statCard(label, s, cls) {
+    var card = el('div', 'dash-card ' + (cls || ''));
+    card.appendChild(el('div', 'dash-card-label', label));
+    card.appendChild(el('div', 'dash-card-value', pct(s.reviewed, s.total) + '%'));
+    card.appendChild(el('div', 'dash-card-sub',
+      s.reviewed + '/' + s.total + ' reviewed · ' + s.confident + ' confident (' +
+      pct(s.confident, s.total) + '%)'));
+    var bar = el('div', 'dash-bar');
+    var r = el('span', 'fill-reviewed'); r.style.width = pct(s.reviewed, s.total) + '%';
+    var c = el('span', 'fill-confident'); c.style.width = pct(s.confident, s.total) + '%';
+    bar.appendChild(r); bar.appendChild(c);
+    card.appendChild(bar);
+    return card;
+  }
+
+  function renderDashboard() {
+    var root = document.getElementById('sta310-dashboard');
+    if (!root) return;
+    root.innerHTML = '';
+
+    /* Evidence of progress */
+    var wins = loadWins();
+    var solved = Object.keys(wins.drills).reduce(function (n, k) { return n + wins.drills[k]; }, 0);
+    var quizRight = Object.keys(wins.quiz).length;
+    var confidentCount = summarise(TOPICS).confident;
+    root.appendChild(el('h2', null, 'Evidence that it is going well'));
+    var tiles = el('div', 'win-tiles');
+    [[quizRight, 'quiz questions you have answered correctly'],
+     [solved, 'drill problems you have solved in full'],
+     [Object.keys(wins.skills).length, 'different skills shown in the drills'],
+     [confidentCount, 'topics you marked as confident']].forEach(function (x) {
+      var tile = el('div', 'win-tile');
+      tile.appendChild(el('div', 'win-number', String(x[0])));
+      tile.appendChild(el('div', 'win-label', x[1]));
+      tiles.appendChild(tile);
+    });
+    root.appendChild(tiles);
+    var skillNames = Object.keys(wins.skills);
+    if (skillNames.length) {
+      root.appendChild(el('h3', null, 'What you have shown you can do'));
+      var skillList = el('ul', 'win-skills');
+      skillNames.forEach(function (s) { skillList.appendChild(el('li', null, '✓ ' + s)); });
+      root.appendChild(skillList);
+    } else {
+      root.appendChild(el('p', 'dash-note',
+        'Nothing here yet, and that is only because nothing has been tried. The first skill appears here when you have solved a drill.'));
+    }
+
+    root.appendChild(el('h2', null, 'Syllabus learning outcomes'));
+    root.appendChild(el('p', 'dash-note',
+      'What the course asks of you when it ends. Each bar fills as you mark the topics that teach the outcome.'));
+    var outTable = el('table', 'dash-table table');
+    var outBody = el('tbody');
+    OUTCOMES.forEach(function (o) {
+      var list = TOPICS.filter(function (t) { return o.ids.indexOf(t.id) !== -1; });
+      var s = summarise(list);
+      var tr = el('tr');
+      tr.appendChild(el('td', null, o.text));
+      var td = el('td');
+      var bar = el('div', 'dash-bar small');
+      var f = el('span', 'fill-reviewed'); f.style.width = pct(s.reviewed, s.total) + '%';
+      var g = el('span', 'fill-confident'); g.style.width = pct(s.confident, s.total) + '%';
+      bar.appendChild(f); bar.appendChild(g);
+      td.appendChild(bar);
+      td.appendChild(el('span', 'bar-label', s.reviewed + '/' + s.total));
+      tr.appendChild(td);
+      outBody.appendChild(tr);
+    });
+    outTable.appendChild(outBody);
+    root.appendChild(outTable);
+
+    /* Rollup cards */
+    root.appendChild(el('h2', null, 'Topic status'));
+    var cards = el('div', 'dash-cards');
+    cards.appendChild(statCard('All topics', summarise(TOPICS)));
+    cards.appendChild(statCard('✍️ Exam-relevant (🎯 ❓ ✏️ 📖 📌)',
+      summarise(TOPICS.filter(isExam)), 'card-exam'));
+    cards.appendChild(statCard('🎯 Syllabus learning outcomes',
+      summarise(TOPICS.filter(function (t) { return t.flag === 'objective'; })), 'card-objective'));
+    cards.appendChild(statCard('✏️ Emphasised in class',
+      summarise(TOPICS.filter(function (t) { return t.flag === 'notes'; })), 'card-notes'));
+    cards.appendChild(statCard('📌 Likely relevant (AI-inferred)',
+      summarise(TOPICS.filter(function (t) { return t.flag === 'inferred'; })), 'card-inferred'));
+    cards.appendChild(statCard('📎 Optional depth',
+      summarise(TOPICS.filter(function (t) { return t.flag === 'optional'; })), 'card-optional'));
+    root.appendChild(cards);
+
+    var legend = el('p', 'dash-legend');
+    legend.innerHTML = '<span class="key key-reviewed"></span> reviewed (includes confident) &nbsp; ' +
+                       '<span class="key key-confident"></span> confident';
+    root.appendChild(legend);
+
+    /* Per-lecture table */
+    root.appendChild(el('h2', null, 'Progress per page'));
+    var table = el('table', 'dash-table table');
+    var thead = el('thead');
+    var hr = el('tr');
+    ['Page', 'Topics', '✍️ Exam', '📎', 'Reviewed', 'Confident'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    thead.appendChild(hr); table.appendChild(thead);
+    var tbody = el('tbody');
+    for (var n = 1; n <= 30; n++) {
+      var list = TOPICS.filter(function (t) { return t.lecture === n; });
+      if (!list.length) continue;
+      var s = summarise(list);
+      var tr = el('tr');
+      var tdName = el('td');
+      var a = el('a', null, labelOf(list[0]) + ' · ' + (LECTURE_TITLES[n] || ''));
+      a.href = list[0].page;
+      tdName.appendChild(a);
+      tr.appendChild(tdName);
+      tr.appendChild(el('td', 'num', String(s.total)));
+      [list.filter(isExam).length,
+       list.filter(function (t) { return t.flag === 'optional'; }).length].forEach(function (k) {
+        tr.appendChild(el('td', 'num', k ? String(k) : '–'));
+      });
+      [['reviewed', s.reviewed], ['confident', s.confident]].forEach(function (pair) {
+        var td = el('td');
+        var bar = el('div', 'dash-bar small');
+        var f = el('span', 'fill-' + pair[0]); f.style.width = pct(pair[1], s.total) + '%';
+        bar.appendChild(f);
+        td.appendChild(bar);
+        td.appendChild(el('span', 'bar-label', pair[1] + '/' + s.total));
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    root.appendChild(table);
+
+    /* To-do list: flagged topics that are not yet confident */
+    root.appendChild(el('h2', null, 'Exam topics not yet confident'));
+    root.appendChild(el('p', 'dash-note',
+      'In priority order: 🎯 syllabus outcomes, ❓ instructor questions, ✏️ emphasised in class, 📖 chapter list, 📌 AI-inferred. Optional depth (📎) is left out. ' +
+      'Click a topic to jump to it.'));
+    var todo = TOPICS.filter(function (t) {
+      return (t.flag in FLAG_ORDER) && statusOf(t.id) !== 'confident';
+    });
+    todo.sort(function (a, b) {
+      if (FLAG_ORDER[a.flag] !== FLAG_ORDER[b.flag]) return FLAG_ORDER[a.flag] - FLAG_ORDER[b.flag];
+      return a.lecture - b.lecture;
+    });
+    if (!todo.length) {
+      root.appendChild(el('p', 'dash-done', 'Every flagged topic is marked confident. 🎉'));
+    } else {
+      var ul = el('ul', 'dash-todo');
+      todo.forEach(function (t) {
+        var li = el('li');
+        li.appendChild(el('span', 'dot dot-' + (statusOf(t.id) || 'none')));
+        li.appendChild(el('span', 'todo-flag', FLAG_ICON[t.flag] || ''));
+        var link = el('a', null, labelOf(t) + ' · ' + t.title);
+        link.href = t.page + '#' + t.id;
+        li.appendChild(link);
+        li.appendChild(el('span', 'todo-status', STATUS_LABELS[statusOf(t.id)]));
+        ul.appendChild(li);
+      });
+      root.appendChild(ul);
+    }
+
+    /* Backup / reset */
+    root.appendChild(el('h2', null, 'Backup and reset'));
+    root.appendChild(el('p', 'dash-note',
+      'Status is saved in this browser only. Export a backup before clearing browser data or switching device.'));
+    var tools = el('div', 'dash-tools');
+
+    var exportBtn = el('button', 'btn btn-outline-secondary btn-sm', 'Export progress (.json)');
+    exportBtn.addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify({ status: state, wins: loadWins() }, null, 1)], { type: 'application/json' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'sta310-progress.json';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+    tools.appendChild(exportBtn);
+
+    var importLabel = el('label', 'btn btn-outline-secondary btn-sm', 'Import progress');
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json';
+    input.style.display = 'none';
+    input.addEventListener('change', function () {
+      var file = input.files[0];
+      if (!file) return;
+      file.text().then(function (text) {
+        try {
+          var data = JSON.parse(text);
+          state = data.status || data;
+          save(state);
+          if (data.wins) saveWins(data.wins);
+          refreshAll();
+        } catch (e) { alert('That file is not a valid progress export.'); }
+      });
+    });
+    importLabel.appendChild(input);
+    tools.appendChild(importLabel);
+
+    var resetBtn = el('button', 'btn btn-outline-danger btn-sm', 'Reset all progress');
+    resetBtn.addEventListener('click', function () {
+      if (confirm('Reset every topic status and all quiz and drill results?')) {
+        state = {};
+        save(state);
+        saveWins({ quiz: {}, drills: {}, skills: {} });
+        refreshAll();
+      }
+    });
+    tools.appendChild(resetBtn);
+    root.appendChild(tools);
+  }
+
+  function refreshAll() {
+    refreshControls();
+    refreshSidebar();
+    renderDashboard();
+  }
+
+  function init() {
+    decorateTopics();
+    refreshAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

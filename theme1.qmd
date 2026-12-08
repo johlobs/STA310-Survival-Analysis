@@ -1,0 +1,304 @@
+---
+title: "1 · Time to event, censoring and the three functions"
+subtitle: "What survival data are, why they need their own methods, and how S(t), h(t) and H(t) describe them"
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({ library(survival); library(sta310r) })
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+```
+
+::: {.theme-meta}
+**Learning outcome (syllabus):** explain basic concepts in survival analysis: time to event, censoring, survival and hazard functions.
+
+**Lectures:** 1 (6 Nov, censoring, survival function), 2 (10 Nov, hazard and cumulative hazard), 8 (1 Dec, overview slide "Observables").
+
+**Collett 2023:** §1.2 Special features of survival data, pp. 3–5 · §1.4 Survivor, hazard and cumulative hazard functions, pp. 11–13.
+
+**Computer exercise:** cs1 (survival data).
+
+**Estimated time:** about 2 hours (reading 30 min, the rest is tasks).
+:::
+
+::: {.callout-note collapse="true"}
+## Before you start: three things from earlier courses (click to check)
+
+1. **A probability versus a rate.** A probability is between 0 and 1 and refers to a stated period ("the probability of dying within 5 years"). A rate is "events per unit of time" and can be any positive number ("0.2 deaths per person-year").
+2. **Conditional probability.** $P(A \mid B)$ is the probability of A *among those for whom B is true*. The hazard is built on "among those who are still event-free".
+3. **log and exp undo each other.** $\exp(\log x) = x$. If $H(t) = -\log S(t)$, then $S(t) = \exp(-H(t))$.
+:::
+
+## 1.1 What survival analysis is for {#t1-1 .topic flag="objective"}
+
+::: {.callout-tip}
+## Definition
+**Survival analysis** is the analysis of **time from a defined start (time origin) until an event**, when the event has not yet happened for some people at the end of their follow-up.
+:::
+
+Every survival question needs four things stated. These four items are what exam questions and computer exercises mean by "state the estimand":
+
+| Item | Question to answer | Example: breast cancer after surgery |
+|---|---|---|
+| Time origin | When does the clock start? | Date of surgery |
+| Event | What ends the clock? | Death from breast cancer |
+| Time scale | Which clock? | Months since surgery |
+| Censoring | When do we stop watching without seeing the event? | Alive at end of study, moved abroad |
+
+Survival analysis answers three kinds of questions (lecture 1):
+
+- **How long?** The median survival time.
+- **How many by a time point?** The probability of being event-free at 5 or 10 years.
+- **What matters?** Which factors (treatment, risk factors) change the survival time.
+
+### Why not logistic or linear regression?
+
+Lecture 1 uses released prisoners followed for one year, with re-arrest as the event.
+
+- **Logistic regression** of "arrested yes/no" throws away *when* people were arrested. Being arrested in week 2 and in week 50 count the same.
+- **Linear regression** of time to arrest cannot handle those who were never arrested. Their time is only known to be "more than 52 weeks". Survival times are also positive and skewed, not normal.
+
+Survival methods use **both** pieces of information from everyone: how long they were followed, and whether the event happened.
+
+::: {.callout-warning}
+## Common confusion
+"Survival" does not have to mean staying alive. The event can be divorce, smoking start, relapse or getting a job. The machinery is the same, and "survival" means **event-free**.
+:::
+
+::: {.callout-important collapse="true"}
+## Exam-style written question (click for a model answer)
+**A study follows 300 patients after hip replacement for up to 3 years. The outcome is revision surgery. A colleague proposes logistic regression with "revision within 3 years (yes/no)" as outcome. Give two problems with this approach.**
+
+*Model answer.* (1) Patients who left the study or were followed for less than 3 years without revision have an unknown outcome at 3 years. Logistic regression must either drop them (loss of information, possible bias) or count them as "no revision" (bias towards fewer revisions). (2) It ignores the timing: an early revision and a late revision count the same, so information is lost. A survival model, for example Kaplan–Meier or Cox regression, uses each patient's follow-up time and event status.
+:::
+
+## 1.2 Censoring {#t1-2 .topic flag="objective"}
+
+::: {.callout-tip}
+## Definition
+An observation is **right censored** at time $c$ when all we know is that the event time $T$ is **later than** $c$: $T > c$.
+:::
+
+**Everyday example.** You time how long guests stay at a party, but you leave at midnight. Guests still there at midnight stayed *at least* until midnight. You do not know their real leaving time, but it is not useless: they stayed longer than everyone who left before midnight.
+
+### Kinds of incomplete observations
+
+| Kind | What we know | Example |
+|---|---|---|
+| Right censoring, **fixed** | $T > c$, where $c$ was planned | Study ends after 5 years of follow-up |
+| Right censoring, **random** | $T > c$, where $c$ was not controlled by the investigator | Emigration, dropout, death from another cause |
+| Left censoring | $T < c$ | The event already happened before the first visit |
+| Interval censoring | $a < T \le b$ | The tumour was absent at visit 3 and present at visit 4 |
+
+### The definition of the event decides what counts as censoring
+
+Lecture 1, survival after myocardial infarction:
+
+- **Event = death from any cause.** Censored: alive at end of follow-up, lost to follow-up.
+- **Event = death from heart failure.** Censored: also **death from other causes**.
+
+That second case is the starting point of **competing risks** ([theme 9](theme9.qmd)).
+
+### The key assumption: non-informative censoring
+
+::: {.callout-tip}
+## Assumption
+**Independent (non-informative) censoring:** a person censored at time $t$ must be **representative of everyone still at risk at $t$**. Being censored must not say anything about their risk of the event.
+:::
+
+**Examples of informative censoring** (lecture 1):
+
+- In a study of how long marriages last, couples with marriage problems drop out more often.
+- In a trial, patients drop out because they get worse or have side effects.
+
+In both cases those who stay are healthier (or happier) than those who leave, so the estimated survival is **too optimistic**.
+
+::: {.callout-warning}
+## Common confusion
+Kaplan–Meier "handles censoring" only **under** the non-informative assumption. It does not remove the need for it. No standard method can check this assumption from the data alone; you judge it from how the study was run.
+:::
+
+::: {.callout-note icon=false}
+## ✏️ On paper: from calendar time to study time
+
+Five patients enter a study at different dates. Follow-up stops on month 18 of the study calendar.
+
+| Patient | Entered (calendar month) | Left (calendar month) | Why they left |
+|---|---|---|---|
+| 1 | 0 | 11 | died |
+| 2 | 2 | 18 | study ended, alive |
+| 3 | 4 | 9 | moved abroad |
+| 4 | 6 | 13 | died |
+| 5 | 10 | 18 | study ended, alive |
+
+(a) Draw each patient as a horizontal line on a **calendar-time** axis from 0 to 18. Mark deaths with ● and censorings with ○.
+(b) Redraw with every line starting at 0: **study time** (time since entry).
+(c) Write down each patient's survival time and status (1 = event, 0 = censored).
+(d) Which censorings are fixed and which are random?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+
+```{r}
+#| label: fig-timeline
+#| code-fold: true
+#| fig-width: 9
+#| fig-height: 3.2
+entry  <- c(0, 2, 4, 6, 10); leave <- c(11, 18, 9, 13, 18); died <- c(1, 0, 0, 1, 0)
+par(mfrow = c(1, 2), mar = c(4, 5, 2.5, 1))
+for (panel in 1:2) {
+  start <- if (panel == 1) entry else rep(0, 5)
+  stop  <- if (panel == 1) leave else leave - entry
+  base_plot(c(0, 19), c(0.5, 5.5), xlab = c("Calendar month", "Months since entry")[panel],
+            main = c("(a) Calendar time", "(b) Study time")[panel])
+  segments(start, 1:5, stop, 1:5, lwd = 2.4, col = col_blue)
+  points(stop, 1:5, pch = ifelse(died == 1, 19, 1), cex = 1.5, col = col_blue, bg = "white")
+  axis(2, at = 1:5, labels = paste("Patient", 1:5), las = 1, cex.axis = 0.8, col = NA)
+}
+```
+
+(c) Survival times: 11 (1), 16 (0), 5 (0), 7 (1), 8 (0).
+(d) Patients 2 and 5 are **fixed** censorings (the planned end of the study). Patient 3 is a **random** censoring (moved abroad), and we must assume the move had nothing to do with their prognosis.
+:::
+
+**Practise:** classify incomplete observations, then count the risk set.
+
+<div class="drill" data-drill="censortype"></div>
+
+<div class="drill" data-drill="atrisk"></div>
+
+## 1.3 Survivor, hazard and cumulative hazard {#t1-3 .topic flag="objective"}
+
+Three functions describe the same distribution of the event time $T$. Each answers a different question.
+
+| Function | Question it answers | Scale |
+|---|---|---|
+| **Survivor function** $S(t) = P(T > t)$ | What proportion is still event-free at $t$? | probability, from 1 down to 0 |
+| **Hazard** $h(t)$ | Among those still event-free at $t$, how fast are events happening **right now**? | rate per unit of time, $\ge 0$, no upper limit |
+| **Cumulative hazard** $H(t) = \int_0^t h(u)\,du$ | How much risk has piled up from 0 to $t$? | $\ge 0$, can exceed 1 |
+
+**Everyday picture.** Think of a car journey. The hazard is the **speedometer**: how fast you are going at this moment. The cumulative hazard is the **odometer**: the total distance driven so far. The survivor function turns that distance into a probability: $S(t) = \exp(-H(t))$. The more risk has accumulated, the fewer are still event-free.
+
+### The relationships, each part explained
+
+$$h(t) = \frac{f(t)}{S(t)}, \qquad H(t) = -\log S(t), \qquad S(t) = \exp\{-H(t)\}$$
+
+- $f(t)$ is the density: how common event times near $t$ are **in the whole starting group**.
+- Dividing by $S(t)$ restricts attention to **those still at risk**. That is what makes the hazard *conditional*.
+- $H(t) = -\log S(t)$: when nobody has had the event, $S = 1$ and $H = 0$. As $S$ falls towards 0, $H$ grows without limit.
+
+You do not need to derive these. You need to know which function answers which question, and that knowing one gives you the others.
+
+<div class="drill" data-drill="sh"></div>
+
+### Three hazard shapes, side by side
+
+Each column is one disease course. Read down a column: the hazard shape (top) determines how fast the cumulative hazard grows (middle) and how fast survival falls (bottom).
+
+```{r}
+#| label: fig-shapes
+#| code-fold: true
+#| code-summary: "Code for the figure (Weibull hazards)"
+#| fig-width: 9
+#| fig-height: 7
+t <- seq(0.01, 5, length.out = 300)
+shapes <- c(0.6, 1, 2)                    # Weibull shape: <1 falling, 1 constant, >1 rising
+titles <- c("Falling hazard\n(e.g. after surgery)",
+            "Constant hazard\n(exponential)",
+            "Rising hazard\n(e.g. ageing)")
+scale_rate <- 0.4
+par(mfrow = c(3, 3), mar = c(4, 4.2, 3, 1))
+for (row in 1:3) for (k in 1:3) {
+  p <- shapes[k]
+  hazard     <- scale_rate * p * t^(p - 1)    # h(t)
+  cumhazard  <- scale_rate * t^p              # H(t)
+  survival   <- exp(-cumhazard)               # S(t) = exp(-H(t))
+  y    <- list(hazard, cumhazard, survival)[[row]]
+  ylab <- c("h(t)  hazard", "H(t)  cumulative hazard", "S(t)  survival")[row]
+  ylim <- list(c(0, 2), c(0, 4), c(0, 1))[[row]]
+  base_plot(c(0, 5), ylim, xlab = "time t", ylab = ylab,
+            main = if (row == 1) titles[k] else "")
+  lines(t, pmin(y, ylim[2]), col = c(col_orange, col_blue, col_green)[row], lwd = 2.4)
+}
+```
+
+::: {.callout-warning}
+## Common confusions
+- **The hazard is not a probability.** It is a rate and can be larger than 1 (for example 3 events per person-year). For a *short* interval $\Delta t$, $h(t)\,\Delta t$ is approximately the probability of the event in that interval among those at risk.
+- **$H(t)$ is not a probability either.** It can exceed 1. When $H(t) = 1$, $S(t) = e^{-1} \approx 0.37$.
+- **A falling survival curve does not mean a rising hazard.** $S(t)$ always falls (or stays flat). Whether the hazard rises or falls is shown by how *steeply* $S$ falls among those left, which the plot of $S(t)$ hides. Compare the bottom row above: all three curves fall.
+:::
+
+::: {.callout-important collapse="true"}
+## Exam-style written question (click for a model answer)
+**Explain in words the difference between $S(5) = 0.70$ and $h(5) = 0.10$ per year.**
+
+*Model answer.* $S(5) = 0.70$: 70% of the starting group is still event-free 5 years after the time origin. It is a probability and summarises everything that happened from 0 to 5. $h(5) = 0.10$ per year: among those who are still event-free at year 5, events occur at a rate of 0.10 per person-year at that moment. It describes the instantaneous risk at year 5 only, conditional on having survived until then.
+:::
+
+## 1.4 Exam-style practice {#t1-4 .topic flag="inferred"}
+
+:::: {.quiz}
+A cohort study of a new heart drug has event = cardiovascular death. A patient dies of cancer after 2 years. How is this patient handled in a standard analysis?
+
+- Counted as an event at 2 years
+- **Censored at 2 years**
+- Removed from the data set
+- Counted as event-free at end of study
+
+::: {.exp}
+Censored at 2 years. The cancer death is not the event of interest, so all we know is that cardiovascular death did not happen before 2 years. Note the extra assumption this makes (non-informative censoring), which is questionable here: that is the competing-risks problem (theme 9).
+:::
+::::
+
+:::: {.quiz}
+True or false: the hazard at time t can be larger than 1.
+
+- **True**
+- False
+
+::: {.exp}
+True. The hazard is a rate (events per unit of time among those at risk), not a probability. Measured per year, a very high-risk period can have a hazard of 2 or more. Change the time unit from years to days and the number changes by a factor of 365.
+:::
+::::
+
+:::: {.quiz}
+True or false: Kaplan–Meier does not need any assumption about censoring, because it takes censored observations into account.
+
+- True
+- **False**
+
+::: {.exp}
+False. Kaplan–Meier uses censored people correctly only if censoring is non-informative: those censored at t must have the same future risk as those still followed. If sicker patients drop out, the estimate is too optimistic.
+:::
+::::
+
+:::: {.quiz}
+In a trial, patients who feel unwell from the side effects of the new drug often withdraw. What does this most likely do to the estimated survival in the new drug arm?
+
+- **It makes the estimate look too good**
+- It makes the estimate look too poor
+- It has no effect on the estimate at all
+- It only widens the confidence interval
+
+::: {.exp}
+It makes the estimate look too good. Those who withdraw are probably at higher risk, so the people left in the risk set are healthier than the group as a whole. This is informative censoring.
+:::
+::::
+
+:::: {.quiz}
+If S(t) = 0.37, what is the cumulative hazard H(t)? (Recall H(t) = −log S(t).)
+
+- 0.37
+- 0.63
+- **About 1.0**
+- About 2.7
+
+::: {.exp}
+About 1.0, since −log(0.37) ≈ 0.99. The cumulative hazard is not "1 − S(t)" (that would be 0.63, the cumulative incidence when there are no competing events).
+:::
+::::

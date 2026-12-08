@@ -1,0 +1,22 @@
+---
+title: "About the content"
+subtitle: "Sources and what is still to come"
+---
+
+The app is built from the course's own material, as it arrives: lectures, the syllabus, the literature list and lecture notes taken in class. Explanations, quizzes, drills, figures and model answers are written for this app. Worked output uses the example data sets from Collett's book (via the course package `sta310r`) and the `veteran` data from the survival package, so that the numbers match the lectures and the book. The book is cited by section and page, not reproduced.
+
+**This app contains no answers to the graded computer exercises.**
+
+## Course literature
+
+From the literature list valid from 7 September 2026:
+
+- Collett, D. (2023). *Modelling Survival Data in Medical Research*, 4th edition. Chapman & Hall/CRC.
+- Vittinghoff, E., Glidden, D. V., Shiboski, S. C. & McCulloch, C. E. (2012). *Regression Methods in Biostatistics*, 2nd ed. Springer. Survival analysis is chapter 6 (pp. 203–259) in this 2nd edition; the list says chapter 7, which was its number in the 1st edition.
+
+The instructor's list of relevant chapters is still to come.
+
+## Also mentioned in class (not on the literature list)
+
+- Broström, G. (2024). *Event History Analysis with R*, second edition. Chapman & Hall/CRC.
+- Allison, P. D. *Survival Analysis Using SAS*. SAS Institute. Its reasoning on why the methods are used was recommended, although it uses SAS.

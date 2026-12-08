@@ -1,0 +1,14 @@
+/.quarto/
+*_files/
+*.knit.md
+
+**/*.quarto_ipynb
+podcast/voice-tests/
+podcast/*.log
+__pycache__/
+_drafts/
+video/_work_*/
+video/_preview/
+video/*.err
+video/*.log
+podcast/*.err

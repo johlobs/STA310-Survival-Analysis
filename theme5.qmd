@@ -1,0 +1,29 @@
+---
+title: "5 · Parametric models"
+subtitle: "Exponential, Weibull and AFT models: when assuming a shape for the hazard pays off"
+---
+
+::: {.theme-meta}
+**Learning outcomes (syllabus):** Explain the principles of parametric models for analysing and comparing survival. Formulate, estimate and evaluate regression-based survival models.
+
+**Lectures:** 7 (27 Nov, parametric models, checking fit with log cumulative hazard plots, AFT), 8 (1 Dec, overview: PH versus AFT models)
+
+**Collett 2023:** Ch 5 Parametric regression models, pp. 147–216 (core: §5.1–5.2, §5.6–5.7, §5.10–5.11) · Ch 7 Model checking in parametric models, pp. 235–250
+
+**Computer exercise:** Not yet listed.
+
+**Estimated time when built:** about 3 hours.
+:::
+
+::: {.callout-note}
+## Not built yet
+This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+:::
+
+### Planned content
+
+- Why assume a distribution: smooth curves, extrapolation, efficiency, and the price if the shape is wrong
+- Exponential (constant hazard) and Weibull (rising or falling hazard): what the shape parameter says
+- Checking fit: straight lines in log cumulative hazard plots
+- Accelerated failure time models: time ratios versus hazard ratios, and how to read survreg output
+- Drills: exponential, weibull

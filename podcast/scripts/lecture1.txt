@@ -1,0 +1,154 @@
+# title: Lecture 1 · The people who left early
+# Campfire series, cast v2. A = Maya, B = Leo (11), C = Mira (19), D = Dana (47, actuary), E = Arthur (82, taking the course)
+# ignite
+A: Before there were books, there was this. A fire, and someone who remembered.
+B: Maya? Why does your drawing in the sand go down like stairs?
+A: Because people keep leaving.
+C: Leaving where?
+A: Some leave because the thing happened. Some just leave.
+E: And the ones who just leave, we throw them out? I'd like to know before the exam.
+A: No, Arthur. They are the most important people in the study.
+D: Now that, I'd like to hear explained.
+# pause
+# sting
+A: Welcome to the fire. This is the study podcast for survival analysis. I'm Maya. Every week, one more story by the fire.
+B: I'm Leo. I'm eleven. I'm only here because Grandpa is.
+C: Mira. Nineteen. I know most of this already, probably.
+D: Dana. I've worked thirty years as an actuary. Survival tables are my day job.
+E: And I'm Arthur. Eighty two, retired, and I have signed up for a master's course in biostatistics. The exam is in January. I am terrified.
+B: Grandpa, you said you were relaxed about it.
+E: I lied, Leo.
+A: Tea, anyone? No? More for me.
+D: She's reaching for the tea. Something important is coming.
+A: Three questions tonight. What kind of question does survival analysis answer? What do we do with the people who leave before the story ends? And how do you draw a curve when half the endings are missing?
+E: Before we start. Is there one thing I absolutely must remember?
+A: There is one idea that ties this whole course together. I won't say which yet.
+B: Is it the fire?
+A: No.
+B: Is it you?
+A: Closer than you think. But no.
+# sting
+A: Let me tell you how this started. London, sixteen sixty two. A shopkeeper called John Graunt sat with the weekly lists of who had died in each parish, and he did something nobody had done. He counted. How many born, how many still alive at six, at sixteen, at thirty six. It was the first table of survival.
+D: Thirty years later the astronomer Edmond Halley made a proper life table, from the town of Breslau. That's the ancestor of everything I do at work. Insurers priced life annuities from tables like that.
+A: Dana's people have counted the living for three hundred and fifty years. Survival analysis asks the same old question: how long until something happens? The something is called the event. Death, but also a cancer coming back, a divorce, a first cigarette, or a person released from prison being arrested again.
+C: Easy then. Put the time on the left, the reasons on the right, run a regression. Done.
+A: Here's the problem. We follow people for one year after they leave prison. Some are arrested after three months. We know their time. Many are still free when the year ends. What is their time?
+C: One year.
+A: At least one year. Maybe two. Maybe never. Write one year and you pretend to know something you don't. Use logistic regression instead, arrested or not, and you forget when it happened. Three months and eleven months become the same answer.
+D: Linear regression lies about the ones still free, and logistic regression throws away the clock. And survival times are never negative and usually badly skewed, so a normal model fits them poorly anyway.
+A: Survival analysis uses the event times of those who had the event, and the event-free time of those who did not, in the same model.
+# sting
+A: The people still free when the year ended are censored. We only know part of their time.
+B: Like when the film stops before the end, and you only know it lasted at least that long.
+A: Exactly that, Leo.
+D: The word is older than statistics. In Rome the censor ran the census. He counted the citizens and assessed what they owned, from the Latin censere, to assess. And a censor could strike things out. A censored time is a time where the end has been struck out. We see the beginning, not the ending.
+E: I'm writing that down. Will they ask for Latin on the exam?
+A: No Latin on the exam, Arthur. Breathe.
+A: There are three kinds. Let's go fast.
+# fast
+A: We only know the time is longer than some value.
+C: Right censored.
+A: We only know it is shorter.
+D: Left censored. A teenager who already smokes at the first interview.
+A: We only know it lies between two values.
+E: Interval censored. A non-smoker at thirteen, a smoker at fifteen.
+A: Censoring the study planned, a fixed end of follow-up.
+C: Fixed censoring.
+A: Censoring nobody planned. Someone emigrates, drops out, or dies of something else.
+B: Random censoring!
+# normal
+A: In this course, almost everything is right censoring.
+E: Wait. Someone dies of something else, and that is censoring? Isn't dying rather final?
+A: It depends on your event. If the event is death from heart failure, then a car crash ends the chance to see that event. For that question, it is censored. Keep that thought, Arthur. It returns later in the course with its own name.
+# sting
+A: Now, time itself. A clinical trial recruits patients over two years, whenever they come to the clinic, and it closes on one fixed date.
+D: So the early ones are followed for a long time, and the late ones only briefly.
+A: Calendar time is study time. But every patient also gets their own clock, which starts at zero on their own day one: diagnosis, surgery, randomisation, release. That is patient time, and that is what we analyse.
+C: Why does it matter which clock?
+A: Because we compare people at the same point in their own story. And here is a quiet consequence. The ones who joined late are more likely to be censored at the closing date, simply because their clock had less time to run.
+B: That's not fair to them.
+A: It is fine, as long as one rule holds. The whole method stands on it.
+# slow
+A: The people who are censored must be like the people who stay. Someone who leaves at month six must have the same future risk as everyone still in the study at month six.
+# normal
+A: That is called independent, or non informative, censoring.
+C: And when does it go wrong?
+D: A drug trial where the side effects are bad and the sickest patients stop coming. The ones left look healthier than the real group, and survival looks better than it is. I've seen pension funds make the same mistake with people who stopped answering letters.
+A: This one's on the exam. A person censored at time t must be representative of everyone still at risk at time t.
+# whisper
+A: This one's on the exam. A person censored at time t must be representative of everyone still at risk at time t.
+# normal
+# wind
+B: Maya, are you a witch?
+A: No.
+B: You always know what time it is, and you don't have a watch.
+A: It's nine fourteen.
+C: She's right. That's creepy.
+A: I once worked somewhere the clocks were never allowed to be wrong. I don't talk about it.
+# log
+E: Thank you, Leo, that log will last us. Now, Maya, the curve. Before Mira eats all the marshmallows.
+# sting
+A: Let's build it. Leo, when did you learn to ride a bike?
+B: Last summer! It took forever.
+A: Imagine ten kids who cannot ride yet. We watch them every week. The event: riding without falling. The survival function, S of t, is the probability that you still haven't had the event at time t. Still not riding at week t.
+D: The word survive is Latin too. Super and vivere, to live beyond. S of t is the chance of living beyond time t, in the not-riding-yet state.
+A: If all ten kids learn and nobody leaves, it is just counting. At week four, three of ten still can't ride, so S of four is zero point three. The curve starts at one, steps down each time a kid learns, and ends at zero with the last one.
+E: That I can follow. Even at eighty two.
+A: Now the real world. In week three, one girl moves to another town. She still could not ride. Censored. Mira, what do we do with her?
+C: Easy. She never learned while we watched, so she counts as a non-rider. Keep her in until the end.
+A: Sure?
+C: Or drop her. Nine kids instead of ten. Either way, it's one kid.
+A: Both wrong. That's trap number one.
+C: There's a counter?
+A: There is always a counter.
+A: Keep her as a non-rider forever, and you assume she never learned. Drop her completely, and you throw away three weeks when she clearly couldn't ride. Both bend the curve.
+E: Then what do you do with her? This is exactly what I'd get wrong.
+A: Pause with me, everyone. A girl leaves in week three. In week four, two kids learn to ride. Who should we divide by in week four? Who is at risk?
+# think
+A: The kids who are still being watched and still cannot ride. She left, so she is not in that group any more. But she was in every group before she left.
+# slow
+A: That is the Kaplan Meier idea. At each event time, look only at those still at risk. Work out the chance of getting past that moment. Then multiply those chances together.
+# normal
+A: Ten at risk in week two, one learns: the chance of getting past week two is nine in ten. In week three the girl moves away. In week four, eight are left at risk, and two learn: six in eight. Kaplan Meier at week four is nine tenths times six eighths. About zero point six eight.
+D: And that is the old life table, with the intervals made as small as the data allow. A new step at every event time. Edward Kaplan and Paul Meier published it in nineteen fifty eight.
+A: Dana's life table, sharpened.
+D: I'll allow it.
+E: So where do the censored children appear in the drawing?
+A: In two places. The curve never steps down at a censoring time. Censoring only shrinks the number at risk, which makes the next steps a little bigger. And on most plots there is a small tick where someone was censored.
+A: This one's on the exam. The curve only steps down at events. Censoring only changes the number at risk.
+# whisper
+A: This one's on the exam. The curve only steps down at events. Censoring only changes the number at risk.
+# normal
+E: So that is the secret. The children who moved away matter, because they were in the at-risk group for every week they were there.
+A: Yes. They tell you "not yet" for every week they were watched. Throw them out and you lose that. Pretend they stayed and you invent it. The people who left early are the most important people in the study, because they test whether you are being honest.
+C: So my theory, that they don't matter much…
+A: Wrong. But it is the answer half the class will write.
+# sting
+E: What do I actually report from a curve like that? In plain words, please.
+A: The probability of still being event-free at a time you care about, five years or ten. You read it straight off the curve. And the median.
+C: Why not the mean? Everyone understands an average.
+A: My unpopular opinion for today. The mean survival time is usually a lie.
+D: Strong words, from someone drinking tea at a campfire.
+A: Survival times are skewed. A few people last a very long time and pull the mean up. Worse, if the longest time is censored, you don't know how long the tail is. You cannot average numbers you have never seen.
+D: In my world we would say: the tail is where the money is, and the tail is exactly what you don't observe.
+A: The median survival time is the first time the curve drops below one half. It exists as long as the curve gets that low, even with plenty of censoring.
+B: And if it never gets that low?
+A: Then you say the median was not reached. And you say it with dignity.
+B: Where does the curve end if the last kid moved away?
+A: Hold that question, Leo. We hand it to the fire, and someone answers it next time.
+# sting
+E: Before we finish. Is the one big idea the risk set?
+A: Close. Not yet.
+# fast
+A: Three things to take home. One?
+E: Censored people tell us "at least this long". Never drop them, never pretend.
+A: Two?
+C: Independent censoring. The ones who leave must be like the ones who stay.
+A: Three?
+B: The stairs only go down when somebody learns to ride!
+# normal
+A: Perfect. Here is tonight's question for the fire. If the very last person in the study is censored, where does the Kaplan Meier curve end, and what does that do to the mean?
+A: Next time, lecture two. The hazard. The only number in this course that can be bigger than one and still tell you about risk. And the word itself comes from a game of dice.
+D: Actuaries have priced that number for centuries.
+A: I know, Dana. The fire is burning down. Thanks for listening.
+B: Goodnight, fire.

@@ -1,0 +1,922 @@
+---
+title: "Reading guide"
+subtitle: "What to read in Collett before each lecture, what to focus on, and a place to tick it off"
+engine: knitr
+toc-depth: 2
+---
+
+```{=html}
+<style>
+.prio { display:inline-block; font-size:.72rem; font-weight:600; padding:.05rem .45rem; border-radius:10px; margin-left:.3rem; vertical-align:middle; }
+.prio.core { background:#d4edda; color:#155724; }
+.prio.skim { background:#fff3cd; color:#856404; }
+.prio.skip { background:#e9ecef; color:#6c757d; }
+.prio.seminar { background:#e2e3f5; color:#383d7c; }
+.prio.est { background:#f8d7da; color:#721c24; }
+.reading-list ul.task-list { list-style:none; padding-left:.2rem; }
+.reading-list li { margin:.25rem 0; }
+.reading-list li.done label { color:#6c757d; text-decoration:line-through; text-decoration-color:#adb5bd; }
+.reading-list input[type=checkbox] { transform:scale(1.15); margin-right:.45rem; cursor:pointer; }
+.rbar { height:10px; background:#e9ecef; border-radius:5px; overflow:hidden; margin:.3rem 0 .2rem; }
+.rbar > div { height:100%; background:#2f9e44; width:0; transition:width .3s; }
+.rbar-label { font-size:.82rem; color:#495057; }
+.reading-total { border:2px solid #2f5d8a; border-radius:8px; padding:.8rem 1.1rem; background:#f1f6fb; margin:1rem 0; }
+.qa summary { cursor:pointer; font-weight:600; }
+.qa summary p { display:inline; margin:0; }
+.qa { margin:.35rem 0; }
+.qa .ans { padding:.3rem 0 .3rem 1rem; border-left:3px solid #cfd8e3; margin-top:.3rem; }
+</style>
+```
+
+::: {.reading-total}
+**Your reading so far** <span id="rt-label" class="rbar-label"></span>
+<div class="rbar"><div id="rt-bar"></div></div>
+<span class="rbar-label">Core sections only count towards the bar. Ticks are saved in this browser.</span>
+:::
+
+## How to use this page
+
+**Page numbers are the printed book pages** of Collett (2023, 4th ed.). In the course PDF of the book, add 17 to get the PDF page (book page 115 is PDF page 132).
+
+The priority labels come from three sources: the course syllabus (what you must be able to *do*), the lecture slides so far, and the topic list from lecture 1. They are estimates for chapters that have not been lectured yet, marked [estimated]{.prio .est}, and are updated when each lecture arrives.
+
+| Label | Meaning |
+|---|---|
+| [core]{.prio .core} | Read carefully. Exam relevant: you should be able to explain and interpret it. |
+| [skim]{.prio .skim} | Read for the idea; skip the derivations. |
+| [seminar]{.prio .seminar} | One of the possible seminar topics (18 Dec). Read carefully only if your group picks it. |
+| [skip]{.prio .skip} | Not needed unless a lecture brings it up. |
+
+**The teachers' suggested workflow** for each numbered example in the book: read up to the example, read the matching part of chapter 17 (R code), read the example, look at the data with `?d1.1` (the data for Example *X.Y* in the `sta310r` package is called `dX.Y`), then try to reproduce the book's result. There are no official solutions; the point is to experiment.
+
+**The teachers do not want you to memorise formulas.** Read formulas to understand what each symbol is, and spend your effort on interpretation.
+
+## Lecture by lecture
+
+| Lecture | Date | Content on the slides | Read in Collett |
+|---|---|---|---|
+| 1 | Fri 6 Nov | Censoring, time origin, survivor function, Kaplan–Meier, median | Ch 1 (pp. 1–14), §2.1 and §2.4 |
+| 2 | Tue 10 Nov | Hazard and cumulative hazard, Nelson–Aalen, hazard estimate, median, mean and RMST, exponential and Weibull, log-rank test, hazard ratio, start of the Cox model | §1.4, Ch 2 (pp. 15–48), §3.1–3.3, plus §5.1 (pp. 147–157) and §11.3 (pp. 339–342) for the parts on Weibull and RMST |
+| 3 | Fri 13 Nov | *Not yet uploaded.* Expected: the rest of the Cox model and model checking | §3.4–3.14 (pp. 60–113) and Ch 4 (pp. 115–146) |
+| Computer session 1 | Fri 13 Nov | Cox model in R | §17.3–17.5 (pp. 450–462) |
+| Later lectures | 17 Nov to 8 Jan | Order from the lecture 1 overview: time-dependent covariates, repeated events, frailty, competing risks, discrete time, parametric and AFT models, Poisson and flexible models, sample size | Ch 8, 13, 10, 12, 5, 7, 6, 15 [estimated]{.prio .est} |
+
+::: {.callout-tip}
+## Before lecture 3 (Fri 13 Nov)
+1. Finish chapter 3 with the focus below (3.4, 3.5, 3.9, 3.10 and 3.14 are the core sections).
+2. Read chapter 4 sections 4.1, 4.2 and 4.4 carefully; skim 4.3; read 4.5 (one page).
+3. Before the computer session, skim §17.4–17.5 so you recognise `coxph()`, `residuals()` and `cox.zph()`.
+:::
+
+## Chapter 1 · Survival analysis {#ch1}
+
+**Lectures:** 1 (and the function definitions in 2). **Pages:** 1–14. **Syllabus goal:** explain time to event, censoring, the survivor and hazard functions.
+
+**Focus:** why ordinary regression fails with censored data; the types of censoring; what independent censoring means; the three functions $S(t)$, $h(t)$ and $H(t)$ and how each one can be computed from the others.
+
+::: {.reading-list data-ch="1"}
+- [ ] **1.1** Applications of survival analysis · pp. 1–3 [skim]{.prio .skim}
+- [ ] **1.2** Special features of survival data (censoring, independent censoring, study time vs patient time) · pp. 3–5 [core]{.prio .core}
+- [ ] **1.3** Some examples (IUD, breast cancer, myeloma, prostate cancer) · pp. 5–11 [skim]{.prio .skim}
+- [ ] **1.4** Survivor, hazard and cumulative hazard functions · pp. 11–13 [core]{.prio .core}
+- [ ] **1.5** Computer software · p. 13 [skip]{.prio .skip}
+:::
+
+### Key definitions
+
+| Symbol | Name | Read it as | Range |
+|---|---|---|---|
+| $T$ | survival time | the random time from the time origin to the event | $T \ge 0$ |
+| $S(t) = P(T \ge t)$ | survivor function | the probability of still being event free at time $t$ | between 0 and 1, never increases |
+| $h(t)$ | hazard | the event *rate* at time $t$ among those still at risk | $0$ to $\infty$, a rate, not a probability |
+| $H(t) = \int_0^t h(u)\,du$ | cumulative hazard | the hazard added up from 0 to $t$ | $0$ to $\infty$, never decreases |
+| link | | $H(t) = -\log S(t)$ and $S(t) = e^{-H(t)}$ | |
+
+### Guiding questions
+
+:::: {.qa}
+Why can you not just run a linear regression on the observed times?
+
+::: {.ans}
+The censored people have an observed time that is shorter than their true time. Treating it as the true time pulls the estimates down; dropping them throws away the information that they survived at least that long. Survival times are also positive and skewed, so a normal model fits badly.
+:::
+::::
+
+:::: {.qa}
+What is the difference between fixed and random right censoring?
+
+::: {.ans}
+Fixed censoring is planned by the study (the follow-up ends at 5 years). Random censoring is outside the investigator's control: emigration, drop-out, death from another cause.
+:::
+::::
+
+:::: {.qa}
+What does independent (non-informative) censoring mean, in one sentence?
+
+::: {.ans}
+A person censored at time $t$ must be representative of everyone still at risk at $t$: their future risk is the same as that of the people who stay in the study.
+:::
+::::
+
+:::: {.qa}
+A hazard of 2 per year: possible? What would it mean?
+
+::: {.ans}
+Yes. The hazard is a rate, not a probability. Two events per person year among those at risk. It only says something about a short interval: the probability of the event in the next small interval $\delta t$ is about $2\,\delta t$.
+:::
+::::
+
+### Replicate
+
+**Example 1.1** (p. 6), data `d1.1`: reproduce Table 1.1 with `survival::Surv(d1.1$time, d1.1$status)`. Then plot the Kaplan–Meier curve (see `?d1.1`).
+
+### Course exercises for chapter 1
+
+These are the course's own learning questions (*Chapter 1: Survival analysis — Exercises*). The answers behind each question are suggestions written for this app, not official solutions.
+
+**1.1 Censoring in a clinical trial.** A trial follows patients from surgery until recurrence of a tumour, up to a maximum of 24 months. The table gives the follow-up time (months) and what was observed for each patient.
+
+| Patient | Follow-up (months) | Outcome |
+|---|---|---|
+| 1 | 8 | recurrence |
+| 2 | 20 | recurrence |
+| 3 | 24 | no recurrence by end of study |
+| 4 | 15 | lost to follow-up |
+| 5 | 24 | no recurrence by end of study |
+| 6 | 12 | recurrence |
+
+:::: {.qa}
+**(a)** Which patients' times are censored, and which are observed (uncensored)?
+
+::: {.ans}
+Censored: 3, 4 and 5 (status 0). Observed: 1, 2 and 6 (status 1).
+:::
+::::
+
+:::: {.qa}
+**(b)** For patient 4 (lost to follow-up at 15 months), what can we say about their time to recurrence?
+
+::: {.ans}
+Only that it is longer than 15 months: $T > 15$. It is right censored.
+:::
+::::
+
+:::: {.qa}
+**(c)** Why can we not simply discard the censored patients when summarising the data?
+
+::: {.ans}
+They are the patients who did well for longest. Dropping them leaves mostly early recurrences, so the summary would make recurrence look faster than it is. Their follow-up is also real information: they were recurrence free for that long.
+:::
+::::
+
+**1.2 Study time and patient time.** A clinical trial recruits patients over a two-year period and follows each of them until a common closing date, after which no further information is collected.
+
+:::: {.qa}
+**(a)** Explain the difference between study time (calendar time) and patient time (time since the patient's time origin) in this trial.
+
+::: {.ans}
+Study time is the calendar date, counted from the start of the trial. Patient time starts at zero for each patient, at their own entry (randomisation), whatever the calendar date.
+:::
+::::
+
+:::: {.qa}
+**(b)** For a patient recruited one year after the trial starts, how does their patient time relate to study time?
+
+::: {.ans}
+Patient time = study time minus one year. At the closing date this patient can have at most one year less follow-up than someone recruited on day one, so they are more likely to be censored early.
+:::
+::::
+
+:::: {.qa}
+**(c)** Why is the analysis of survival data usually based on patient time rather than study time?
+
+::: {.ans}
+Everyone should be compared from the same starting point in their own disease course. In study time, people recruited late would look like they had the event "later" only because they started later.
+:::
+::::
+
+**1.3 Choosing the time origin.** A study investigates the survival of patients with a serious disease. Patients are diagnosed at different calendar dates, and treatment may start some weeks after diagnosis. During follow-up, some patients die while others are still alive when the study ends.
+
+:::: {.qa}
+**(a)** Propose a sensible time origin for measuring survival time, and explain your choice.
+
+::: {.ans}
+Date of diagnosis: it is a clearly defined point that everyone passes, and it is the moment from which a clinician would give a prognosis.
+:::
+::::
+
+:::: {.qa}
+**(b)** Name one alternative time origin that could be used, and describe how the choice of time origin changes the question the analysis answers.
+
+::: {.ans}
+Start of treatment. Then the question becomes "how long do patients live once treated?", and patients who die before treatment starts are not part of it. From diagnosis the question is "how long do patients live after being diagnosed?".
+:::
+::::
+
+:::: {.qa}
+**(c)** What is the endpoint (the event) in this study?
+
+::: {.ans}
+Death. Patients alive at the study's end are censored.
+:::
+::::
+
+**1.4 Independent censoring.**
+
+:::: {.qa}
+**(a)** Explain in your own words what independent (non-informative) censoring means.
+
+::: {.ans}
+Being censored tells you nothing about a person's risk. Someone censored at time $t$ has the same future risk as those who are still followed at $t$.
+:::
+::::
+
+:::: {.qa}
+**(b)** Give an example of a study where censoring would NOT be independent, and explain why it would then be misleading to ignore the censoring.
+
+::: {.ans}
+A trial where patients who get worse leave the study to seek other care. The sickest people disappear, so those remaining look healthier, and survival is overestimated.
+:::
+::::
+
+:::: {.qa}
+**(c)** Why is independent censoring needed for a valid analysis of censored survival data?
+
+::: {.ans}
+Kaplan–Meier and the Cox model use those still at risk to stand in for the censored people. That only works if the censored are like those who stay.
+:::
+::::
+
+**1.5 A misleading analysis.** A researcher studying time to recurrence excludes from the analysis all patients who had not yet had a recurrence when the study ended, and then reports the average time to recurrence among the remaining patients. Explain what is wrong with this approach and how it distorts the result.
+
+:::: {.qa}
+Suggested answer
+
+::: {.ans}
+The excluded patients are the ones with the longest recurrence free times. The average is taken only among people who had an early enough recurrence to be seen, so it is too short. It also answers a different question ("among those who recur within the study, how soon?") than the one asked.
+:::
+::::
+
+**2.1 Relating the survival and hazard functions.**
+
+:::: {.qa}
+**(a)** How does the cumulative hazard $H(t)$ relate to the survivor function $S(t)$?
+
+::: {.ans}
+$H(t) = -\log S(t)$, or equivalently $S(t) = e^{-H(t)}$.
+:::
+::::
+
+:::: {.qa}
+**(b)** The hazard is $h(t) = -\frac{d}{dt}\log S(t)$. Using this, express $H(t)$ in terms of $h(t)$, and explain in words what $H(t)$ accumulates.
+
+::: {.ans}
+Integrate both sides from 0 to $t$: $H(t) = \int_0^t h(u)\,du$, since $\log S(0) = 0$. $H(t)$ adds up the instantaneous risk over the whole time from 0 to $t$.
+:::
+::::
+
+**2.2 Interpreting the hazard.** Suppose that, for patients one year after a surgical procedure, the hazard of death is 0.2 per year.
+
+:::: {.qa}
+**(a)** Explain in words what a hazard of 0.2 per year means.
+
+::: {.ans}
+Among patients alive one year after surgery, deaths happen at a rate of 0.2 per person year at that moment. Over a short time $\delta t$ (in years) the probability of death is about $0.2\,\delta t$; over one month, about $0.2/12 \approx 0.017$.
+:::
+::::
+
+:::: {.qa}
+**(b)** Explain why it is not correct to say that "20% of patients die during the next year".
+
+::: {.ans}
+The hazard is an instantaneous rate, and the people at risk change during the year. Even if the hazard stayed at 0.2 all year, the probability of dying within the year would be $1 - e^{-0.2} \approx 0.18$, not 0.20.
+:::
+::::
+
+:::: {.qa}
+**(c)** Can the hazard take values greater than 1? What about the survivor function $S(t)$?
+
+::: {.ans}
+The hazard can (it is a rate). $S(t)$ cannot: it is a probability, between 0 and 1.
+:::
+::::
+
+**2.3 True or false.** State whether each claim is true or false and justify your answer in one sentence.
+
+:::: {.qa}
+**(a)** The hazard function can take values greater than 1.
+
+::: {.ans}
+True. It is a rate per unit of time, and its size depends on the time unit.
+:::
+::::
+
+:::: {.qa}
+**(b)** If a subject is censored at time $t$, we know the event occurred after $t$.
+
+::: {.ans}
+False. We only know it had not occurred by $t$; it may occur later or never be observed at all (with right censoring we know $T > t$, but the event itself was not seen).
+:::
+::::
+
+:::: {.qa}
+**(c)** $S(t)$ is a non-increasing function of $t$.
+
+::: {.ans}
+True. Once the event has happened it cannot be undone, so the share still event free can only stay the same or fall.
+:::
+::::
+
+**2.4 Interpreting the survivor function.** The figure shows the survivor function $S(t) = e^{-0.1t}$ for a population with constant hazard $\lambda = 0.1$.
+
+```{r}
+#| echo: false
+#| fig-width: 6
+#| fig-height: 3.4
+#| fig-alt: "Exponential survivor function S(t) = exp(-0.1 t) falling from 1 at t = 0 towards 0, with S(10) about 0.37 and S(20) about 0.14."
+par(mar = c(4, 4, 1, 1))
+curve(exp(-0.1 * x), from = 0, to = 40, lwd = 2, col = "#2f5d8a",
+      xlab = "Time t", ylab = "S(t)", ylim = c(0, 1), las = 1)
+grid()
+```
+
+:::: {.qa}
+**(a)** Read off the values of $S(10)$ and $S(20)$ approximately. What does $S(10)$ mean in words?
+
+::: {.ans}
+$S(10) = e^{-1} \approx 0.37$ and $S(20) = e^{-2} \approx 0.14$. About 37% of the population is still event free at time 10.
+:::
+::::
+
+:::: {.qa}
+**(b)** Describe the shape of the curve. Is $S(t)$ increasing or decreasing, and why?
+
+::: {.ans}
+It starts at 1 and decreases, steeply at first and then flatter, towards 0. It decreases because people keep having the event; it flattens because the same rate acts on fewer and fewer people still at risk.
+:::
+::::
+
+:::: {.qa}
+**(c)** A constant hazard $h(t) = \lambda$ implies $H(t) = \lambda t$ and hence $S(t) = e^{-\lambda t}$. Verify this using the relationships in §1.4, and explain why a constant hazard gives this exponential shape.
+
+::: {.ans}
+$H(t) = \int_0^t \lambda\,du = \lambda t$, and $S(t) = e^{-H(t)} = e^{-\lambda t}$. A constant hazard means the same *share* of those still at risk has the event per unit of time, and losing a constant share each time step is exactly exponential decay.
+:::
+::::
+
+**3.1 Mini-lab: simulating a censored sample.** Run the code below. It simulates $n = 500$ exponential survival times with hazard $\lambda = 0.1$, and then introduces independent censoring times $C \sim \text{Uniform}(0, 15)$.
+
+```{webr-r}
+set.seed(1)
+n <- 500
+lambda <- 0.1
+times <- rexp(n, rate = lambda)
+hist(times, probability = TRUE, breaks = 30,
+     main = "Simulated exponential survival times")
+c <- runif(n, 0, 15)
+censored <- c < times
+cat("Censoring proportion:", round(mean(censored), 3), "\n")
+```
+
+:::: {.qa}
+**(a)** The histogram is positively skewed, with a long right tail. Why is this typical of survival data (§1.2)?
+
+::: {.ans}
+Times cannot be negative, many events happen fairly early, and a few people last a very long time. That gives a long right tail, which is why the median is preferred to the mean.
+:::
+::::
+
+:::: {.qa}
+**(b)** For an exponential survival time the hazard is constant, $h(t) = \lambda$. Use the relationships in §1.4 to find $S(t)$ and $H(t)$.
+
+::: {.ans}
+$H(t) = \lambda t = 0.1t$ and $S(t) = e^{-0.1t}$.
+:::
+::::
+
+:::: {.qa}
+**(c)** What proportion of the observations are censored, and what does "censored" mean for one of these observations?
+
+::: {.ans}
+About 53% (0.526). For a censored person the censoring time came first: we observe $\min(T, C) = C$ and only know that their true time $T$ is longer than $C$.
+:::
+::::
+
+### Check after chapter 1
+
+:::: {.quiz}
+A study of time to first relapse ends after 3 years. One patient moved abroad after 1 year without relapse. What do we know?
+
+- Their relapse time is exactly one year long
+- **Their relapse time is longer than one year**
+- Their relapse time is shorter than one year
+- Nothing at all, so they should be excluded
+
+::: {.exp}
+Moving abroad is random right censoring at 1 year: the person was relapse free for at least that long, so $T > 1$.
+:::
+::::
+
+:::: {.quiz}
+The cumulative hazard at 5 years is $H(5) = 0.69$. What is the probability of being event free at 5 years?
+
+- About 0.31, since it is one minus 0.69
+- **About 0.50, since it is exp(−0.69)**
+- About 0.69, since it equals the hazard
+- It cannot be found without the hazard
+
+::: {.exp}
+$S(t) = e^{-H(t)} = e^{-0.69} \approx 0.50$. $1 - H(t)$ only works roughly when $H$ is small.
+:::
+::::
+
+## Chapter 2 · Some non-parametric procedures {#ch2}
+
+**Lectures:** 1 and 2. **Pages:** 15–48. **Syllabus goal:** visualise, estimate and interpret survival curves, and run basic non-parametric tests.
+
+**Focus:** how Kaplan–Meier handles censoring (risk sets); reading median and survival probabilities off a curve; what the log-rank test compares (observed vs expected events); when the log-rank test is the right test and when Wilcoxon is.
+
+::: {.reading-list data-ch="2"}
+- [ ] **2.1** Estimating the survivor function (life table, Kaplan–Meier, Nelson–Aalen) · pp. 15–21 [core]{.prio .core}
+- [ ] **2.2** Standard error of the estimated survivor function (Greenwood, confidence intervals) · pp. 21–26 [skim]{.prio .skim}
+- [ ] **2.3** Estimating the hazard function · pp. 26–30 [core]{.prio .core}
+- [ ] **2.4** Estimating the median and percentiles · pp. 30–32 [core]{.prio .core}
+- [ ] **2.5** Confidence intervals for the median and percentiles · pp. 32–33 [skim]{.prio .skim}
+- [ ] **2.6** Comparison of two groups (log-rank, Wilcoxon) · pp. 33–43 [core]{.prio .core}
+- [ ] **2.7** Three or more groups · pp. 43–44 [skim]{.prio .skim}
+- [ ] **2.8** Stratified tests · pp. 44–46 [skim]{.prio .skim}
+- [ ] **2.9** Log-rank test for trend · pp. 46–47 [skip]{.prio .skip}
+:::
+
+### Key quantities
+
+| Symbol | Meaning |
+|---|---|
+| $t_{(j)}$ | the $j$th distinct event time, in increasing order |
+| $n_j$ | number **at risk** just before $t_{(j)}$ (still followed and event free, including those who have the event at $t_{(j)}$) |
+| $d_j$ | number of **events** at $t_{(j)}$ |
+| $\hat S_{KM}(t) = \prod_{j:\,t_{(j)} \le t} \frac{n_j - d_j}{n_j}$ | Kaplan–Meier: multiply the conditional probabilities of getting past each event time |
+| $\hat H_{NA}(t) = \sum_{j:\,t_{(j)} \le t} \frac{d_j}{n_j}$ | Nelson–Aalen: add up the event shares at each event time |
+| $O_1, E_1$ | observed and expected (under $H_0$) number of events in group 1, summed over event times; $e_{1j} = d_j\,n_{1j}/n_j$ |
+
+### Guiding questions
+
+:::: {.qa}
+Where does a censored observation enter the Kaplan–Meier estimate?
+
+::: {.ans}
+Only in the risk set: it leaves the denominator $n_j$ after its censoring time. The curve never steps down at a censoring time; censoring makes later steps larger.
+:::
+::::
+
+:::: {.qa}
+When does the Kaplan–Meier curve end above zero?
+
+::: {.ans}
+When the longest observation is censored. Then the mean survival time is not defined, which is one reason RMST (area under the curve up to a chosen $\tau$) is used instead.
+:::
+::::
+
+:::: {.qa}
+Why report the median rather than the mean survival time?
+
+::: {.ans}
+The distribution is skewed, and with censoring the mean is often not estimable. The median is the first time the curve goes below 0.5.
+:::
+::::
+
+:::: {.qa}
+What does the log-rank test compare, and what does it assume?
+
+::: {.ans}
+At each event time it compares the observed number of events in each group with what you would expect if the groups had the same hazard. It is most powerful when the hazards are proportional; if curves cross, it can miss a real difference.
+:::
+::::
+
+:::: {.qa}
+Log-rank and Wilcoxon disagree. What do you do?
+
+::: {.ans}
+Look at the curves. Wilcoxon gives more weight to early times (when many are at risk). A significant Wilcoxon but not log-rank suggests an early difference that fades; the reverse suggests a difference that appears later.
+:::
+::::
+
+### Replicate
+
+- **Example 2.3** (p. 20), data `d2.3`: Kaplan–Meier estimate for the IUD data, by hand for the first few rows, then with `survfit()`.
+- **Example 2.12** (p. 39), data `d2.12`: log-rank test for the breast cancer staining data with `survdiff()`. This is the example from lecture 2 (hazard ratio about 0.41).
+
+### Check after chapter 2
+
+:::: {.quiz}
+At an event time 20 people are at risk and 2 have the event. Just before, $\hat S = 0.80$. What is $\hat S$ just after?
+
+- 0.80 − 2/20 = 0.70
+- **0.80 × 18/20 = 0.72**
+- 18/20 = 0.90 in total
+- 0.80 × 2/20 = 0.08
+
+::: {.exp}
+Kaplan–Meier multiplies the survival so far by the conditional probability of getting past this time, $(n_j - d_j)/n_j = 18/20$.
+:::
+::::
+
+:::: {.quiz}
+Two survival curves cross halfway through follow-up. Which statement is correct?
+
+- **The log-rank test may miss a real difference**
+- The log-rank test is then always significant
+- The hazard ratio is then constant over time
+- Kaplan–Meier is not valid when curves cross
+
+::: {.exp}
+Crossing curves mean the hazards are not proportional. Early and late differences go in opposite directions and can cancel in the log-rank sum.
+:::
+::::
+
+## Chapter 3 · The Cox regression model {#ch3}
+
+**Lectures:** 2 (start) and 3. **Pages:** 49–113. **Syllabus goal:** formulate, estimate and evaluate regression models with several covariates; interpret relative measures.
+
+**Focus:** the model $h_i(t) = e^{\beta' x_i} h_0(t)$ and why $h_0(t)$ never has to be estimated to get $\beta$; interpreting $e^{\beta}$ as a hazard ratio for each covariate type (binary, categorical, continuous, interaction); comparing nested models with $-2\log\hat L$; what "proportional hazards" means for the curves.
+
+::: {.reading-list data-ch="3"}
+- [ ] **3.1** Modelling the hazard function (proportional hazards) · pp. 49–51 [core]{.prio .core}
+- [ ] **3.2** The linear component (variates, factors, interactions) · pp. 51–55 [core]{.prio .core}
+- [ ] **3.3** Fitting the Cox model (partial likelihood, ties) · pp. 55–60 [core]{.prio .core}
+- [ ] **3.4** Confidence intervals and hypothesis tests (Wald, score, likelihood ratio) · pp. 60–64 [core]{.prio .core}
+- [ ] **3.5** Comparing alternative models ($-2\log\hat L$) · pp. 64–69 [core]{.prio .core}
+- [ ] **3.6** Strategy for model selection · pp. 69–75 [skim]{.prio .skim}
+- [ ] **3.7** Variable selection using the lasso · pp. 75–79 [skip]{.prio .skip}
+- [ ] **3.8** Non-linear terms · pp. 79–82 [skim]{.prio .skim}
+- [ ] **3.9** Interpretation of parameter estimates · pp. 82–88 [core]{.prio .core}
+- [ ] **3.10** Estimating the hazard and survivor functions (Breslow baseline) · pp. 88–95 [core]{.prio .core}
+- [ ] **3.11** Risk-adjusted survivor function · pp. 95–98 [seminar]{.prio .seminar}
+- [ ] **3.12** Concordance, predictive ability, explained variation · pp. 98–103 [skim]{.prio .skim}
+- [ ] **3.13** Time-dependent ROC curves · pp. 103–110 [seminar]{.prio .seminar}
+- [ ] **3.14** Proportional hazards and the log-rank test · pp. 110–112 [core]{.prio .core}
+:::
+
+### Key quantities
+
+| Symbol | Meaning |
+|---|---|
+| $h_0(t)$ | baseline hazard: the hazard for someone with all covariates equal to 0. Left unspecified ("semi-parametric"). |
+| $\beta_k$ | log hazard ratio for a one unit increase in $x_k$, other covariates held fixed |
+| $e^{\beta_k}$ | hazard ratio; constant over time under proportional hazards |
+| partial likelihood | product over event times of $e^{\beta' x_j} / \sum_{i \in R(t_{(j)})} e^{\beta' x_i}$: the chance that the person who failed was the one who failed, given the risk set $R$ |
+| $-2\log\hat L$ | deviance-type statistic; the difference between two nested models is $\chi^2$ with df = number of extra parameters |
+| $S_i(t) = S_0(t)^{\exp(\beta' x_i)}$ | survivor function for person $i$; why PH curves do not cross |
+
+### Guiding questions
+
+:::: {.qa}
+Why can $\beta$ be estimated without knowing $h_0(t)$?
+
+::: {.ans}
+In each factor of the partial likelihood $h_0(t)$ appears in both numerator and denominator and cancels. Only the order of the event times matters, not their exact values.
+:::
+::::
+
+:::: {.qa}
+A continuous covariate (age in years) has $\hat\beta = 0.05$. Interpret it, and give the hazard ratio for 10 years.
+
+::: {.ans}
+Each extra year multiplies the hazard by $e^{0.05} \approx 1.05$. For 10 years, $e^{10 \times 0.05} = e^{0.5} \approx 1.65$, not $10 \times 1.05$.
+:::
+::::
+
+:::: {.qa}
+When do you use a likelihood ratio test instead of a Wald test?
+
+::: {.ans}
+To compare nested models, especially when a factor has several levels (several $\beta$ at once) or when the Wald test is unreliable (large $\beta$, small samples). The LR test uses the change in $-2\log\hat L$.
+:::
+::::
+
+:::: {.qa}
+How does a Cox model with one binary covariate relate to the log-rank test (§3.14)?
+
+::: {.ans}
+The score test for $\beta = 0$ in that Cox model is the log-rank test (exactly so when there are no ties). Cox's 1972 paper shows this in its section 7.
+:::
+::::
+
+:::: {.qa}
+If you want a survival curve from a Cox model, what extra do you need?
+
+::: {.ans}
+An estimate of the baseline, $\hat S_0(t)$ (Breslow type, §3.10), and a chosen covariate pattern. Then $\hat S(t) = \hat S_0(t)^{\exp(\hat\beta' x)}$.
+:::
+::::
+
+### Replicate
+
+- **Example 3.1** (p. 62) and **Example 3.3** (p. 66), data `d3.1` / `d3.3`: fit the Cox model for the breast cancer data with `coxph()` and compare with the log-rank result from chapter 2.
+- **Example 3.5** (p. 72), data `d3.5`: the myeloma data. Fit models with and without a covariate and compare $-2\log\hat L$ by hand.
+
+### Optional: the original paper
+
+[Cox (1972), *Regression models and life-tables*]{.prio .skip} is in the course folder `Literature/`. It was mentioned in lecture 2; you do not need all of it. If you want the source: read the **summary and sections 1 to 5** (pp. 187–192: the model, equation (9), and the conditional, later called partial, likelihood, equations (12) and (13)) and **section 7** (p. 193: the score test equals the log-rank test). Skip section 6 (ties) and the rest, including the discussion.
+
+### Check after chapter 3
+
+:::: {.quiz}
+In a Cox model, treatment (1 = new, 0 = standard) has $\hat\beta = -0.4$. Which interpretation is correct?
+
+- **New treatment: hazard about 0.67 times standard**
+- New treatment: 40% fewer patients die in total
+- New treatment: survival time 0.67 times as long
+- New treatment: risk of death reduced by 0.4 units
+
+::: {.exp}
+$e^{-0.4} \approx 0.67$ is a hazard ratio: at every time point the event rate is about one third lower. It is not a ratio of times or of proportions dying.
+:::
+::::
+
+:::: {.quiz}
+Model A has $-2\log\hat L = 412.6$. Model B adds a factor with three levels and has $410.1$. What is the test?
+
+- $\chi^2 = 2.5$ on 3 df, so B is better
+- **$\chi^2 = 2.5$ on 2 df, no clear evidence**
+- $\chi^2 = 822.7$ on 2 df, B is much better
+- $\chi^2 = 2.5$ on 1 df, B is clearly better
+
+::: {.exp}
+The difference is $412.6 - 410.1 = 2.5$; a three level factor adds two parameters. $\chi^2_2$ has a 5% critical value of 5.99, so the factor does not clearly improve the model.
+:::
+::::
+
+## Chapter 4 · Model checking in the Cox regression model {#ch4}
+
+**Lecture:** 3 (expected). **Pages:** 115–146. **Syllabus goal:** *evaluate* regression models; critically judge the choice of method.
+
+**Focus:** there are several kinds of residuals and each answers one question. Learn the job of each, not the formula: overall fit, functional form of a covariate, single influential people, and whether hazards are proportional. The PH check (§4.4) is the most important part of the chapter.
+
+::: {.reading-list data-ch="4"}
+- [ ] **4.1** Residuals for the Cox model (Cox–Snell, martingale, deviance, Schoenfeld, score) · pp. 115–123 [core]{.prio .core}
+- [ ] **4.2** Assessment of model fit (plots of residuals, functional form) · pp. 123–132 [core]{.prio .core}
+- [ ] **4.3** Identification of influential observations (delta-betas, likelihood displacement) · pp. 132–139 [skim]{.prio .skim}
+- [ ] **4.4** Testing the assumption of proportional hazards (log-cumulative hazard plot, Schoenfeld based test) · pp. 139–145 [core]{.prio .core}
+- [ ] **4.5** Recommendations · pp. 145–146 [core]{.prio .core}
+:::
+
+### Which residual for which question
+
+| Question | Tool | What a problem looks like |
+|---|---|---|
+| Does the model fit overall? | **Cox–Snell** residuals $r_{Ci} = \hat H_i(t_i)$; if the model is right they behave like a censored sample from a unit exponential | Cumulative hazard plot of the residuals is not a straight line through the origin with slope 1 |
+| Is the form of a continuous covariate right (linear, log, threshold)? | **Martingale** residuals $r_{Mi} = \delta_i - r_{Ci}$ (observed minus expected events), plotted against the covariate with a smoother | A curved smooth line |
+| Which individuals are poorly fitted? | **Deviance** residuals (martingale residuals made more symmetric) | Values far beyond ±2 to 3 |
+| Do single individuals drive the estimates? | **Delta-beta** (score residual based): change in $\hat\beta$ when person $i$ is left out | A few points far from the rest |
+| Are hazards proportional? | **Log-cumulative hazard plot** $\log \hat H(t)$ against $\log t$ by group; **scaled Schoenfeld** residuals against time, and the test based on them (`cox.zph()` in R) | Non-parallel lines; a trend in the Schoenfeld plot; small p-value |
+
+Here $\delta_i$ is the event indicator (1 = event, 0 = censored) and $\hat H_i(t_i)$ is the fitted cumulative hazard for person $i$ at their own observed time.
+
+### Guiding questions
+
+:::: {.qa}
+Why are Cox–Snell residuals compared with a unit exponential distribution?
+
+::: {.ans}
+If $T$ has cumulative hazard $H(t)$, then $H(T)$ has a unit exponential distribution (rate 1). So if the fitted model is right, $\hat H_i(t_i)$ should look like (censored) exponential data, and their own cumulative hazard plot is a straight line with slope 1.
+:::
+::::
+
+:::: {.qa}
+What does a martingale residual mean for one person?
+
+::: {.ans}
+Observed minus expected number of events up to their time. A value near 1: had the event sooner than the model expected. A large negative value: survived much longer than expected. Values lie between $-\infty$ and 1, so they are skewed.
+:::
+::::
+
+:::: {.qa}
+Why do the Schoenfeld residuals exist only at event times?
+
+::: {.ans}
+They compare the covariate of the person who had the event with the risk weighted average covariate in the risk set at that time. Censored people never "had the event", so they have none.
+:::
+::::
+
+:::: {.qa}
+Why are parallel lines in a log-cumulative hazard plot evidence for proportional hazards?
+
+::: {.ans}
+Under PH, $H_1(t) = e^{\beta} H_0(t)$, so $\log H_1(t) = \beta + \log H_0(t)$: the two curves are a constant vertical distance $\beta$ apart. Crossing or converging lines suggest the hazard ratio changes over time.
+:::
+::::
+
+:::: {.qa}
+The PH test for one covariate is significant. Name two ways forward.
+
+::: {.ans}
+Stratify on that covariate (it then gets its own baseline hazard; chapter 11.2) or add a time-dependent effect such as $x \cdot \log t$ (chapter 8). With a very large sample, also check whether the departure matters in practice.
+:::
+::::
+
+### Replicate
+
+- **Example 4.1** (p. 121), data `d4.1`: Cox–Snell, martingale and deviance residuals for the dialysis data with `residuals(fit, type = "martingale")` and so on (§17.5).
+- **Example 4.9** (p. 140), data `d4.9`: log-cumulative hazard plot for the myeloma data, then `cox.zph()` for the same model.
+
+### Check after chapter 4
+
+:::: {.quiz}
+You want to check whether age should enter a Cox model as a straight line. Which plot fits the job?
+
+- Cox–Snell residuals against their cumulative hazard
+- **Martingale residuals against age, with a smoother**
+- Schoenfeld residuals against the event times
+- Log-cumulative hazard against log time by group
+
+::: {.exp}
+Martingale residuals from a model without age (or with age as linear), smoothed against age, show the functional form. A curve suggests a transformation or categories.
+:::
+::::
+
+:::: {.quiz}
+A log-cumulative hazard plot for two treatment groups shows two lines that cross at 2 years. What does it suggest?
+
+- **The hazards are not proportional over time**
+- The model fits well; crossing lines are normal
+- One patient is highly influential in the model
+- Age should be entered on a logarithmic scale
+
+::: {.exp}
+Under proportional hazards the lines are parallel. Crossing lines mean the hazard ratio changes direction over time.
+:::
+::::
+
+:::: {.quiz}
+`cox.zph()` gives p = 0.003 for one covariate and a large global sample. What is the sensible first step?
+
+- Drop the covariate from the model straight away
+- **Plot the Schoenfeld residuals to see the pattern**
+- Report the hazard ratio and ignore the test
+- Switch to a log-rank test instead of the model
+
+::: {.exp}
+The test only says that the effect is not constant. The plot shows how it changes (early effect, fading effect) and whether the change matters, which decides between stratifying, adding a time interaction, or reporting it as a limitation.
+:::
+::::
+
+## Chapters 5 to 17 · Later in the course {#later}
+
+These are planned from the lecture 1 topic list and the syllabus. Priorities are [estimated]{.prio .est} and are corrected as lectures arrive. Guiding questions and checks are added then.
+
+### Chapter 8 · Time-dependent variables (pp. 251–284)
+
+::: {.reading-list data-ch="8"}
+- [ ] **8.1** Types of time-dependent variables · pp. 251–252 [core]{.prio .core}
+- [ ] **8.2** Modelling with time-dependent variables · pp. 252–256 [core]{.prio .core}
+- [ ] **8.3** Coding (counting process format) · pp. 256–257 [core]{.prio .core}
+- [ ] **8.4** Estimation of the survivor function · pp. 257–258 [skim]{.prio .skim}
+- [ ] **8.5** Model comparison and validation · pp. 258–260 [skim]{.prio .skim}
+- [ ] **8.6** Some applications · pp. 260–269 [skim]{.prio .skim}
+- [ ] **8.7** Joint modelling of longitudinal and survival data · pp. 269–282 [skip]{.prio .skip}
+:::
+
+### Chapter 13 · Multiple events and event history modelling (pp. 373–394)
+
+::: {.reading-list data-ch="13"}
+- [ ] **13.1** Introduction to counting processes · pp. 373–377 [core]{.prio .core}
+- [ ] **13.2** Modelling recurrent event data (AG, PWP, marginal models) · pp. 377–384 [core]{.prio .core}
+- [ ] **13.3** Multiple events · pp. 384–388 [skim]{.prio .skim}
+- [ ] **13.4** Event history analysis (multistate) · pp. 388–393 [skim]{.prio .skim}
+:::
+
+### Chapter 10 · Frailty models (pp. 301–330)
+
+::: {.reading-list data-ch="10"}
+- [ ] **10.1** Introduction to frailty · pp. 301–303 [core]{.prio .core}
+- [ ] **10.2** Modelling individual frailty · pp. 303–307 [skim]{.prio .skim}
+- [ ] **10.3** The gamma frailty distribution · pp. 307–309 [skim]{.prio .skim}
+- [ ] **10.4–10.6** Fitting and comparing frailty models · pp. 309–323 [skip]{.prio .skip}
+- [ ] **10.7** The shared frailty model · pp. 323–327 [core]{.prio .core}
+- [ ] **10.8** Other aspects of frailty modelling · pp. 327–329 [skip]{.prio .skip}
+:::
+
+### Chapter 12 · Competing risks (pp. 353–372)
+
+::: {.reading-list data-ch="12"}
+- [ ] **12.1** Introduction to competing risks · pp. 353–354 [core]{.prio .core}
+- [ ] **12.2** Summarising competing risks data · pp. 354–356 [core]{.prio .core}
+- [ ] **12.3** Hazard and cumulative incidence functions · pp. 356–361 [core]{.prio .core}
+- [ ] **12.4** Modelling cause-specific hazards · pp. 361–364 [core]{.prio .core}
+- [ ] **12.5** Modelling cause-specific incidence (Fine and Gray) · pp. 364–367 [core]{.prio .core}
+- [ ] **12.6** Model checking · pp. 367–372 [skip]{.prio .skip}
+:::
+
+### Chapter 5 · Parametric regression models (pp. 147–216)
+
+::: {.reading-list data-ch="5"}
+- [ ] **5.1** Models for the hazard function (exponential, Weibull, log-logistic, lognormal, Gompertz) · pp. 147–157 [core]{.prio .core}
+- [ ] **5.2** Assessing the suitability of a parametric model · pp. 157–159 [core]{.prio .core}
+- [ ] **5.3–5.5** Fitting to a single sample, exponential and Weibull fits, two groups · pp. 159–176 [skim]{.prio .skim}
+- [ ] **5.6–5.7** The Weibull PH model and comparing models · pp. 176–189 [core]{.prio .core}
+- [ ] **5.8–5.9** Gompertz PH model, model choice · pp. 189–190 [skim]{.prio .skim}
+- [ ] **5.10–5.11** Accelerated failure time model (two groups, general) · pp. 190–197 [core]{.prio .core}
+- [ ] **5.12–5.13** Parametric AFT models, fitting and comparing · pp. 197–206 [skim]{.prio .skim}
+- [ ] **5.14–5.17** Explained variation, proportional odds, cure rates, covariate adjustment · pp. 206–214 [skip]{.prio .skip}
+:::
+
+### Chapter 7 · Model checking in parametric models (pp. 235–250)
+
+::: {.reading-list data-ch="7"}
+- [ ] **7.1–7.3** Residuals, comparing observed and fitted survivor functions · pp. 235–244 [skim]{.prio .skim}
+- [ ] **7.4–7.5** Influential observations, testing PH in the Weibull model · pp. 244–250 [skip]{.prio .skip}
+:::
+
+### Chapter 6 · Flexible parametric models (pp. 217–234)
+
+::: {.reading-list data-ch="6"}
+- [ ] **6.1** Piecewise exponential model (link to Poisson regression) · pp. 217–220 [core]{.prio .core}
+- [ ] **6.2** Modelling using spline functions · pp. 220–225 [skim]{.prio .skim}
+- [ ] **6.3–6.4** Flexible models for the hazard and the log-cumulative hazard (Royston–Parmar) · pp. 225–233 [skim]{.prio .skim}
+- [ ] **6.5** Flexible proportional odds models · pp. 233–234 [skip]{.prio .skip}
+:::
+
+### Chapter 11 · Non-proportional hazards (pp. 331–352)
+
+::: {.reading-list data-ch="11"}
+- [ ] **11.1** Non-proportional hazards · pp. 331–335 [core]{.prio .core}
+- [ ] **11.2** Stratified proportional hazards models · pp. 335–339 [core]{.prio .core}
+- [ ] **11.3** Restricted mean survival (RMST, from lecture 2) · pp. 339–342 [core]{.prio .core}
+- [ ] **11.4** Institutional comparisons · pp. 342–351 [skip]{.prio .skip}
+:::
+
+### Chapter 15 · Sample size (pp. 407–418)
+
+::: {.reading-list data-ch="15"}
+- [ ] **15.1–15.2** Distinguishing two groups, the required number of deaths · pp. 407–413 [core]{.prio .core}
+- [ ] **15.3** The required number of patients · pp. 413–417 [skim]{.prio .skim}
+:::
+
+### Probably not needed
+
+Chapter 9 (interval censoring, pp. 285–300), 14 (dependent censoring, pp. 395–406) and 16 (Bayesian survival analysis, pp. 419–446) are not on the lecture 1 topic list. Chapter 17 (R, pp. 447–494) is a reference: read the section that matches each chapter before a computer session. Appendix A (maximum likelihood, pp. 495–498) is a useful refresher for §3.3.
+
+**Discrete time models** are on the lecture 1 topic list but have no chapter of their own in Collett; wait for the lecture. **Vittinghoff et al. (2012), chapter 7** is on the literature list as a short overview of the whole course: good for a first pass before the exam.
+
+```{=html}
+<script>
+(function () {
+
+  document.querySelectorAll('div.qa').forEach(function (qa) {
+    var ans = qa.querySelector(':scope > .ans');
+    if (!ans) return;
+    var d = document.createElement('details');
+    var sm = document.createElement('summary');
+    Array.from(qa.childNodes).forEach(function (n) { if (n !== ans) sm.appendChild(n); });
+    ans.classList.add('ans');
+    d.appendChild(sm); d.appendChild(ans); qa.appendChild(d);
+  });
+  var KEY = 'sta310_reading';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function update() {
+    var allCore = 0, doneCore = 0;
+    document.querySelectorAll('.reading-list').forEach(function (list) {
+      var boxes = list.querySelectorAll('input[type=checkbox]');
+      var n = 0, d = 0;
+      boxes.forEach(function (b) {
+        var li = b.closest('li');
+        li.classList.toggle('done', b.checked);
+        var isCore = !!li.querySelector('.prio.core');
+        n++; if (b.checked) d++;
+        if (isCore) { allCore++; if (b.checked) doneCore++; }
+      });
+      var lbl = list.querySelector('.rbar-label');
+      var bar = list.querySelector('.rbar > div');
+      if (lbl) lbl.textContent = d + ' of ' + n + ' sections read';
+      if (bar) bar.style.width = (n ? 100 * d / n : 0) + '%';
+    });
+    var tl = document.getElementById('rt-label'), tb = document.getElementById('rt-bar');
+    if (tl) tl.textContent = '· ' + doneCore + ' of ' + allCore + ' core sections';
+    if (tb) tb.style.width = (allCore ? 100 * doneCore / allCore : 0) + '%';
+  }
+
+  document.querySelectorAll('.reading-list').forEach(function (list) {
+    var head = document.createElement('div');
+    head.innerHTML = '<div class="rbar"><div></div></div><span class="rbar-label"></span>';
+    list.insertBefore(head, list.firstChild);
+    list.querySelectorAll('li').forEach(function (li) {
+      var b = li.querySelector('input[type=checkbox]');
+      if (!b) return;
+      var strong = li.querySelector('strong');
+      var id = 'ch' + list.dataset.ch + ':' + (strong ? strong.textContent.trim() : li.textContent.trim().slice(0, 12));
+      b.disabled = false;
+      b.checked = !!state[id];
+      b.addEventListener('change', function () {
+        if (b.checked) state[id] = new Date().toISOString().slice(0, 10); else delete state[id];
+        save(); update();
+      });
+    });
+  });
+  update();
+})();
+</script>
+```

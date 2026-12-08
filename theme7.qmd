@@ -1,0 +1,29 @@
+---
+title: "7 · Time-dependent covariates and joint models"
+subtitle: "When a covariate changes during follow-up, and the trap of immortal time"
+---
+
+::: {.theme-meta}
+**Learning outcomes (syllabus):** Formulate, estimate and evaluate regression-based survival models. Critically evaluate the choice of method in relation to study design.
+
+**Lectures:** 5 (19 Nov, time-dependent variables, immortal time bias, landmark analysis), 6 (24 Nov, joint models of longitudinal and survival data), 10 (8 Dec, job duration example with time-varying income)
+
+**Collett 2023:** Ch 8 Time-dependent variables, pp. 251–284 (core: §8.1–8.3)
+
+**Computer exercise:** cs3 (time-dependent covariates and recurrent events).
+
+**Estimated time when built:** about 4 hours.
+:::
+
+::: {.callout-note}
+## Not built yet
+This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+:::
+
+### Planned content
+
+- External versus internal time-dependent covariates
+- The model h(t) = h0(t) exp(β x(t)): the hazard at t depends on the current value
+- Immortal time bias: why 'ever transplanted' as a fixed covariate makes transplant look protective
+- Landmark analysis as an alternative
+- Joint models: a mixed model for the marker plus a survival model, and why (measurement error, step functions)

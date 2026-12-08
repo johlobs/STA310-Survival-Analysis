@@ -1,0 +1,229 @@
+---
+title: "4 · Checking the Cox model"
+subtitle: "Is the proportional hazards assumption reasonable, and what to do if it is not"
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({ library(survival); library(sta310r) })
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+breast$stain_f <- factor(breast$stain, levels = 1:2, labels = c("negative", "positive"))
+veteran$karno_grp <- factor(ifelse(veteran$karno <= 50, "low", "high"), levels = c("high", "low"))
+```
+
+::: {.theme-meta}
+**Learning outcomes (syllabus):** formulate, estimate and **evaluate** regression-based survival models. Describe the purpose of methods for non-proportional hazards.
+
+**Lectures:** 2 (10 Nov, log-rank and proportional hazards), 3 (12 Nov, log-minus-log plot, Schoenfeld residuals, stratification, time interaction), 7 (27 Nov, log cumulative hazard plots for parametric fit).
+
+**Collett 2023:** §4.1 Residuals, pp. 115–123 · §4.2 Assessment of model fit, pp. 123–132 · §4.4 Testing proportional hazards, pp. 139–145 · §4.5 Recommendations, pp. 145–146 · §11.1–11.2 Non-proportional hazards and stratified models, pp. 331–339.
+
+**Computer exercise:** cs2 (checking proportional hazards with `cox.zph`).
+
+**Data:** `breast` (PH holds, lecture 3) and `veteran` from the survival package (lung cancer trial, also used in lecture 9). Here the Karnofsky performance score is split into low (≤ 50) and high (> 50).
+
+**Estimated time:** about 3 hours.
+:::
+
+::: {.callout-note collapse="true"}
+## Before you start (click to check)
+
+1. Under the Cox model, $\dfrac{h(t \mid x=1)}{h(t \mid x=0)} = \exp(\beta)$ **does not depend on t** ([theme 3](theme3.qmd#t3-1)).
+2. $\log(-\log S(t)) = \log H(t)$, the log of the cumulative hazard ([theme 1](theme1.qmd#t1-3)).
+:::
+
+## 4.1 What a violation looks like {#t4-1 .topic flag="objective"}
+
+**Proportional hazards (PH)** means one group's hazard is a **fixed multiple** of the other's at every time. A violation means the effect **changes during follow-up**: a treatment that helps early and stops helping, or a risk factor that matters only in the first months.
+
+Low performance status in the lung cancer trial is a clear example:
+
+```{r}
+#| label: km-karno
+#| fig-width: 7
+#| fig-height: 4
+fit_karno_km <- survfit(Surv(time, status) ~ karno_grp, data = veteran)
+base_plot(c(0, 600), c(0, 1), xlab = "Days", ylab = "Survival")
+lines(fit_karno_km, col = c(col_blue, col_orange), lwd = 2.2, mark.time = TRUE)
+legend("topright", bty = "n", lwd = 2.2, col = c(col_blue, col_orange),
+       legend = c("Karnofsky high (> 50)", "Karnofsky low (≤ 50)"))
+```
+
+Patients with low scores die **very fast in the first 100 days**. Among those still alive after that, the two groups look much more alike. One single hazard ratio for "low versus high" would mix a huge early effect with almost no late effect.
+
+| Sign in the data | Suggests |
+|---|---|
+| Curves **cross** | Strong violation (the effect changes direction) |
+| Curves separate early and then **run parallel or converge** | The effect fades over time |
+| Curves separate **steadily** | Consistent with PH |
+
+## 4.2 The log-minus-log plot {#t4-2 .topic flag="notes"}
+
+Under PH, $\log(-\log S(t)) = \log H_0(t) + \beta x$. So for $x = 0$ and $x = 1$ the curves of $\log(-\log \hat S(t))$ against $\log t$ are **the same curve shifted up by $\beta$**: they should be **parallel** (lecture 3).
+
+```{r}
+#| label: loglog
+#| fig-width: 9
+#| fig-height: 4
+par(mfrow = c(1, 2), mar = c(4, 4.5, 2.5, 1))
+plot(survfit(Surv(time, status) ~ stain_f, data = breast), fun = "cloglog",
+     col = c(col_blue, col_orange), lwd = 2, main = "Breast: staining", font.main = 1,
+     xlab = "Months (log scale)", ylab = "log(−log S(t))")
+plot(fit_karno_km, fun = "cloglog", col = c(col_blue, col_orange), lwd = 2,
+     main = "Lung cancer: Karnofsky group", font.main = 1,
+     xlab = "Days (log scale)", ylab = "log(−log S(t))")
+```
+
+**Reading.** Left: roughly parallel apart from the noisy start, so **PH is plausible** for staining. Right: the gap is large early and **shrinks** until the lines meet, so **PH is doubtful** for the Karnofsky group.
+
+::: {.callout-warning}
+## Common confusion
+"Parallel" means a **constant vertical distance**, not "the lines do not touch". Lines that are far apart but converge violate PH. Lines that are close but keep the same distance do not. Small groups make the left end jumpy, so do not over-read the first few steps.
+:::
+
+::: {.callout-note icon=false}
+## ✏️ On paper: sketch the two cases
+
+Draw two pairs of axes with $\log t$ on the x-axis and $\log(-\log S)$ on the y-axis.
+(a) Sketch a treated and an untreated group when PH holds with HR = 2 for untreated versus treated.
+(b) Sketch the case where the treatment protects only during the first year.
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+(a) Two parallel rising curves. The untreated curve lies $\log 2 \approx 0.69$ above the treated one everywhere.
+(b) A clear gap during the first year, then the gap shrinks: the curves converge (and may cross) because after the first year the hazards are equal, so the cumulative hazards grow at the same rate and their ratio moves towards 1.
+:::
+
+## 4.3 Schoenfeld residuals and `cox.zph` {#t4-3 .topic flag="lab"}
+
+A formal test. The idea: if PH holds, the coefficient is the same at every event time. `cox.zph` estimates how $\beta$ would have to change over time to fit the data, and tests whether that change is zero (**H0: proportional hazards**). There is one test per covariate plus a **GLOBAL** test (lecture 3).
+
+```{r}
+#| label: zph
+cox.zph(coxph(Surv(time, status) ~ stain_f, data = breast))
+fit_vet <- coxph(Surv(time, status) ~ trt + karno_grp, data = veteran)
+zph_vet <- cox.zph(fit_vet)
+zph_vet
+```
+
+**Reading.** Staining: p = 0.25, no evidence against PH. In the lung cancer model, treatment is fine (p = 0.19), but **Karnofsky group has p = 0.00006**: its effect changes over time.
+
+```{r}
+#| label: zph-plot
+#| fig-width: 7
+#| fig-height: 4
+plot(zph_vet[2], col = col_orange, lwd = 2, resid = FALSE,
+     main = "Estimated β(t) for low Karnofsky", font.main = 1)
+abline(h = coef(fit_vet)[2], lty = 2, col = col_grey)
+```
+
+The line is the time-varying coefficient that fits the data. The dashed line is the single $\hat\beta$ from the Cox model. **A flat line means PH holds.** Here the effect is large early and falls towards 0.
+
+::: {.callout-warning}
+## Common confusions
+- **A small p-value here does not mean the covariate has no effect.** It means the effect is **not constant**.
+- **Large samples:** with a million people, a tiny, harmless change is "significant" (lecture 3, the conscript study). Always look at the plot and judge the size.
+- **Small samples:** a non-significant test does not prove PH. Look at the plot too.
+:::
+
+<div class="drill" data-drill="zph"></div>
+
+## 4.4 What to do when PH fails {#t4-4 .topic flag="objective"}
+
+Lecture 3 lists three remedies.
+
+**1. Stratify** by the variable. Each stratum gets its own baseline hazard, so no PH assumption is needed for it. The price: **no HR for that variable**. Use it for nuisance variables such as study centre.
+
+```{r}
+#| label: strata
+coxph(Surv(time, status) ~ trt + strata(karno_grp), data = veteran)
+```
+
+**2. Let the effect change with time.** The simplest version splits follow-up at a cut point and estimates one HR per period (the "Heaviside function" in lecture 3):
+
+```{r}
+#| label: split
+vet_split <- survSplit(Surv(time, status) ~ karno_grp, data = veteran, cut = 100)
+vet_split$low_first_100 <- as.numeric(vet_split$karno_grp == "low" & vet_split$tstart < 100)
+vet_split$low_after_100 <- as.numeric(vet_split$karno_grp == "low" & vet_split$tstart >= 100)
+coxph(Surv(tstart, time, status) ~ low_first_100 + low_after_100, data = vet_split)
+```
+
+**Reading.** Low versus high Karnofsky: HR = 4.0 during the first 100 days, but HR = 0.9 (not significant) after 100 days. That is much more informative than one averaged HR. (How the data are split is a technicality; the point is the **two hazard ratios**.)
+
+**3. Use another model:** a parametric or AFT model ([theme 5](theme5.qmd)), or report the **RMST** difference ([theme 2](theme2.qmd#t2-3)), which does not need PH.
+
+## 4.5 Other residuals, in one table {#t4-5 .topic flag="chapter"}
+
+You do not need the formulas. Know which residual answers which question (Collett §4.1–4.3).
+
+| Residual | Question | What to look for |
+|---|---|---|
+| **Schoenfeld** | Is the effect constant over time (PH)? | A trend against time (4.3) |
+| **Martingale** | Is a continuous covariate in the right form (linear)? | A curve when plotted against the covariate |
+| **Deviance** | Are some individuals badly fitted (outliers)? | Large values, above about 2 to 3 in absolute value |
+| **Delta-beta** (dfbeta) | Does one individual change $\hat\beta$ a lot (influence)? | Single points far from the others |
+| **Cox–Snell** | Does the model fit overall? | Their cumulative hazard plot should follow a 45° line |
+
+## 4.6 Exam-style practice {#t4-6 .topic flag="inferred"}
+
+:::: {.quiz}
+On a log-minus-log plot, the curves for two treatment groups are far apart at first and then meet at 2 years. What does this suggest?
+
+- **The treatment effect fades over time**
+- The proportional hazards assumption holds
+- The treatment has no effect at all
+- The hazard ratio is exactly 1 throughout
+
+::: {.exp}
+The treatment effect fades over time. Under proportional hazards the curves would stay a constant vertical distance apart. Converging curves mean the hazard ratio moves towards 1, so a single HR is not a good summary.
+:::
+::::
+
+:::: {.quiz}
+True or false: if cox.zph gives p = 0.001 for a covariate in a cohort of 500 000 people, you must drop the Cox model.
+
+- True
+- **False**
+
+::: {.exp}
+False. In very large samples even tiny departures from PH are significant. Look at the Schoenfeld residual plot: if the estimated β(t) is nearly flat, the single HR is still a useful summary.
+:::
+::::
+
+:::: {.quiz}
+Study centre violates PH, but you are not interested in its effect. Which remedy fits best?
+
+- **Stratify the Cox model by centre**
+- Remove centre from the model
+- Add centre as a continuous covariate
+- Switch to a log-rank test
+
+::: {.exp}
+Stratify by centre. Each centre gets its own baseline hazard, so PH is not needed for centre, and you lose only the HR for centre, which you did not want anyway. Removing it could leave confounding.
+:::
+::::
+
+:::: {.quiz}
+Which residual would you use to check whether age should enter the model as a linear term?
+
+- Schoenfeld residuals
+- **Martingale residuals**
+- Deviance residuals
+- Cox–Snell residuals
+
+::: {.exp}
+Martingale residuals, plotted against age (from a model without age). A straight trend supports a linear term; a curve suggests a transformation or categories. Schoenfeld residuals are for PH, deviance for outliers, Cox–Snell for overall fit.
+:::
+::::
+
+::: {.callout-important collapse="true"}
+## Exam-style written question (click for a model answer)
+**A Cox model for time to relapse includes treatment. The Kaplan–Meier curves cross at about 18 months. (a) What does this say about the proportional hazards assumption? (b) Name two ways to check it formally or graphically. (c) Suggest two ways to analyse the data if PH does not hold.**
+
+*Model answer.* (a) Crossing curves mean the hazard ratio changes direction over time, so PH is violated and a single HR is misleading. (b) A log-minus-log plot (the curves should be parallel) and a test of scaled Schoenfeld residuals (`cox.zph`, H0: PH). (c) Estimate separate HRs before and after 18 months (a time-dependent effect), or compare the groups with the restricted mean survival time up to a chosen horizon, which needs no PH. A parametric or flexible model is a third option.
+:::

@@ -1,0 +1,85 @@
+project:
+  type: website
+  output-dir: _site
+  pre-render: build_topics.py
+  resources:
+    - podcast/*.mp3
+
+website:
+  title: "STA310 — Survival Analysis"
+  page-footer: "STA310 · University of Gothenburg · Built with Quarto + WebR"
+  page-navigation: true
+  navbar:
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Themes"
+        menu:
+          - theme1.qmd
+          - theme2.qmd
+          - theme3.qmd
+          - theme4.qmd
+          - theme5.qmd
+          - theme6.qmd
+          - theme7.qmd
+          - theme8.qmd
+          - theme9.qmd
+          - theme10.qmd
+      - text: "Schedule"
+        href: schedule.qmd
+      - text: "Reading"
+        href: reading.qmd
+      - text: "Podcast"
+        href: podcast.qmd
+      - text: "Dashboard"
+        href: dashboard.qmd
+      - text: "About the content"
+        href: about.qmd
+      - text: "All courses"
+        href: "https://johlobs.github.io/"
+        target: "_blank"
+  sidebar:
+    style: "docked"
+    search: true
+    contents:
+      - text: "Home"
+        href: index.qmd
+      - section: "Themes"
+        contents:
+          - theme1.qmd
+          - theme2.qmd
+          - theme3.qmd
+          - theme4.qmd
+          - theme5.qmd
+          - theme6.qmd
+          - theme7.qmd
+          - theme8.qmd
+          - theme9.qmd
+          - theme10.qmd
+      - schedule.qmd
+      - reading.qmd
+      - podcast.qmd
+      - dashboard.qmd
+      - about.qmd
+
+format:
+  html:
+    theme: flatly
+    css: custom.css
+    toc: true
+    toc-depth: 2
+    number-sections: false
+    self-contained: false
+    include-after-body:
+      - _topics-data.html
+      - _topics.html
+      - _quiz.html
+      - _drills.html
+      - _podcast-data.html
+      - _podcast.html
+
+engine: knitr
+
+filters:
+  - webr
+  - _quiz-filter.lua
