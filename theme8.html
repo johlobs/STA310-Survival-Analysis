@@ -312,8 +312,15 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#q10" id="toc-q10" class="nav-link active" data-scroll-target="#q10">Course quiz: Chapter 10: Frailty models</a></li>
+  <li><a href="#q13" id="toc-q13" class="nav-link" data-scroll-target="#q13">Course quiz: Chapter 13: Multiple events and event history modelling</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -358,6 +365,97 @@ ul.task-list li input[type="checkbox"] {
 <p>This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.</p>
 </div>
 </div>
+<section id="q10" class="level2 topic" data-flag="keyq">
+<h2 class="topic anchored" data-flag="keyq" data-anchor-id="q10">Course quiz: Chapter 10: Frailty models</h2>
+<p>The course’s own quiz, verbatim. Shared frailty for clustered and recurrent-event data, conditional hazard ratios and cluster-robust standard errors. Reading: Collett (2023), §10.1.3, §10.3, §10.7. The explanations are written for this app.</p>
+<div class="sta310-quiz" data-question="Two kidneys from one donor are transplanted into different recipients. What does a shared donor frailty represent?">
+  <div class="q-opt" data-correct="true">An unobserved donor effect common to both recipients.</div>
+  <div class="q-opt" data-correct="false">A separate observed covariate for each recipient.</div>
+  <div class="q-opt" data-correct="false">A fixed change in follow-up time.</div>
+  <div class="q-opt" data-correct="false">The number of kidneys transplanted.</div>
+  <div class="q-exp">The frailty is an unobserved, random donor effect shared by both recipients, which makes their failure times correlated.</div>
+</div>
+<div class="sta310-quiz" data-question="In a shared frailty model, what does a donor frailty of 1.4 imply?">
+  <div class="q-opt" data-correct="false">The hazard ratio for age is 1.4.</div>
+  <div class="q-opt" data-correct="true">The hazard is 40% higher than for frailty 1, at the same covariate values.</div>
+  <div class="q-opt" data-correct="false">Both recipients will experience failure at the same time.</div>
+  <div class="q-opt" data-correct="false">The probability of failure is 40% higher at every time.</div>
+  <div class="q-exp">Frailty multiplies the hazard: 1.4 means a 40% higher hazard than frailty 1 for the same covariates. It is not a probability.</div>
+</div>
+<div class="sta310-quiz" data-question="What does a treatment hazard ratio from a shared frailty model compare?">
+  <div class="q-opt" data-correct="false">Treatment groups regardless of frailty, as an absolute risk difference.</div>
+  <div class="q-opt" data-correct="false">The frailty variances of the treatment groups.</div>
+  <div class="q-opt" data-correct="false">Only people who have already experienced the event.</div>
+  <div class="q-opt" data-correct="true">People with the same frailty and other covariates, at the same time.</div>
+  <div class="q-exp">The HR from a frailty model is conditional: it compares people with the same frailty and covariates at the same time.</div>
+</div>
+<div class="sta310-quiz" data-question="What changes when cluster-robust standard errors are added to the same Cox model?">
+  <div class="q-opt" data-correct="false">The model estimates a frailty for each cluster.</div>
+  <div class="q-opt" data-correct="true">The coefficient estimates stay the same, while their standard errors may change.</div>
+  <div class="q-opt" data-correct="false">The event times are assumed independent within clusters.</div>
+  <div class="q-opt" data-correct="false">The coefficients must change and the standard errors stay the same.</div>
+  <div class="q-exp">Robust (sandwich) standard errors change only the uncertainty; the coefficient estimates are the same as in the ordinary Cox model.</div>
+</div>
+<div class="sta310-quiz" data-question="A population hazard declines over time. Which explanation is possible?">
+  <div class="q-opt" data-correct="false">Every conditional hazard must decline by the same amount.</div>
+  <div class="q-opt" data-correct="false">The probability of survival must increase.</div>
+  <div class="q-opt" data-correct="true">Higher-risk members leave the risk set earlier, even if their conditional hazards are constant.</div>
+  <div class="q-opt" data-correct="false">Frailty has been proven to be absent.</div>
+  <div class="q-exp">Selection: the frailest die first, so those still at risk are more robust, and the population hazard falls even if each person’s hazard is constant.</div>
+</div>
+<div class="sta310-quiz" data-question="Why might the estimated variances from gamma and Gaussian shared frailty models differ?">
+  <div class="q-opt" data-correct="false">Gaussian frailty assumes no between-cluster variation.</div>
+  <div class="q-opt" data-correct="false">Both models must produce identical variances.</div>
+  <div class="q-opt" data-correct="false">A different variance always proves one model is wrong.</div>
+  <div class="q-opt" data-correct="true">The models use different distributions and variance scales.</div>
+  <div class="q-exp">Gamma and Gaussian (log-normal) frailty use different distributions and scales for the variance, so the numbers are not directly comparable.</div>
+</div>
+</section>
+<section id="q13" class="level2 topic" data-flag="keyq">
+<h2 class="topic anchored" data-flag="keyq" data-anchor-id="q13">Course quiz: Chapter 13: Multiple events and event history modelling</h2>
+<p>The course’s own quiz, verbatim. Recurrent-event data, risk intervals, Andersen–Gill and PWP models, robust standard errors and shared frailty. Reading: Collett (2023), §13.1.4–13.2.2. The explanations are written for this app.</p>
+<div class="sta310-quiz" data-question="A patient has events on days 4 and 9 and is followed to day 12. Which start–stop data represent this follow-up?">
+  <div class="q-opt" data-correct="false">(4, 9] event only.</div>
+  <div class="q-opt" data-correct="false">(0, 4] censored; (4, 9] event; (9, 12] event.</div>
+  <div class="q-opt" data-correct="true">(0, 4] event; (4, 9] event; (9, 12] censored.</div>
+  <div class="q-opt" data-correct="false">(0, 4] event; (0, 9] event; (0, 12] censored.</div>
+  <div class="q-exp">Each gap time is an interval in start–stop format: (0, 4] ends in an event, (4, 9] ends in an event, (9, 12] is censored.</div>
+</div>
+<div class="sta310-quiz" data-question="Who can enter the risk set for a third event in a PWP model?">
+  <div class="q-opt" data-correct="false">Only people who have already had three events.</div>
+  <div class="q-opt" data-correct="true">A person who has had two events and is still eligible for a third.</div>
+  <div class="q-opt" data-correct="false">Everyone under follow-up, including people with no previous events.</div>
+  <div class="q-opt" data-correct="false">Only people censored before their second event.</div>
+  <div class="q-exp">PWP is conditional on event order: only people who have had two events (and are still followed) are at risk of a third.</div>
+</div>
+<div class="sta310-quiz" data-question="What is a key difference between an AG model and an event-stratified PWP model?">
+  <div class="q-opt" data-correct="true">AG uses a common baseline intensity; PWP uses event-order-specific risk sets and baseline hazards.</div>
+  <div class="q-opt" data-correct="false">AG excludes all events after the first; PWP includes them.</div>
+  <div class="q-opt" data-correct="false">PWP requires every person to experience the same number of events.</div>
+  <div class="q-opt" data-correct="false">AG cannot use time-varying covariates.</div>
+  <div class="q-exp">Andersen–Gill has one common baseline intensity for all events; PWP stratifies by event number, with its own risk sets and baseline hazards.</div>
+</div>
+<div class="sta310-quiz" data-question="Why use cluster-robust standard errors for repeated events?">
+  <div class="q-opt" data-correct="false">They change the Cox treatment coefficient to remove confounding.</div>
+  <div class="q-opt" data-correct="false">They ensure that standard errors are always larger.</div>
+  <div class="q-opt" data-correct="true">Events within a person may be dependent, affecting uncertainty.</div>
+  <div class="q-opt" data-correct="false">They automatically model each person’s unobserved frailty.</div>
+  <div class="q-exp">Events within the same person are correlated; robust standard errors account for that in the uncertainty without changing the estimates.</div>
+</div>
+<div class="sta310-quiz" data-question="What is shared across the event intervals of a person in a recurrent-event frailty model?">
+  <div class="q-opt" data-correct="false">The same event time for all intervals.</div>
+  <div class="q-opt" data-correct="false">An assumption that all individuals have the same frailty.</div>
+  <div class="q-opt" data-correct="true">A person-specific unobserved effect on the hazard.</div>
+  <div class="q-opt" data-correct="false">A separate baseline hazard for each observed event.</div>
+  <div class="q-exp">A frailty is a person-specific random effect on the hazard, shared by all that person’s intervals.</div>
+</div>
+<div class="sta310-quiz" data-question="What is lost when only time to first hospital admission is analysed?">
+  <div class="q-opt" data-correct="false">All information about treatment assignment.</div>
+  <div class="q-opt" data-correct="false">The ability to handle censoring.</div>
+  <div class="q-opt" data-correct="false">Information about whether the first admission occurred.</div>
+  <div class="q-opt" data-correct="true">Information about later admissions and their timing.</div>
+  <div class="q-exp">Time to first event ignores every later admission and its timing, which is often the burden the study cares about.</div>
+</div>
 <section id="planned-content" class="level3">
 <h3 class="anchored" data-anchor-id="planned-content">Planned content</h3>
 <ul>
@@ -369,6 +467,7 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -757,6 +856,102 @@ window.STA310_TOPICS = [
   "page": "theme4.html",
 
   "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "q5",
+
+  "title": "Course quiz: Chapter 5: Parametric regression models",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q7",
+
+  "title": "Course quiz: Chapter 7: Model checking in parametric models",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q6",
+
+  "title": "Course quiz: Chapter 6: Flexible parametric models",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q8",
+
+  "title": "Course quiz: Chapter 8: Time-dependent variables",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q10",
+
+  "title": "Course quiz: Chapter 10: Frailty models",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "q13",
+
+  "title": "Course quiz: Chapter 13: Multiple events and event history modelling",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "keyq"
 
  }
 
@@ -3077,178 +3272,351 @@ window.STA310_TOPICS = [
 <script>window.STA310_EPISODES = [{"id": "lecture1", "title": "Lecture 1 · The people who left early", "minutes": 17}];</script>
 
 <script>
+
 /* Podcast player for STA310.
+
    Reads window.STA310_EPISODES (written by build_podcast.py) and:
+
    1. on lectureN pages with an episode, adds a player under the title,
+
    2. on podcast.qmd (<div id="sta310-podcast">), lists all episodes with "play all".
+
    Plain <audio> keeps playing with the phone screen off; Media Session adds
+
    lock-screen title and skip buttons. Position is saved per episode. */
+
 (function () {
+
   'use strict';
 
+
+
   var EPISODES = window.STA310_EPISODES || [];
+
   var POS_KEY = 'sta310_podcast_pos';
+
   var RATE_KEY = 'sta310_podcast_rate';
+
   if (!EPISODES.length) return;
 
+
+
   function loadPositions() {
+
     try { return JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { return {}; }
+
   }
+
   function savePosition(id, seconds, done) {
+
     var all = loadPositions();
+
     all[id] = done ? -1 : Math.floor(seconds);
+
     localStorage.setItem(POS_KEY, JSON.stringify(all));
+
   }
+
   function src(ep) { return 'podcast/' + ep.id + '.mp3'; }
 
+
+
   /* Builds one player. queue = episodes to play in order; index = start. */
+
   function makePlayer(container, queue, index, onChange) {
+
     var current = index;
+
     var wrap = document.createElement('div');
+
     wrap.className = 'podcast-player';
+
     wrap.innerHTML =
+
       '<div class="podcast-head"><span class="podcast-icon">🎧</span>' +
+
       '<span class="podcast-title"></span></div>' +
+
       '<audio controls preload="metadata"></audio>' +
+
       '<div class="podcast-controls">' +
+
       '<button type="button" data-skip="-15">−15 s</button>' +
+
       '<button type="button" data-skip="30">+30 s</button>' +
+
       '<span class="podcast-rates"></span>' +
+
       '<a class="podcast-download" download>Download mp3</a>' +
+
       '</div>';
+
     container.appendChild(wrap);
 
+
+
     var audio = wrap.querySelector('audio');
+
     var titleEl = wrap.querySelector('.podcast-title');
+
     var download = wrap.querySelector('.podcast-download');
+
     var rates = wrap.querySelector('.podcast-rates');
+
     var rate = parseFloat(localStorage.getItem(RATE_KEY)) || 1;
 
+
+
     [1, 1.25, 1.5, 1.75].forEach(function (r) {
+
       var b = document.createElement('button');
+
       b.type = 'button';
+
       b.textContent = r + '×';
+
       b.dataset.rate = r;
+
       rates.appendChild(b);
+
     });
+
     function showRate() {
+
       rates.querySelectorAll('button').forEach(function (b) {
+
         b.classList.toggle('active', parseFloat(b.dataset.rate) === rate);
+
       });
+
       audio.playbackRate = rate;
+
     }
+
+
 
     function load(i, autoplay) {
+
       current = i;
+
       var ep = queue[i];
+
       titleEl.textContent = ep.title + ' (' + ep.minutes + ' min)';
+
       audio.src = src(ep);
+
       download.href = src(ep);
+
       var saved = loadPositions()[ep.id];
+
       audio.addEventListener('loadedmetadata', function once() {
+
         audio.removeEventListener('loadedmetadata', once);
+
         if (saved > 0 && saved < audio.duration - 5) audio.currentTime = saved;
+
         showRate();
+
       });
+
       if ('mediaSession' in navigator) {
+
         navigator.mediaSession.metadata = new MediaMetadata({
+
           title: ep.title, artist: 'STA310 study podcast', album: 'STA310 Molecular Epidemiology'
+
         });
+
       }
+
       if (autoplay) audio.play();
+
       if (onChange) onChange(i);
+
     }
+
+
 
     wrap.querySelectorAll('[data-skip]').forEach(function (b) {
+
       b.addEventListener('click', function () {
+
         audio.currentTime = Math.max(0, audio.currentTime + parseFloat(b.dataset.skip));
+
       });
+
     });
+
     rates.addEventListener('click', function (e) {
+
       if (!e.target.dataset.rate) return;
+
       rate = parseFloat(e.target.dataset.rate);
+
       localStorage.setItem(RATE_KEY, rate);
+
       showRate();
+
     });
+
+
 
     var lastSave = 0;
+
     audio.addEventListener('timeupdate', function () {
+
       if (Date.now() - lastSave > 5000) {
+
         lastSave = Date.now();
+
         savePosition(queue[current].id, audio.currentTime, false);
+
       }
+
     });
+
     audio.addEventListener('pause', function () {
+
       savePosition(queue[current].id, audio.currentTime, false);
+
     });
+
     audio.addEventListener('ended', function () {
+
       savePosition(queue[current].id, 0, true);
+
       if (current + 1 < queue.length) load(current + 1, true);
+
     });
+
+
 
     if ('mediaSession' in navigator) {
+
       var ms = navigator.mediaSession;
+
       ms.setActionHandler('play', function () { audio.play(); });
+
       ms.setActionHandler('pause', function () { audio.pause(); });
+
       ms.setActionHandler('seekbackward', function () { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+
       ms.setActionHandler('seekforward', function () { audio.currentTime += 30; });
+
       ms.setActionHandler('previoustrack', queue.length > 1 ? function () {
+
         if (current > 0) load(current - 1, true);
+
       } : null);
+
       ms.setActionHandler('nexttrack', queue.length > 1 ? function () {
+
         if (current + 1 < queue.length) load(current + 1, true);
+
       } : null);
+
     }
+
+
 
     load(index, false);
+
     return { load: load };
+
   }
 
+
+
   document.addEventListener('DOMContentLoaded', function () {
+
     /* 1. Lecture pages */
+
     var page = location.pathname.split('/').pop().replace('.html', '');
+
     var mine = EPISODES.filter(function (e) { return e.id === page; });
+
     var header = document.querySelector('#title-block-header');
+
     if (mine.length && header) {
+
       var box = document.createElement('div');
+
       box.className = 'podcast-box';
+
       header.after(box);
+
       makePlayer(box, mine, 0);
+
       var note = document.createElement('p');
+
       note.className = 'podcast-note';
+
       note.innerHTML = 'Two-host audio summary of this page (AI-written script, synthetic voices). ' +
+
         'All episodes: <a href="podcast.html">Podcast</a>.';
+
       box.appendChild(note);
+
     }
+
+
 
     /* 2. Podcast page */
+
     var list = document.getElementById('sta310-podcast');
+
     if (!list) return;
+
     var playerBox = document.createElement('div');
+
     list.appendChild(playerBox);
+
     var ol = document.createElement('ol');
+
     ol.className = 'podcast-list';
+
     list.appendChild(ol);
+
     var positions = loadPositions();
+
     var player;
 
+
+
     function mark(i) {
+
       ol.querySelectorAll('li').forEach(function (li, j) { li.classList.toggle('playing', i === j); });
+
     }
+
     EPISODES.forEach(function (ep, i) {
+
       var li = document.createElement('li');
+
       var p = positions[ep.id];
+
       var status = p === -1 ? ' ✓' : (p > 0 ? ' · started' : '');
+
       li.innerHTML = '<button type="button">▶</button> <span>' + ep.title +
+
         '</span> <span class="podcast-meta">' + ep.minutes + ' min' + status + '</span>';
+
       li.querySelector('button').addEventListener('click', function () { player.load(i, true); });
+
       ol.appendChild(li);
+
     });
+
     var firstUnfinished = EPISODES.findIndex(function (ep) { return positions[ep.id] !== -1; });
+
     player = makePlayer(playerBox, EPISODES, firstUnfinished < 0 ? 0 : firstUnfinished, mark);
+
   });
+
 })();
+
 </script>
+
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
