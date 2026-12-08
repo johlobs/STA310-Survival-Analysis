@@ -68,11 +68,14 @@ Survival methods use **both** pieces of information from everyone: how long they
 "Survival" does not have to mean staying alive. The event can be divorce, smoking start, relapse or getting a job. The machinery is the same, and "survival" means **event-free**.
 :::
 
-::: {.callout-important collapse="true"}
-## Exam-style written question (click for a model answer)
+::: {.callout-important}
+## Exam-style written question
 **A study follows 300 patients after hip replacement for up to 3 years. The outcome is revision surgery. A colleague proposes logistic regression with "revision within 3 years (yes/no)" as outcome. Give two problems with this approach.**
+:::
 
-*Model answer.* (1) Patients who left the study or were followed for less than 3 years without revision have an unknown outcome at 3 years. Logistic regression must either drop them (loss of information, possible bias) or count them as "no revision" (bias towards fewer revisions). (2) It ignores the timing: an early revision and a late revision count the same, so information is lost. A survival model, for example Kaplan–Meier or Cox regression, uses each patient's follow-up time and event status.
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(1) Patients who left the study or were followed for less than 3 years without revision have an unknown outcome at 3 years. Logistic regression must either drop them (loss of information, possible bias) or count them as "no revision" (bias towards fewer revisions). (2) It ignores the timing: an early revision and a late revision count the same, so information is lost. A survival model, for example Kaplan–Meier or Cox regression, uses each patient's follow-up time and event status.
 :::
 
 ## 1.2 Censoring {#t1-2 .topic flag="objective"}
@@ -233,11 +236,14 @@ for (row in 1:3) for (k in 1:3) {
 - **A falling survival curve does not mean a rising hazard.** $S(t)$ always falls (or stays flat). Whether the hazard rises or falls is shown by how *steeply* $S$ falls among those left, which the plot of $S(t)$ hides. Compare the bottom row above: all three curves fall.
 :::
 
-::: {.callout-important collapse="true"}
-## Exam-style written question (click for a model answer)
+::: {.callout-important}
+## Exam-style written question
 **Explain in words the difference between $S(5) = 0.70$ and $h(5) = 0.10$ per year.**
+:::
 
-*Model answer.* $S(5) = 0.70$: 70% of the starting group is still event-free 5 years after the time origin. It is a probability and summarises everything that happened from 0 to 5. $h(5) = 0.10$ per year: among those who are still event-free at year 5, events occur at a rate of 0.10 per person-year at that moment. It describes the instantaneous risk at year 5 only, conditional on having survived until then.
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+$S(5) = 0.70$: 70% of the starting group is still event-free 5 years after the time origin. It is a probability and summarises everything that happened from 0 to 5. $h(5) = 0.10$ per year: among those who are still event-free at year 5, events occur at a rate of 0.10 per person-year at that moment. It describes the instantaneous risk at year 5 only, conditional on having survived until then.
 :::
 
 ## 1.4 Exam-style practice {#t1-4 .topic flag="inferred"}

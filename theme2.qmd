@@ -336,9 +336,12 @@ Over the first 60 months, group 1 is event-free 8 months longer on average. The 
 :::
 ::::
 
-::: {.callout-important collapse="true"}
-## Exam-style written question (click for a model answer)
+::: {.callout-important}
+## Exam-style written question
 **Look at the Kaplan–Meier plot in 2.2. (a) Estimate 5-year survival in each group. (b) Why is there no median for the negative group? (c) Which test would you use to compare the groups, and what are H0 and H1?**
+:::
 
-*Model answer.* (a) About 0.85 for negative and 0.53 for positive staining: from the output, or by reading the curves at 60 months. (b) The negative curve never falls to 0.5: more than half of these women were still alive at their last event time, so the median cannot be estimated. (c) The log-rank test. H0: the survival functions are equal in the two groups at all times. H1: they differ. Under H0 the test statistic is approximately $\chi^2$ with 1 degree of freedom.
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) About 0.85 for negative and 0.53 for positive staining: from the output, or by reading the curves at 60 months. (b) The negative curve never falls to 0.5: more than half of these women were still alive at their last event time, so the median cannot be estimated. (c) The log-rank test. H0: the survival functions are equal in the two groups at all times. H1: they differ. Under H0 the test statistic is approximately $\chi^2$ with 1 degree of freedom.
 :::

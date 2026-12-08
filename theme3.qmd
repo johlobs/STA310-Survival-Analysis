@@ -408,9 +408,12 @@ A likelihood ratio test comparing the model with and without ECOG, on 3 df (four
 :::
 ::::
 
-::: {.callout-important collapse="true"}
-## Exam-style written question (click for a model answer)
+::: {.callout-important}
+## Exam-style written question
 **Using the myeloma output in 3.5: (a) Interpret the hazard ratio for haemoglobin. (b) Is the effect statistically significant? (c) Why is it possible to talk about the effect of haemoglobin without specifying the BUN value?**
+:::
 
-*Model answer.* (a) For two patients with the same BUN, a 1 g/dl higher haemoglobin is associated with a hazard of death that is 0.875 times as large, about 12.5% lower, at any time during follow-up. (b) Yes at the 5% level: Wald p = 0.03, and the 95% CI for the HR (about 0.77 to 0.99) excludes 1. (c) The model has no interaction between Hb and BUN, so the HR for Hb, $\exp(\beta_{hb})$, is the same at every BUN value: $h_0(t)$ and the BUN term cancel in the ratio.
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) For two patients with the same BUN, a 1 g/dl higher haemoglobin is associated with a hazard of death that is 0.875 times as large, about 12.5% lower, at any time during follow-up. (b) Yes at the 5% level: Wald p = 0.03, and the 95% CI for the HR (about 0.77 to 0.99) excludes 1. (c) The model has no interaction between Hb and BUN, so the HR for Hb, $\exp(\beta_{hb})$, is the same at every BUN value: $h_0(t)$ and the BUN term cancel in the ratio.
 :::

@@ -221,9 +221,12 @@ Martingale residuals, plotted against age (from a model without age). A straight
 :::
 ::::
 
-::: {.callout-important collapse="true"}
-## Exam-style written question (click for a model answer)
+::: {.callout-important}
+## Exam-style written question
 **A Cox model for time to relapse includes treatment. The Kaplan–Meier curves cross at about 18 months. (a) What does this say about the proportional hazards assumption? (b) Name two ways to check it formally or graphically. (c) Suggest two ways to analyse the data if PH does not hold.**
+:::
 
-*Model answer.* (a) Crossing curves mean the hazard ratio changes direction over time, so PH is violated and a single HR is misleading. (b) A log-minus-log plot (the curves should be parallel) and a test of scaled Schoenfeld residuals (`cox.zph`, H0: PH). (c) Estimate separate HRs before and after 18 months (a time-dependent effect), or compare the groups with the restricted mean survival time up to a chosen horizon, which needs no PH. A parametric or flexible model is a third option.
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Crossing curves mean the hazard ratio changes direction over time, so PH is violated and a single HR is misleading. (b) A log-minus-log plot (the curves should be parallel) and a test of scaled Schoenfeld residuals (`cox.zph`, H0: PH). (c) Estimate separate HRs before and after 18 months (a time-dependent effect), or compare the groups with the restricted mean survival time up to a chosen horizon, which needs no PH. A parametric or flexible model is a third option.
 :::

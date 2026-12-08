@@ -518,19 +518,33 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Exam-style written question (click for a model answer)
+<span class="screen-reader-only">Important</span>Exam-style written question
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>A study follows 300 patients after hip replacement for up to 3 years. The outcome is revision surgery. A colleague proposes logistic regression with “revision within 3 years (yes/no)” as outcome. Give two problems with this approach.</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>A study follows 300 patients after hip replacement for up to 3 years. The outcome is revision surgery. A colleague proposes logistic regression with “revision within 3 years (yes/no)” as outcome. Give two problems with this approach.</strong></p>
-<p><em>Model answer.</em> (1) Patients who left the study or were followed for less than 3 years without revision have an unknown outcome at 3 years. Logistic regression must either drop them (loss of information, possible bias) or count them as “no revision” (bias towards fewer revisions). (2) It ignores the timing: an early revision and a late revision count the same, so information is lost. A survival model, for example Kaplan–Meier or Cox regression, uses each patient’s follow-up time and event status.</p>
+<ol type="1">
+<li>Patients who left the study or were followed for less than 3 years without revision have an unknown outcome at 3 years. Logistic regression must either drop them (loss of information, possible bias) or count them as “no revision” (bias towards fewer revisions). (2) It ignores the timing: an early revision and a late revision count the same, so information is lost. A survival model, for example Kaplan–Meier or Cox regression, uses each patient’s follow-up time and event status.</li>
+</ol>
 </div>
 </div>
 </div>
@@ -702,7 +716,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -711,7 +725,7 @@ window.Quarto = {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
@@ -729,7 +743,7 @@ window.Quarto = {
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-timeline" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" width="864">
+<div id="fig-timeline" class="quarto-float quarto-figure quarto-figure-center anchored" width="864" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="theme1_files/figure-html/fig-timeline-1.png" id="fig-timeline" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" width="864">
@@ -832,7 +846,7 @@ Figure&nbsp;1
 <span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-shapes" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" width="864">
+<div id="fig-shapes" class="quarto-float quarto-figure quarto-figure-center anchored" width="864" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-shapes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="theme1_files/figure-html/fig-shapes-1.png" id="fig-shapes" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" width="864">
@@ -862,19 +876,31 @@ Figure&nbsp;2
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Exam-style written question (click for a model answer)
+<span class="screen-reader-only">Important</span>Exam-style written question
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Explain in words the difference between <span class="math inline">\(S(5) = 0.70\)</span> and <span class="math inline">\(h(5) = 0.10\)</span> per year.</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>Explain in words the difference between <span class="math inline">\(S(5) = 0.70\)</span> and <span class="math inline">\(h(5) = 0.10\)</span> per year.</strong></p>
-<p><em>Model answer.</em> <span class="math inline">\(S(5) = 0.70\)</span>: 70% of the starting group is still event-free 5 years after the time origin. It is a probability and summarises everything that happened from 0 to 5. <span class="math inline">\(h(5) = 0.10\)</span> per year: among those who are still event-free at year 5, events occur at a rate of 0.10 per person-year at that moment. It describes the instantaneous risk at year 5 only, conditional on having survived until then.</p>
+<p><span class="math inline">\(S(5) = 0.70\)</span>: 70% of the starting group is still event-free 5 years after the time origin. It is a probability and summarises everything that happened from 0 to 5. <span class="math inline">\(h(5) = 0.10\)</span> per year: among those who are still event-free at year 5, events occur at a rate of 0.10 per person-year at that moment. It describes the instantaneous risk at year 5 only, conditional on having survived until then.</p>
 </div>
 </div>
 </div>
