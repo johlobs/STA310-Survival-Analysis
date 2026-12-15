@@ -23,7 +23,7 @@ Mark each topic *Reviewed* or *Confident*, at the top or at the end of the topic
 | [3 · The Cox proportional hazards model](theme3.qmd) | ready | 5 h |
 | [4 · Checking the Cox model](theme4.qmd) | ready | 3 h |
 | [5 · Parametric models](theme5.qmd) | skeleton | 3 h |
-| [6 · Flexible parametric, proportional odds and cure models](theme6.qmd) | skeleton | 3 h |
+| [6 · Flexible parametric, proportional odds and cure models](theme6.qmd) | partly built | 3 h |
 | [7 · Time-dependent covariates and joint models](theme7.qmd) | skeleton | 4 h |
 | [8 · Recurrent events and frailty](theme8.qmd) | skeleton | 3 h |
 | [9 · Competing risks](theme9.qmd) | skeleton | 3 h |

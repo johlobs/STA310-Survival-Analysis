@@ -12,6 +12,8 @@ knitr::opts_chunk$set(comment = "", fig.align = "center")
 options(width = 80)
 ```
 
+## 1.0 Introduction {#t1-0 .topic}
+
 ::: {.theme-meta}
 **Learning outcome (syllabus):** explain basic concepts in survival analysis: time to event, censoring, survival and hazard functions.
 

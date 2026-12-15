@@ -14,6 +14,8 @@ breast$stain_f <- factor(breast$stain, levels = 1:2, labels = c("negative", "pos
 veteran$karno_grp <- factor(ifelse(veteran$karno <= 50, "low", "high"), levels = c("high", "low"))
 ```
 
+## 4.0 Introduction {#t4-0 .topic}
+
 ::: {.theme-meta}
 **Learning outcomes (syllabus):** formulate, estimate and **evaluate** regression-based survival models. Describe the purpose of methods for non-proportional hazards.
 

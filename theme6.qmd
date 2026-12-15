@@ -3,12 +3,21 @@ title: "6 · Flexible parametric, proportional odds and cure models"
 subtitle: "Models between the Cox model and the fully parametric ones"
 ---
 
+```{r}
+#| label: setup
+#| include: false
+suppressMessages(library(survival))
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+```
+
 ::: {.theme-meta}
 **Learning outcomes (syllabus):** Explain the principles of parametric models. Describe the purpose of methods for non-proportional hazards.
 
-**Lectures:** 8 (1 Dec, proportional odds and cure models), 9 (4 Dec, piecewise exponential model, Poisson regression, Royston–Parmar splines)
+**Lectures:** 8 (1 Dec, proportional odds and cure models), 9 (4 Dec, piecewise exponential model, Poisson regression, Royston–Parmar splines), 12 (15 Dec, discrete time models)
 
-**Collett 2023:** Ch 6 Flexible parametric models, pp. 217–234 (core: §6.1) · §5.15–5.16 Proportional odds and cure models, pp. 206–214
+**Collett 2023:** Ch 6 Flexible parametric models, pp. 217–234 (core: §6.1) · §5.15–5.16 Proportional odds and cure models, pp. 206–214 · discrete time models have no chapter; related: §3.3.2 (ties), pp. 58–60, and §9.1 (interval censoring), pp. 285–288
 
 **Computer exercise:** Not yet listed.
 
@@ -16,8 +25,135 @@ subtitle: "Models between the Cox model and the fully parametric ones"
 :::
 
 ::: {.callout-note}
-## Not built yet
-This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+## Partly built
+Section 6.2 (discrete time models) and the course quiz are ready. The rest will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+:::
+
+## 6.2 Discrete time models {#t6-2 .topic flag="notes"}
+
+::: {.callout-note icon=false}
+## Definition
+In a **discrete time** model, time is counted in whole periods $t = 1, 2, 3, \dots$ The **discrete time hazard** is
+$$h_t = P(T = t \mid T \ge t)$$
+the probability that the event happens in period $t$, **given** that it has not happened before. *Everyday example:* the chance of passing the driving test on the third attempt, among those who failed the first two.
+:::
+
+**When you need it.** Time is always rounded, and that is harmless when the unit is small compared with the follow-up. When the unit is large, many people share the same survival time (**ties**), and methods that assume continuous time may not fit. Lecture 12 separates two cases:
+
+| | Case 1: time is truly discrete | Case 2: time is continuous but coarsely measured |
+|---|---|---|
+| Example | Menstrual cycles until conception | Liver values checked in 1968, 1980, 1992 and 2004 |
+| Model | **Logit**: $\log\frac{h_{it}}{1-h_{it}} = \alpha_t + \beta x_i$ | **Complementary log-log**: $\log(-\log(1-h_{it})) = \alpha_t + \beta x_i$ |
+| $\exp(\beta)$ is | an **odds ratio** | a **hazard ratio** |
+| Matching Cox model | `coxph(..., ties = "exact")` | `coxreg(..., method = "ml")` in `eha` |
+
+In both models $\alpha_t$ is the baseline: one separate level for each period, so no shape is assumed. The covariate effect $\beta$ is the same in every period. The name *complementary log-log* describes the recipe: take the complement $1 - h$, then the log twice.
+
+**How it is fitted.** As in the piecewise exponential model (lecture 9), follow-up is split so that each person has **one row per period at risk**. The outcome in each row is 0 or 1, so an ordinary `glm` with a binomial distribution does the job.
+
+<div class="drill" data-drill="discrete"></div>
+
+### Reading the output
+
+The `Rossi` data follow 432 men for 52 weeks after release from prison. The event is a new arrest. Here time is grouped into four periods of 13 weeks, which creates heavy ties (20, 34, 27 and 33 events).
+
+```{r}
+#| label: discrete-fit
+rossi <- carData::Rossi
+rossi$period  <- ceiling(rossi$week / 13)
+rossi$fin_yes <- ifelse(rossi$fin == "yes", 1, 0)
+
+# One row per person and period
+rossi_long <- survSplit(Surv(period, arrest) ~ fin_yes + age + prio,
+                        data = rossi, cut = 1:3, episode = "wave")
+
+fit_logit <- glm(arrest ~ factor(wave) + fin_yes + age + prio - 1,
+                 family = binomial(link = "logit"), data = rossi_long)
+fit_cloglog <- glm(arrest ~ factor(wave) + fin_yes + age + prio - 1,
+                   family = binomial(link = "cloglog"), data = rossi_long)
+round(coef(summary(fit_cloglog)), 3)
+```
+
+::: {.read-output}
+| Part of the output | Meaning |
+|---|---|
+| `factor(wave)1` to `4` | $\alpha_1, \dots, \alpha_4$: the baseline level in each period. `- 1` removes the common intercept, so every period gets its own |
+| `fin_yes` −0.348 | Financial aid: $\exp(-0.348) = 0.71$. The hazard of a new arrest is about 29% lower with aid, at the same age and number of earlier convictions |
+| p-value (last column) 0.068 | Test of $\beta = 0$. The evidence for an effect of financial aid is weak |
+:::
+
+Now compare with the two Cox versions, which use one row per person:
+
+```{r}
+#| label: discrete-compare
+fit_exact <- coxph(Surv(period, arrest) ~ fin_yes + age + prio,
+                   data = rossi, ties = "exact")
+fit_marginal <- eha::coxreg(Surv(period, arrest) ~ fin_yes + age + prio,
+                            data = rossi, method = "ml")
+covariates <- c("fin_yes", "age", "prio")
+round(exp(cbind(cox_exact    = coef(fit_exact)[covariates],
+                logit        = coef(fit_logit)[covariates],
+                cox_marginal = coef(fit_marginal)[covariates],
+                cloglog      = coef(fit_cloglog)[covariates])), 3)
+```
+
+**Reading.** The models come in pairs. The exact Cox model and the logit model are **nearly** the same. The marginal Cox model and the cloglog model are **the same model** in two data formats. The lecture's job duration data show the same pattern: for log income at baseline, the first pair gives 0.57 and the second pair 0.67.
+
+**Periods of different length.** A longer period gives the event more time to happen, so its probability is higher. In the cloglog model you can account for this with `offset(log(interval_length))`. This is hard to do in a logit model, so the lecture recommends the cloglog model or the exact Cox model in that case.
+
+::: {.callout-warning}
+## Common confusions
+- **The discrete time hazard is a probability, not a rate.** It lies between 0 and 1 and has no "per year". The continuous hazard is a rate and can be larger than 1.
+- **Several rows per person do not mean several events.** Each person has at most one row with outcome 1, and it is always the last one.
+- **This is not the logistic regression that [theme 3](theme3.qmd#t3-2) warned about.** That one asked "ever died, yes or no" and ignored time. Here there is one row per period at risk, so both timing and censoring are used.
+:::
+
+::: {.callout-note icon=false}
+## ✏️ On paper: split the follow-up
+
+Five-year follow-up in whole years. Person A has the event in year 3. Person B is censored after year 2.
+(a) Write the rows for each person, with period and outcome (0 or 1).
+(b) Write each person's contribution to the likelihood, using $h_1, h_2, h_3$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+(a) A has three rows: period 1, 2, 3 with outcomes 0, 0, 1. B has two rows: period 1, 2 with outcomes 0, 0.
+(b) A: $(1-h_1)(1-h_2)\,h_3$. B: $(1-h_1)(1-h_2)$. B contributes what is known: two periods without the event.
+:::
+
+:::: {.quiz}
+Dental caries is recorded at check-ups every second year. You want a hazard ratio for fluoride use. Which model fits best?
+
+- A logit model for the discrete time hazard
+- **A complementary log-log model with one baseline per period**
+- A log-rank test on the check-up years
+- A linear regression of the check-up year
+
+::: {.exp}
+The complementary log-log model. Caries can start at any time but is only seen at check-ups (case 2), and this model gives a hazard ratio for the underlying continuous time. The logit model would give an odds ratio.
+:::
+::::
+
+:::: {.quiz}
+True or false: a discrete time hazard of 0.15 in period 3 means that 15% of everyone who started the study has the event in period 3.
+
+- True
+- **False**
+
+::: {.exp}
+False. It means 15% of those **still at risk** at the start of period 3. People who already had the event or were censored are not in the denominator.
+:::
+::::
+
+::: {.callout-important}
+## Exam-style written question
+**A study follows 800 couples and records the number of menstrual cycles until conception. A logit model for the discrete time hazard gives exp(β) = 0.70 (95% CI 0.55 to 0.89) for smoking. (a) Why is a discrete time model reasonable here? (b) Interpret the estimate and its confidence interval. (c) What would you change if conception were instead only recorded at yearly interviews?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Time is counted in cycles, so it is truly discrete, and many couples conceive in the same cycle (heavy ties). (b) In any given cycle, among couples who have not yet conceived, the odds of conceiving are 30% lower for smokers than for non-smokers. The interval goes from 45% to 11% lower and does not include 1, so the data support a lower chance of conception among smokers. (c) Time would then be continuous but coarsely measured. A complementary log-log model fits better and gives a hazard ratio. If the time between interviews varies, add the log of the interval length as an offset.
 :::
 
 ## Course quiz: Chapter 6: Flexible parametric models {#q6 .topic flag="keyq"}

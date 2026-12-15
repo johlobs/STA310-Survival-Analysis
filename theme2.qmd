@@ -14,6 +14,8 @@ options(width = 80)
 breast$stain_f <- factor(breast$stain, levels = 1:2, labels = c("negative", "positive"))
 ```
 
+## 2.0 Introduction {#t2-0 .topic}
+
 ::: {.theme-meta}
 **Learning outcomes (syllabus):** visualise, estimate and interpret survival curves and carry out basic nonparametric hypothesis tests. Explain the principles of nonparametric models, including hypothesis tests.
 

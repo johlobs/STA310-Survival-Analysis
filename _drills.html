@@ -450,6 +450,34 @@
     };
   };
 
+  /* Discrete time hazard and survival from a small period table (lecture 12). */
+  DRILLS.discrete = function () {
+    var unit = pick(['Cycle', 'Year', 'Attempt']);
+    var at = pick([60, 80, 100, 120]), s = 1, rows = [], hz = [];
+    for (var k = 1; k <= 3; k++) {
+      var d = Math.round(at * rnd(0.08, 0.25, 2)), c = pick([2, 3, 4, 5, 6]);
+      hz.push({ d: d, n: at, h: d / at });
+      s *= 1 - d / at;
+      rows.push([k, at, d, c]);
+      at = at - d - c;
+    }
+    var last = hz[2];
+    return {
+      title: 'Discrete time hazard and survival',
+      skill: 'You can calculate a discrete time hazard and the survival probability it gives.',
+      question: '<p>Censoring happens after the events in each period. ' +
+        'Formulas: h<sub>t</sub> = events / at risk, and S(t) = (1 − h<sub>1</sub>)(1 − h<sub>2</sub>)…(1 − h<sub>t</sub>).</p>' +
+        table([unit, 'At risk', 'Events', 'Censored'], rows),
+      inputs: [{ label: 'Hazard in period 3', answer: last.h, tol: 0.006 },
+               { label: 'Probability of no event after three periods', answer: s, tol: 0.006 }],
+      solution: '<p>Hazards: ' + hz.map(function (x) {
+          return x.d + '/' + x.n + ' = ' + fmt(x.h, 3); }).join(', ') + '.</p>' +
+        '<p>Survival: ' + hz.map(function (x) { return '(1 − ' + fmt(x.h, 3) + ')'; }).join(' × ') +
+        ' = <strong>' + fmt(s, 3) + '</strong>.</p>' +
+        '<p>Each hazard is a probability among those still at risk. Multiplying the complements is the Kaplan–Meier calculation.</p>'
+    };
+  };
+
   /* ── rendering ─────────────────────────────────────────────────────── */
   function render(box) {
     var name = box.getAttribute('data-drill');
