@@ -491,6 +491,22 @@ window.STA310_TOPICS = [
 
  {
 
+  "id": "t1-0",
+
+  "title": "1.0 Introduction",
+
+  "lecture": 1,
+
+  "label": "T1",
+
+  "page": "theme1.html",
+
+  "flag": null
+
+ },
+
+ {
+
   "id": "t1-1",
 
   "title": "1.1 What survival analysis is for",
@@ -550,6 +566,22 @@ window.STA310_TOPICS = [
   "page": "theme1.html",
 
   "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t2-0",
+
+  "title": "2.0 Introduction",
+
+  "lecture": 2,
+
+  "label": "T2",
+
+  "page": "theme2.html",
+
+  "flag": null
 
  },
 
@@ -646,6 +678,22 @@ window.STA310_TOPICS = [
   "page": "theme2.html",
 
   "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t3-0",
+
+  "title": "3.0 Introduction",
+
+  "lecture": 3,
+
+  "label": "T3",
+
+  "page": "theme3.html",
+
+  "flag": null
 
  },
 
@@ -779,6 +827,22 @@ window.STA310_TOPICS = [
 
  {
 
+  "id": "t4-0",
+
+  "title": "4.0 Introduction",
+
+  "lecture": 4,
+
+  "label": "T4",
+
+  "page": "theme4.html",
+
+  "flag": null
+
+ },
+
+ {
+
   "id": "t4-1",
 
   "title": "4.1 What a violation looks like",
@@ -902,6 +966,22 @@ window.STA310_TOPICS = [
   "page": "theme5.html",
 
   "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "t6-2",
+
+  "title": "6.2 Discrete time models",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": "notes"
 
  },
 
@@ -1131,7 +1211,7 @@ window.STA310_TOPICS = [
 
     { text: 'Formulate, fit and evaluate regression based survival models with several covariates',
 
-      ids: ['t3-5', 't3-6', 't4-1', 't4-2', 't4-3', 't4-5'] },
+      ids: ['t3-5', 't3-6', 't4-1', 't4-2', 't4-3', 't4-5', 't6-2'] },
 
     { text: 'Critically evaluate the choice of method in relation to study design and research question',
 
@@ -3110,6 +3190,62 @@ window.STA310_TOPICS = [
       solution: '<p><b>' + names[bad] + '</b> has a small p-value, so its hazard ratio seems to change over follow-up. The others give no evidence against PH.</p>' +
 
         '<p>Look at <code>plot(cox.zph(fit))</code> for that covariate: a trend in the smoothed line shows <i>how</i> the effect changes. In a large data set even a tiny, harmless change can be significant, so judge the size from the plot. Remedies: stratify by it (if it is only a nuisance variable), let its effect depend on time, or use a different model. Dropping a confounder is not a remedy.</p>'
+
+    };
+
+  };
+
+
+
+  /* Discrete time hazard and survival from a small period table (lecture 12). */
+
+  DRILLS.discrete = function () {
+
+    var unit = pick(['Cycle', 'Year', 'Attempt']);
+
+    var at = pick([60, 80, 100, 120]), s = 1, rows = [], hz = [];
+
+    for (var k = 1; k <= 3; k++) {
+
+      var d = Math.round(at * rnd(0.08, 0.25, 2)), c = pick([2, 3, 4, 5, 6]);
+
+      hz.push({ d: d, n: at, h: d / at });
+
+      s *= 1 - d / at;
+
+      rows.push([k, at, d, c]);
+
+      at = at - d - c;
+
+    }
+
+    var last = hz[2];
+
+    return {
+
+      title: 'Discrete time hazard and survival',
+
+      skill: 'You can calculate a discrete time hazard and the survival probability it gives.',
+
+      question: '<p>Censoring happens after the events in each period. ' +
+
+        'Formulas: h<sub>t</sub> = events / at risk, and S(t) = (1 − h<sub>1</sub>)(1 − h<sub>2</sub>)…(1 − h<sub>t</sub>).</p>' +
+
+        table([unit, 'At risk', 'Events', 'Censored'], rows),
+
+      inputs: [{ label: 'Hazard in period 3', answer: last.h, tol: 0.006 },
+
+               { label: 'Probability of no event after three periods', answer: s, tol: 0.006 }],
+
+      solution: '<p>Hazards: ' + hz.map(function (x) {
+
+          return x.d + '/' + x.n + ' = ' + fmt(x.h, 3); }).join(', ') + '.</p>' +
+
+        '<p>Survival: ' + hz.map(function (x) { return '(1 − ' + fmt(x.h, 3) + ')'; }).join(' × ') +
+
+        ' = <strong>' + fmt(s, 3) + '</strong>.</p>' +
+
+        '<p>Each hazard is a probability among those still at risk. Multiplying the complements is the Kaplan–Meier calculation.</p>'
 
     };
 
