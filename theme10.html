@@ -23,6 +23,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -73,6 +108,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="custom.css">
 </head>
@@ -312,8 +376,16 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#t10-1" id="toc-t10-1" class="nav-link active" data-scroll-target="#t10-1">10.1 Sample size: events first, then participants</a></li>
+  <li><a href="#t10-2" id="toc-t10-2" class="nav-link" data-scroll-target="#t10-2">10.2 Dependent censoring: is the result sensitive?</a></li>
+  <li><a href="#planned-content" id="toc-planned-content" class="nav-link" data-scroll-target="#planned-content">Planned content</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -340,10 +412,11 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="theme-meta">
 <p><strong>Learning outcomes (syllabus):</strong> Critically evaluate the choice of method in relation to study design and research question. Reflect on the role of survival analysis in evidence-based decisions that support sustainable development and equal health outcomes.</p>
-<p><strong>Lectures:</strong> All lectures; question session 12 Jan</p>
-<p><strong>Collett 2023:</strong> §3.6 Strategy for model selection, pp.&nbsp;69–75 · §4.5 Recommendations, pp.&nbsp;145–146</p>
+<p><strong>Lectures:</strong> 13 (18 Dec, sample size and dependent censoring); all lectures; question session 12 Jan</p>
+<p><strong>Collett 2023:</strong> Ch 15 Sample size requirements, pp.&nbsp;407–417 (core: §15.1–15.3) · Ch 14 Dependent censoring, pp.&nbsp;395–405 (core: §14.1–14.3) · §3.6 Strategy for model selection, pp.&nbsp;69–75 · §4.5 Recommendations, pp.&nbsp;145–146</p>
 <p><strong>Computer exercise:</strong> All computer exercises.</p>
-<p><strong>Estimated time when built:</strong> about 4 hours.</p>
+<p><strong>Data:</strong> <code>d14.1</code> in <code>sta310r</code>: 281 patients with primary biliary cirrhosis on the UK liver transplant waiting list (Collett Example 14.1).</p>
+<p><strong>Estimated time:</strong> sections 10.1 and 10.2 about 1.5 hours; the whole theme about 5 hours when built.</p>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -351,15 +424,569 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Not built yet
+<span class="screen-reader-only">Note</span>Partly built
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.</p>
+<p>Sections 10.1 (sample size) and 10.2 (dependent censoring) are ready, from lecture 13. The decision table and the mixed exam will be built later.</p>
 </div>
 </div>
-<section id="planned-content" class="level3">
-<h3 class="anchored" data-anchor-id="planned-content">Planned content</h3>
+<section id="t10-1" class="level2 topic" data-flag="notes">
+<h2 class="topic anchored" data-flag="notes" data-anchor-id="t10-1">10.1 Sample size: events first, then participants</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>power</strong> of a survival study depends on the number of <strong>events</strong> <span class="math inline">\(d\)</span>, not on the number of participants. Planning therefore has two steps:</p>
+<ol type="1">
+<li>How many events are needed to detect the effect?</li>
+<li>How many participants must be recruited, and followed for how long, to get that many events?</li>
+</ol>
+<p><em>Everyday example:</em> to judge whether a new umbrella keeps you drier, you need rainy days. A year in the desert gives you many days but no information.</p>
+</div>
+</div>
+<p><strong>Why events.</strong> A censored person adds a term to the partial likelihood only through the risk sets. Only an event gives a term of its own (<a href="./theme3.html#t3-3">theme 3</a>). This also explains the <strong>10 events per variable</strong> rule of thumb. In logistic regression the odds ratio for an event is just 1 divided by the odds ratio for a non-event, so events and non-events are symmetric and the rule applies to the <strong>smaller</strong> of the two groups. In survival analysis there is no such symmetry: the rule always applies to the <strong>events</strong>. With 140 deaths, a Cox model can hold about 14 covariates.</p>
+<section id="step-1-the-required-number-of-events" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-the-required-number-of-events">Step 1: the required number of events</h3>
+<p>For a log-rank test (a Cox model with one treatment indicator), two-sided level <span class="math inline">\(\alpha\)</span> and power <span class="math inline">\(1-\beta\)</span>:</p>
+<p><span class="math display">\[d = \frac{c(\alpha, \beta)}{\pi(1-\pi)\,\theta_R^2}, \qquad c(\alpha, \beta) = (z_{\alpha/2} + z_\beta)^2\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\theta_R\)</span></td>
+<td>The smallest treatment effect worth detecting, as a <strong>log hazard ratio</strong>: <span class="math inline">\(\theta_R = \log \psi_R\)</span>. Chosen before the study, from earlier data or clinical judgement</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(c(\alpha, \beta)\)</span></td>
+<td><span class="math inline">\((1.96 + 1.28)^2 = 10.51\)</span> for <span class="math inline">\(\alpha = 0.05\)</span> and power 0.90; <span class="math inline">\((1.96 + 0.84)^2 = 7.85\)</span> for power 0.80</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\pi\)</span></td>
+<td>The share of participants on the new treatment</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\pi(1-\pi)\)</span></td>
+<td>At most 0.25, at <span class="math inline">\(\pi = 0.5\)</span>. Then <span class="math inline">\(d = 4\,c(\alpha, \beta)/\theta_R^2\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code for the figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pi_values <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">base_plot</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.27</span>), <span class="at">xlab =</span> <span class="st">"π, share on the new treatment"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">ylab =</span> <span class="st">"π(1 − π)"</span>, <span class="at">grid_y =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.2</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(pi_values, pi_values <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pi_values), <span class="at">col =</span> col_blue, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fl">0.5</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> col_grey)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>, (<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">*</span> (<span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>), <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> col_orange)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">0.35</span>, <span class="fl">0.185</span>, <span class="st">"π = 1/3: 0.22"</span>, <span class="at">pos =</span> <span class="dv">4</span>, <span class="at">col =</span> col_orange, <span class="at">cex =</span> <span class="fl">0.85</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-pi" class="quarto-float quarto-figure quarto-figure-center anchored" width="576" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="theme10_files/figure-html/fig-pi-1.png" id="fig-pi" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-pi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Reading.</strong> <span class="math inline">\(\pi(1-\pi)\)</span> is in the denominator, so <span class="math inline">\(d\)</span> is smallest at the top of the curve, with equal groups. With one third on the new treatment, <span class="math inline">\(\pi(1-\pi) = 0.22\)</span>, so 12.5% more events are needed (<span class="math inline">\(0.25/0.22 = 1.125\)</span>). In short, <span class="math inline">\(d\)</span> grows with <strong>unequal groups</strong>, a <strong>smaller effect</strong> and <strong>smaller error risks</strong> <span class="math inline">\(\alpha\)</span> or <span class="math inline">\(\beta\)</span>.</p>
+</section>
+<section id="colletts-example-15.1-chronic-active-hepatitis" class="level3">
+<h3 class="anchored" data-anchor-id="colletts-example-15.1-chronic-active-hepatitis">Collett’s Example 15.1: chronic active hepatitis</h3>
+<p>Five-year survival is 0.41 on the standard treatment. The new treatment is hoped to raise it to 0.60. Under proportional hazards, <span class="math inline">\(S_N(t) = S_S(t)^{\psi}\)</span>, so <span class="math inline">\(\psi = \log S_N(t) / \log S_S(t)\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>c_ab    <span class="ot">&lt;-</span> (<span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.90</span>))<span class="sc">^</span><span class="dv">2</span>   <span class="co"># alpha = 0.05, power 0.90</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>psi_R   <span class="ot">&lt;-</span> <span class="fu">log</span>(<span class="fl">0.60</span>) <span class="sc">/</span> <span class="fu">log</span>(<span class="fl">0.41</span>)            <span class="co"># hazard ratio new vs standard</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>theta_R <span class="ot">&lt;-</span> <span class="fu">log</span>(psi_R)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d       <span class="ot">&lt;-</span> <span class="dv">4</span> <span class="sc">*</span> c_ab <span class="sc">/</span> theta_R<span class="sc">^</span><span class="dv">2</span>             <span class="co"># equal groups</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">c_ab =</span> c_ab, <span class="at">psi_R =</span> psi_R, <span class="at">theta_R =</span> theta_R, <span class="at">d =</span> d), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   c_ab   psi_R theta_R       d 
+ 10.507   0.573  -0.557 135.477 </code></pre>
+</div>
+</div>
+<p>The lecture rounds <span class="math inline">\(\theta_R\)</span> to −0.562 and gets 133 deaths; unrounded it is 135. Collett then rounds <strong>up to 140</strong>, because the formula tends to underestimate the number needed (p.&nbsp;411).</p>
+</section>
+<section id="step-2-from-events-to-participants" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-from-events-to-participants">Step 2: from events to participants</h3>
+<p><span class="math display">\[n = \frac{d}{P(\text{event})}\]</span></p>
+<p><span class="math inline">\(P(\text{event})\)</span> depends on the design: participants are recruited during an <strong>accrual period</strong> <span class="math inline">\(a\)</span> and then followed for a further <strong>follow-up period</strong> <span class="math inline">\(f\)</span>. Someone recruited early is followed for <span class="math inline">\(a + f\)</span>, someone recruited last only for <span class="math inline">\(f\)</span>. The simplest approximation uses the average survival at the <strong>middle</strong> time <span class="math inline">\(\tau = 0.5a + f\)</span>:</p>
+<p><span class="math display">\[P(\text{event}) \approx 1 - \frac{S_N(\tau) + S_S(\tau)}{2}\]</span></p>
+<p><span class="math inline">\(S_N(\tau)\)</span> is not known, so it is calculated from <span class="math inline">\(S_S(\tau)\)</span> and the assumed effect: <span class="math inline">\(S_N(\tau) = S_S(\tau)^{\psi_R}\)</span>. Collett’s more exact version averages over three times, <span class="math inline">\(f\)</span>, <span class="math inline">\(0.5a + f\)</span> and <span class="math inline">\(a + f\)</span>, with weights 1, 4, 1 (§15.3, p.&nbsp;413).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="dv">18</span>; f <span class="ot">&lt;-</span> <span class="dv">24</span>                            <span class="co"># months</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>tau <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> a <span class="sc">+</span> f</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>P_simple <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> (<span class="fl">0.73</span> <span class="sc">+</span> <span class="fl">0.57</span>) <span class="sc">/</span> <span class="dv">2</span>           <span class="co"># S_N(33) and S_S(33)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>P_exact  <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> (<span class="fl">0.76</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> <span class="fl">0.65</span> <span class="sc">+</span> <span class="fl">0.54</span>) <span class="sc">/</span> <span class="dv">6</span>  <span class="co"># mean survival at f, 0.5a + f, a + f</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">tau =</span> tau, <span class="at">P_simple =</span> P_simple, <span class="at">P_exact =</span> P_exact,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">n =</span> <span class="dv">140</span> <span class="sc">/</span> P_exact, <span class="at">per_month =</span> <span class="dv">140</span> <span class="sc">/</span> P_exact <span class="sc">/</span> a), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      tau  P_simple   P_exact         n per_month 
+    33.00      0.35      0.35    400.00     22.22 </code></pre>
+</div>
+</div>
+<div class="read-output">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tau</code> 33</td>
+<td>The middle of the follow-up, in months after the study starts</td>
+</tr>
+<tr class="even">
+<td><code>P_simple</code>, <code>P_exact</code> 0.35</td>
+<td>About 35% of the participants are expected to die during the study. Here both methods agree</td>
+</tr>
+<tr class="odd">
+<td><code>n</code> 400</td>
+<td>140 deaths / 0.35 = 400 participants</td>
+</tr>
+<tr class="even">
+<td><code>per_month</code> 22.2</td>
+<td>400 participants in 18 months is 22 per month. If recruitment is slower, the accrual period must be longer</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Accrual-only design (<span class="math inline">\(f = 0\)</span>).</strong> Follow-up ends when recruitment ends. With <span class="math inline">\(a = 20\)</span> months, only 15.5% die, so 903 participants (45 per month) are needed. It makes sense when the <strong>event rate is high</strong> (stroke, sepsis) or when the population is very large (for example a whole national register).</p>
+<p><strong>Non-inferiority trials</strong> test whether a new treatment is <strong>not unacceptably worse</strong> than the current one, by more than a margin <span class="math inline">\(\theta_{max}\)</span> chosen in advance. They are used when a placebo would be unethical, or when the new treatment has another advantage, such as fewer side effects. <span class="math inline">\(H_0\)</span>: the new treatment is worse by at least the margin. Non-inferiority is shown when the confidence interval for <span class="math inline">\(\theta\)</span> lies below <span class="math inline">\(\theta_{max}\)</span>. The same formulas apply, with a one-sided test at 0.025.</p>
+<div class="drill" data-drill="samplesize">
+
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common confusions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Doubling the participants does not double the power.</strong> What matters is the number of events. A short follow-up with few events gives low power whatever <span class="math inline">\(n\)</span> is.</li>
+<li><strong><span class="math inline">\(\theta_R\)</span> is not the expected effect estimated from the data.</strong> It is a planning value, chosen before the study. Too optimistic a value gives too few events and an underpowered study.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>✏️ On paper: how many more events?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A trial plans for <span class="math inline">\(\psi_R = 0.70\)</span>, <span class="math inline">\(\alpha = 0.05\)</span> and power 0.90 (<span class="math inline">\(c = 10.51\)</span>), with equal groups. (a) Calculate <span class="math inline">\(d\)</span>. (b) The sponsor wants twice as many patients on the new treatment (<span class="math inline">\(\pi = 2/3\)</span>). Calculate <span class="math inline">\(d\)</span> again. (c) Why is the answer the same as for <span class="math inline">\(\pi = 1/3\)</span>?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer to the paper task
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">log</span>(<span class="fl">0.70</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">equal =</span> <span class="dv">4</span> <span class="sc">*</span> <span class="fl">10.51</span> <span class="sc">/</span> theta<span class="sc">^</span><span class="dv">2</span>, <span class="at">two_thirds =</span> <span class="fl">10.51</span> <span class="sc">/</span> ((<span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">*</span> (<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">*</span> theta<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     equal two_thirds 
+  330.4589   371.7663 </code></pre>
+</div>
+</div>
+<ol type="a">
+<li><span class="math inline">\(\theta_R = \log 0.70 = -0.357\)</span>, so <span class="math inline">\(d = 4 \cdot 10.51 / 0.127 \approx 330\)</span> events. (b) <span class="math inline">\(\pi(1-\pi) = 2/9 = 0.222\)</span> gives about 372 events, 12.5% more. (c) <span class="math inline">\(\pi(1-\pi)\)</span> is symmetric around 0.5: <span class="math inline">\(\frac{2}{3} \cdot \frac{1}{3} = \frac{1}{3} \cdot \frac{2}{3}\)</span>. Only the imbalance matters, not which group is larger.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sta310-quiz" data-question="A survival trial needs 200 events. Which change gives most events without changing the number of participants?">
+  <div class="q-opt" data-correct="false">Using a two-sided test instead of a one-sided test</div>
+  <div class="q-opt" data-correct="true">Following the participants for a longer time after recruitment</div>
+  <div class="q-opt" data-correct="false">Choosing a larger minimal hazard ratio to detect</div>
+  <div class="q-opt" data-correct="false">Allocating two thirds of the participants to one arm</div>
+  <div class="q-exp">A longer follow-up period raises P(event), so the same participants give more events. A larger θR lowers the number of events needed, but does not create more events.</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>A trial of a new stroke treatment wants to detect a hazard ratio of 0.75 for death with power 0.80 at the 5% level, with equal groups. (a) Calculate the required number of deaths, using c(0.05, 0.20) = 7.85. (b) Recruitment takes 2 years and the death rate is high. Which design would you choose, and what more do you need to know to calculate the number of patients? (c) Why should the minimal effect be chosen before the study?</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><span class="math inline">\(\theta_R = \log 0.75 = -0.288\)</span>, so <span class="math inline">\(d = 4 \cdot 7.85 / 0.0828 \approx 380\)</span> deaths. (b) With a high death rate, an accrual-only design (or a short follow-up) may give 380 deaths during the recruitment years. To calculate <span class="math inline">\(n\)</span> you need <span class="math inline">\(P(\text{death})\)</span>, which requires the expected survival curve on the standard treatment during the study period and the assumed hazard ratio, from which the curve for the new treatment follows. (c) The power is calculated for that effect. Choosing it after seeing the data makes the power calculation meaningless; a too optimistic value gives too few events.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="t10-2" class="level2 topic" data-flag="notes">
+<h2 class="topic anchored" data-flag="notes" data-anchor-id="t10-2">10.2 Dependent censoring: is the result sensitive?</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Censoring is <strong>dependent</strong> (or <strong>informative</strong>) when the reason a person is censored is related to their risk of the event. Then the people still at risk are no longer representative of those who were censored, and standard methods (Kaplan–Meier, Cox) are biased.</p>
+<p><em>Everyday example:</em> a gym counts how long members keep training, but members who get injured cancel their membership and are recorded as “censored”. Those who are left are the healthy ones, so the gym overestimates how long people keep training.</p>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reason for censoring</th>
+<th>Likely informative?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Moving to another part of the country</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>End of follow-up (administrative)</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Withdrawal because of side effects</td>
+<td>Yes: those with side effects may be sicker</td>
+</tr>
+<tr class="even">
+<td>Rescue medication because the treatment did not work</td>
+<td>Yes: those are the non-responders</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The data cannot tell you.</strong> Dependence means a correlation between the time to the event <span class="math inline">\(T\)</span> and the time to censoring <span class="math inline">\(C\)</span> <strong>in the same person</strong>, but each person shows only one of them. So the correlation can never be estimated directly. Write <span class="math inline">\(\Phi\)</span> for it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Censored people have</th>
+<th>Standard methods</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\Phi &gt; 0\)</span></td>
+<td>shorter event times than those still at risk (higher hazard)</td>
+<td><strong>underestimate</strong> the risk</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Phi &lt; 0\)</span></td>
+<td>longer event times (lower hazard)</td>
+<td><strong>overestimate</strong> the risk</td>
+</tr>
+</tbody>
+</table>
+<p>Since the dependence cannot be estimated, the lecture shows three ways to handle it: two crude re-analyses, a plot of two scores, and a weighted Cox model.</p>
+<section id="colletts-example-14.1-waiting-for-a-liver-transplant" class="level3">
+<h3 class="anchored" data-anchor-id="colletts-example-14.1-waiting-for-a-liver-transplant">Collett’s Example 14.1: waiting for a liver transplant</h3>
+<p>The event is <strong>death on the waiting list</strong> (or removal because the patient became too ill). A <strong>transplant</strong> censors the time. Livers go to the sickest patients, who also have the highest risk of death, so we expect <span class="math inline">\(\Phi &gt; 0\)</span>. Disease severity is measured with the UKELD score.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">status =</span> liver<span class="sc">$</span>status)   <span class="co"># 1 = died on the list, 0 = censored</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>status
+  0   1 
+217  64 </code></pre>
+</div>
+</div>
+</section>
+<section id="two-extreme-re-analyses" class="level3">
+<h3 class="anchored" data-anchor-id="two-extreme-re-analyses">Two extreme re-analyses</h3>
+<ol type="1">
+<li><strong>Scenario 1: censored people had the event right after being censored.</strong> All censoring times become event times. This assumes censored people have at least as high a risk as the others.</li>
+<li><strong>Scenario 2: censored people would have survived past the longest observed time.</strong> Censoring times are moved to the longest event time and stay censored. This assumes they have a low risk.</li>
+</ol>
+<p>If the conclusions are the same in the original analysis and both scenarios, dependent censoring is unlikely to matter. Fixed censoring at the end of follow-up is not changed. If people are censored because of <strong>another known outcome</strong>, use competing risks methods instead (<a href="./theme9.html">theme 9</a>).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fit_orig <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">data =</span> liver, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>liver<span class="sc">$</span>status_all <span class="ot">&lt;-</span> <span class="dv">1</span>                                  <span class="co"># scenario 1</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>fit_s1 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status_all) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">data =</span> liver, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>longest <span class="ot">&lt;-</span> <span class="fu">max</span>(liver<span class="sc">$</span>time[liver<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span>])          <span class="co"># scenario 2</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>liver<span class="sc">$</span>time_s2 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(liver<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span>, liver<span class="sc">$</span>time, longest)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>fit_s2 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time_s2, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">data =</span> liver, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">coef</span>(fit_orig), <span class="at">scenario_1 =</span> <span class="fu">coef</span>(fit_s1),</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">scenario_2 =</span> <span class="fu">coef</span>(fit_s2))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             age gender   bmi ukeld
+original   1.080  0.863 1.024 1.241
+scenario_1 1.009  1.071 0.993 1.097
+scenario_2 1.070  0.603 1.052 1.172</code></pre>
+</div>
+</div>
+<div class="read-output">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>original</code></td>
+<td>Hazard ratios per unit, with transplant treated as ordinary censoring. UKELD 1.24: each extra point raises the hazard of death by about 24%</td>
+</tr>
+<tr class="even">
+<td><code>scenario_1</code></td>
+<td>Every transplant counted as a death. The UKELD effect shrinks to 1.1, and the outcome is now really “death or transplant”</td>
+</tr>
+<tr class="odd">
+<td><code>scenario_2</code></td>
+<td>Transplanted patients assumed to live past 1470 days. UKELD 1.17</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Reading.</strong> The UKELD effect is in the same direction in all three, but its size changes a lot. Here 217 of 281 patients are censored, so the two extremes are far apart. The conclusion “higher UKELD, higher risk” holds, but the size of the hazard ratio is sensitive to the censoring assumption.</p>
+</section>
+<section id="a-plot-of-the-risk-score-against-the-censoring-score" class="level3">
+<h3 class="anchored" data-anchor-id="a-plot-of-the-risk-score-against-the-censoring-score">A plot of the risk score against the censoring score</h3>
+<p>Fit one model for the event and one for the censoring, with the same covariates. In the censoring model the roles swap: censoring is the “event” (<code>1 - status</code>) and deaths are censored. Then plot each patient’s two linear predictors against each other. A clear pattern <strong>suggests</strong> dependent censoring. Collett uses Weibull models (Figure 14.1, p.&nbsp;400); Cox models give the same picture.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fit_event  <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld, <span class="at">data =</span> liver)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fit_censor <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, <span class="dv">1</span> <span class="sc">-</span> status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld, <span class="at">data =</span> liver)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>risk_score   <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_event,  <span class="at">type =</span> <span class="st">"lp"</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>censor_score <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_censor, <span class="at">type =</span> <span class="st">"lp"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">base_plot</span>(<span class="fu">extendrange</span>(censor_score), <span class="fu">extendrange</span>(risk_score), <span class="at">xlab =</span> <span class="st">"Censoring score (transplant)"</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">ylab =</span> <span class="st">"Risk score (death)"</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(censor_score, risk_score, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> <span class="fl">0.6</span>, <span class="at">col =</span> col_blue)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="theme10_files/figure-html/liver-scores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(risk_score, censor_score), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.68</code></pre>
+</div>
+</div>
+<p><strong>Reading.</strong> Patients with a high hazard of death also have a high hazard of transplant (correlation 0.68). This fits <span class="math inline">\(\Phi &gt; 0\)</span>: the patients who leave through a transplant are those who were closest to death. Standard methods then overestimate survival on the list.</p>
+<p><strong>The sensitivity index.</strong> Collett goes on to ask how much the risk score, or the median survival, would change if a small correlation <span class="math inline">\(\Phi\)</span> were assumed, usually trying values from −0.3 to 0.3. The teacher said not to focus on the formula. The result to remember: the risk score is <strong>most sensitive for the patients with the highest hazard of censoring</strong>. In the liver data, with <span class="math inline">\(\Phi = 0.3\)</span>, the median survival of a patient with an average censoring score could be about 30% shorter, and more than 50% shorter for those most likely to get a transplant (Figure 14.2, p.&nbsp;400).</p>
+</section>
+<section id="correcting-for-it-inverse-probability-of-censoring-weighting-ipcw" class="level3">
+<h3 class="anchored" data-anchor-id="correcting-for-it-inverse-probability-of-censoring-weighting-ipcw">Correcting for it: inverse probability of censoring weighting (IPCW)</h3>
+<p>The idea (Collett §14.3.1, p.&nbsp;401): suppose a patient is still on the list at time <span class="math inline">\(t\)</span>, and the censoring model says that only 1/3 of patients like them are still uncensored at <span class="math inline">\(t\)</span>. Then, on average, two similar patients were censored earlier. Had they not been censored, they would also have been at risk at <span class="math inline">\(t\)</span>. So this patient <strong>stands in for three people</strong>, and gets the weight 3 in the partial likelihood at <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[w_i(t) = \frac{1}{S_{ci}(t)}\]</span></p>
+<p>where <span class="math inline">\(S_{ci}(t)\)</span> is the probability that person <span class="math inline">\(i\)</span> is still uncensored at <span class="math inline">\(t\)</span>, from a model for the censoring with <strong>the same covariates</strong> as the event model. Patients with a high chance of being censored get large weights, so the people at risk again represent everyone.</p>
+<div class="drill" data-drill="ipcw">
+
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Weibull model for the censoring (transplant), as in Collett Table 14.2</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fit_c <span class="ot">&lt;-</span> <span class="fu">survreg</span>(<span class="fu">Surv</span>(time, <span class="dv">1</span> <span class="sc">-</span> status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> liver, <span class="at">dist =</span> <span class="st">"weibull"</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. One row per patient and event time, so each row gets its own weight</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>event_times <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(liver<span class="sc">$</span>time[liver<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span>]))</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>liver_long <span class="ot">&lt;-</span> <span class="fu">survSplit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> patient <span class="sc">+</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                        <span class="at">data =</span> liver, <span class="at">cut =</span> event_times,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>                        <span class="at">start =</span> <span class="st">"tstart"</span>, <span class="at">end =</span> <span class="st">"tstop"</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>lp_c <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_c, <span class="at">newdata =</span> liver_long, <span class="at">type =</span> <span class="st">"lp"</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>liver_long<span class="sc">$</span>S_c <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">exp</span>((<span class="fu">log</span>(liver_long<span class="sc">$</span>tstop) <span class="sc">-</span> lp_c) <span class="sc">/</span> fit_c<span class="sc">$</span>scale))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>liver_long<span class="sc">$</span>w   <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> liver_long<span class="sc">$</span>S_c</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Weighted Cox model, with robust standard errors per patient</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>fit_ipcw <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tstart, tstop, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>                  <span class="at">data =</span> liver_long, <span class="at">weights =</span> w, <span class="at">id =</span> patient, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">unweighted =</span> <span class="fu">coef</span>(fit_orig), <span class="at">weighted =</span> <span class="fu">coef</span>(fit_ipcw)), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       unweighted weighted
+age        0.0774   0.0118
+gender    -0.1471  -0.9908
+bmi        0.0236  -0.0218
+ukeld      0.2162   0.1559</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(fit_ipcw)[<span class="st">"ukeld"</span>]), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ukeld 
+1.169 </code></pre>
+</div>
+</div>
+<div class="read-output">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part of the output</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>unweighted</code></td>
+<td>Log hazard ratios when transplant is treated as ordinary censoring (Collett Table 14.4, right)</td>
+</tr>
+<tr class="even">
+<td><code>weighted</code></td>
+<td>The same model with IPCW weights (Table 14.4, left)</td>
+</tr>
+<tr class="odd">
+<td>UKELD 0.2162 → 0.1559</td>
+<td>Per point of UKELD, the hazard of death rises by 24% unweighted and 17% weighted</td>
+</tr>
+<tr class="even">
+<td>age 0.0774 → 0.0118</td>
+<td>Age is clearly significant without weights, but not after weighting</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Reading.</strong> UKELD affects <strong>both</strong> outcomes: high UKELD raises the hazard of death and the chance of a transplant. That is why it drives the dependent censoring, and why its coefficient changes most. Collett also shows that ignoring the dependent censoring overestimates survival on the list: for a 50-year-old woman with UKELD 60 and BMI 25, six-month survival is 77% unweighted but 65% weighted (p.&nbsp;405).</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common confusions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>“The censoring looks random in a plot, so it is independent.”</strong> The correlation between <span class="math inline">\(T\)</span> and <span class="math inline">\(C\)</span> can never be estimated from the data. Plots and sensitivity analyses only show whether it <strong>could</strong> matter.</li>
+<li><strong>Scenario 1 is not a new analysis of the same question.</strong> Counting every censoring as an event changes the outcome. It is a worst case, not an estimate to report.</li>
+<li><strong>IPCW weights are not fixed per person.</strong> They grow over time, because <span class="math inline">\(S_c(t)\)</span> falls, which is why the data are split at every event time.</li>
+</ul>
+</div>
+</div>
+<div class="sta310-quiz" data-question="In a trial, patients who get severe side effects leave the study and are censored. These patients are also sicker. What happens if standard Kaplan–Meier is used?">
+  <div class="q-opt" data-correct="false">The survival curve is unbiased because censoring is allowed</div>
+  <div class="q-opt" data-correct="true">The survival curve is too high, so the risk is underestimated</div>
+  <div class="q-opt" data-correct="false">The survival curve is too low, so the risk is overestimated</div>
+  <div class="q-opt" data-correct="false">Only the confidence interval is affected, not the curve</div>
+  <div class="q-exp">The censored patients had a higher risk than those still at risk (Φ &gt; 0). They disappear from the risk sets, so the remaining, healthier patients make survival look better than it is.</div>
+</div>
+<div class="sta310-quiz" data-question="True or false: a patient with a censoring probability of 0.25 at time t gets weight 4 at t in an IPCW Cox model.">
+  <div class="q-opt" data-correct="true">True</div>
+  <div class="q-opt" data-correct="false">False</div>
+  <div class="q-exp">True. w = 1/0.25 = 4: on average three similar patients were censored before t, and this patient stands in for all four.</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In a study of time to relapse of depression, 30% of the patients drop out, mostly those with the most side effects. (a) Is this censoring likely to be informative? In which direction would a standard Kaplan–Meier estimate be biased? (b) Describe two re-analyses that test how sensitive the result is. (c) Describe how IPCW would correct the analysis, and which covariates the censoring model needs.</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>Probably informative. If side effects go together with a worse course, those who drop out have a higher risk of relapse (<span class="math inline">\(\Phi &gt; 0\)</span>), so Kaplan–Meier overestimates the relapse-free survival and underestimates the risk. (b) Scenario 1: treat every dropout as a relapse right after dropping out (high risk). Scenario 2: move every dropout’s time to the longest observed relapse time, still censored (low risk). If the conclusions are the same as in the main analysis, dependent censoring is unlikely to matter. (c) Fit a model for the time to dropout, with dropout as the “event”, using the same covariates as the relapse model (for example side effects and severity). Weight each patient at each relapse time by <span class="math inline">\(1/S_c(t)\)</span>, the inverse of the probability of still being in the study, and fit a weighted Cox model with robust standard errors.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="planned-content" class="level2">
+<h2 class="anchored" data-anchor-id="planned-content">Planned content</h2>
 <ul>
 <li>A decision table: question → estimand → method (KM, log-rank, Cox, parametric, RMST, time-dependent, recurrent, competing risks)</li>
 <li>Mixed exam: questions from all themes in random order</li>
@@ -933,6 +1560,38 @@ window.STA310_TOPICS = [
 
   "flag": "keyq"
 
+ },
+
+ {
+
+  "id": "t10-1",
+
+  "title": "10.1 Sample size: events first, then participants",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t10-2",
+
+  "title": "10.2 Dependent censoring: is the result sensitive?",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "notes"
+
  }
 
 ];
@@ -1101,11 +1760,11 @@ window.STA310_TOPICS = [
 
     { text: 'Critically evaluate the choice of method in relation to study design and research question',
 
-      ids: ['t2-5', 't3-7'] },
+      ids: ['t2-5', 't3-7', 't10-1', 't10-2'] },
 
     { text: 'Reflect on the role of survival analysis in evidence based decisions, sustainable development and equal health',
 
-      ids: [] }
+      ids: ['t10-1'] }
 
   ];
 
@@ -3132,6 +3791,116 @@ window.STA310_TOPICS = [
         ' = <strong>' + fmt(s, 3) + '</strong>.</p>' +
 
         '<p>Each hazard is a probability among those still at risk. Multiplying the complements is the Kaplan–Meier calculation.</p>'
+
+    };
+
+  };
+
+
+
+  /* Required events and participants for a log-rank test (lecture 13, Collett ch 15). */
+
+  DRILLS.samplesize = function () {
+
+    var hr = pick([0.5, 0.6, 0.65, 0.7, 0.75]);
+
+    var pw = pick([{ p: 0.8, c: 7.85 }, { p: 0.9, c: 10.51 }]);
+
+    var unequal = Math.random() < 0.35;
+
+    var pi = unequal ? 1 / 3 : 0.5;
+
+    var pEvent = rnd(0.30, 0.70, 2);
+
+    var theta = Math.log(hr);
+
+    var d = pw.c / (pi * (1 - pi) * theta * theta);
+
+    var dUp = Math.ceil(d);
+
+    var n = dUp / pEvent;
+
+    return {
+
+      title: 'Events first, then participants',
+
+      skill: 'You can calculate the number of events and participants a survival trial needs.',
+
+      question: '<p>A two-arm trial is planned with two-sided α = 0.05 and power ' + pw.p +
+
+        ', so c(α, β) = ' + pw.c + '. The smallest hazard ratio worth detecting is ψ<sub>R</sub> = ' + hr +
+
+        '. ' + (unequal ? 'One third of the participants get the new treatment (π = 1/3).' : 'The groups are equal (π = 0.5).') +
+
+        ' The probability that a participant has the event during the study is ' + fmt(pEvent, 2) + '.</p>' +
+
+        '<p>Formulas: θ<sub>R</sub> = log ψ<sub>R</sub>, d = c(α, β) / (π(1 − π) θ<sub>R</sub><sup>2</sup>), and n = d / P(event).</p>',
+
+      inputs: [
+
+        { label: 'θ_R', answer: theta, tol: 0.005 },
+
+        { label: 'Required number of events d (before rounding up)', answer: d, tol: Math.max(1, d * 0.02) },
+
+        { label: 'Participants n, using d rounded up', answer: n, tol: Math.max(2, n * 0.02) }
+
+      ],
+
+      solution: '<p>θ<sub>R</sub> = log ' + hr + ' = ' + fmt(theta, 3) + ', so θ<sub>R</sub><sup>2</sup> = ' + fmt(theta * theta, 4) + '.</p>' +
+
+        '<p>π(1 − π) = ' + fmt(pi * (1 - pi), 3) + '. d = ' + pw.c + ' / (' + fmt(pi * (1 - pi), 3) + ' × ' +
+
+        fmt(theta * theta, 4) + ') = <strong>' + fmt(d, 1) + '</strong>, rounded up to ' + dUp + ' events.</p>' +
+
+        '<p>n = ' + dUp + ' / ' + fmt(pEvent, 2) + ' = <strong>' + fmt(n, 0) + '</strong> participants.</p>' +
+
+        '<p>The power depends on the events. The participants are only the way to get them, so a lower event probability means more participants for the same d.' +
+
+        (unequal ? ' Unequal groups make π(1 − π) smaller than 0.25, so more events are needed than with equal groups.' : '') + '</p>'
+
+    };
+
+  };
+
+
+
+  /* Inverse probability of censoring weights (lecture 13, Collett §14.3.1). */
+
+  DRILLS.ipcw = function () {
+
+    var times = [pick([10, 12, 15, 18]), pick([30, 40, 55]), pick([70, 73, 90])];
+
+    var p1 = rnd(0.90, 0.97, 2), p2 = rnd(0.75, p1 - 0.05, 2), p3 = rnd(0.40, p2 - 0.08, 2);
+
+    var probs = [p1, p2, p3];
+
+    var w = probs.map(function (p) { return 1 / p; });
+
+    return {
+
+      title: 'Inverse probability of censoring weights',
+
+      skill: 'You can turn censoring probabilities into IPCW weights and explain what they do.',
+
+      question: '<p>A censoring model gives the probability that this person is still uncensored at each event time. Formula: w(t) = 1 / S<sub>c</sub>(t).</p>' +
+
+        table(['Event time', 'S<sub>c</sub>(t)'], times.map(function (t, i) { return [t, fmt(probs[i], 2)]; })),
+
+      inputs: [
+
+        { label: 'Weight at time ' + times[0], answer: w[0], tol: 0.01 },
+
+        { label: 'Weight at time ' + times[2], answer: w[2], tol: 0.02 },
+
+        { label: 'At time ' + times[2] + ', this person stands in for about how many people in total?', answer: w[2], tol: 0.15 }
+
+      ],
+
+      solution: '<p>Weights: ' + probs.map(function (p, i) { return '1 / ' + fmt(p, 2) + ' = ' + fmt(w[i], 3); }).join(', ') + '.</p>' +
+
+        '<p>At time ' + times[2] + ' only ' + fmt(probs[2] * 100, 0) + '% of people like this one are still uncensored, so this person counts for about <strong>' +
+
+        fmt(w[2], 1) + '</strong> people: themself plus those like them who were censored earlier. The weight grows over time as more similar people are censored.</p>'
 
     };
 

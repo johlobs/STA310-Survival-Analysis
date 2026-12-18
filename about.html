@@ -928,6 +928,38 @@ window.STA310_TOPICS = [
 
   "flag": "keyq"
 
+ },
+
+ {
+
+  "id": "t10-1",
+
+  "title": "10.1 Sample size: events first, then participants",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t10-2",
+
+  "title": "10.2 Dependent censoring: is the result sensitive?",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "notes"
+
  }
 
 ];
@@ -1096,11 +1128,11 @@ window.STA310_TOPICS = [
 
     { text: 'Critically evaluate the choice of method in relation to study design and research question',
 
-      ids: ['t2-5', 't3-7'] },
+      ids: ['t2-5', 't3-7', 't10-1', 't10-2'] },
 
     { text: 'Reflect on the role of survival analysis in evidence based decisions, sustainable development and equal health',
 
-      ids: [] }
+      ids: ['t10-1'] }
 
   ];
 
@@ -3127,6 +3159,116 @@ window.STA310_TOPICS = [
         ' = <strong>' + fmt(s, 3) + '</strong>.</p>' +
 
         '<p>Each hazard is a probability among those still at risk. Multiplying the complements is the Kaplan–Meier calculation.</p>'
+
+    };
+
+  };
+
+
+
+  /* Required events and participants for a log-rank test (lecture 13, Collett ch 15). */
+
+  DRILLS.samplesize = function () {
+
+    var hr = pick([0.5, 0.6, 0.65, 0.7, 0.75]);
+
+    var pw = pick([{ p: 0.8, c: 7.85 }, { p: 0.9, c: 10.51 }]);
+
+    var unequal = Math.random() < 0.35;
+
+    var pi = unequal ? 1 / 3 : 0.5;
+
+    var pEvent = rnd(0.30, 0.70, 2);
+
+    var theta = Math.log(hr);
+
+    var d = pw.c / (pi * (1 - pi) * theta * theta);
+
+    var dUp = Math.ceil(d);
+
+    var n = dUp / pEvent;
+
+    return {
+
+      title: 'Events first, then participants',
+
+      skill: 'You can calculate the number of events and participants a survival trial needs.',
+
+      question: '<p>A two-arm trial is planned with two-sided α = 0.05 and power ' + pw.p +
+
+        ', so c(α, β) = ' + pw.c + '. The smallest hazard ratio worth detecting is ψ<sub>R</sub> = ' + hr +
+
+        '. ' + (unequal ? 'One third of the participants get the new treatment (π = 1/3).' : 'The groups are equal (π = 0.5).') +
+
+        ' The probability that a participant has the event during the study is ' + fmt(pEvent, 2) + '.</p>' +
+
+        '<p>Formulas: θ<sub>R</sub> = log ψ<sub>R</sub>, d = c(α, β) / (π(1 − π) θ<sub>R</sub><sup>2</sup>), and n = d / P(event).</p>',
+
+      inputs: [
+
+        { label: 'θ_R', answer: theta, tol: 0.005 },
+
+        { label: 'Required number of events d (before rounding up)', answer: d, tol: Math.max(1, d * 0.02) },
+
+        { label: 'Participants n, using d rounded up', answer: n, tol: Math.max(2, n * 0.02) }
+
+      ],
+
+      solution: '<p>θ<sub>R</sub> = log ' + hr + ' = ' + fmt(theta, 3) + ', so θ<sub>R</sub><sup>2</sup> = ' + fmt(theta * theta, 4) + '.</p>' +
+
+        '<p>π(1 − π) = ' + fmt(pi * (1 - pi), 3) + '. d = ' + pw.c + ' / (' + fmt(pi * (1 - pi), 3) + ' × ' +
+
+        fmt(theta * theta, 4) + ') = <strong>' + fmt(d, 1) + '</strong>, rounded up to ' + dUp + ' events.</p>' +
+
+        '<p>n = ' + dUp + ' / ' + fmt(pEvent, 2) + ' = <strong>' + fmt(n, 0) + '</strong> participants.</p>' +
+
+        '<p>The power depends on the events. The participants are only the way to get them, so a lower event probability means more participants for the same d.' +
+
+        (unequal ? ' Unequal groups make π(1 − π) smaller than 0.25, so more events are needed than with equal groups.' : '') + '</p>'
+
+    };
+
+  };
+
+
+
+  /* Inverse probability of censoring weights (lecture 13, Collett §14.3.1). */
+
+  DRILLS.ipcw = function () {
+
+    var times = [pick([10, 12, 15, 18]), pick([30, 40, 55]), pick([70, 73, 90])];
+
+    var p1 = rnd(0.90, 0.97, 2), p2 = rnd(0.75, p1 - 0.05, 2), p3 = rnd(0.40, p2 - 0.08, 2);
+
+    var probs = [p1, p2, p3];
+
+    var w = probs.map(function (p) { return 1 / p; });
+
+    return {
+
+      title: 'Inverse probability of censoring weights',
+
+      skill: 'You can turn censoring probabilities into IPCW weights and explain what they do.',
+
+      question: '<p>A censoring model gives the probability that this person is still uncensored at each event time. Formula: w(t) = 1 / S<sub>c</sub>(t).</p>' +
+
+        table(['Event time', 'S<sub>c</sub>(t)'], times.map(function (t, i) { return [t, fmt(probs[i], 2)]; })),
+
+      inputs: [
+
+        { label: 'Weight at time ' + times[0], answer: w[0], tol: 0.01 },
+
+        { label: 'Weight at time ' + times[2], answer: w[2], tol: 0.02 },
+
+        { label: 'At time ' + times[2] + ', this person stands in for about how many people in total?', answer: w[2], tol: 0.15 }
+
+      ],
+
+      solution: '<p>Weights: ' + probs.map(function (p, i) { return '1 / ' + fmt(p, 2) + ' = ' + fmt(w[i], 3); }).join(', ') + '.</p>' +
+
+        '<p>At time ' + times[2] + ' only ' + fmt(probs[2] * 100, 0) + '% of people like this one are still uncensored, so this person counts for about <strong>' +
+
+        fmt(w[2], 1) + '</strong> people: themself plus those like them who were censored earlier. The weight grows over time as more similar people are censored.</p>'
 
     };
 
