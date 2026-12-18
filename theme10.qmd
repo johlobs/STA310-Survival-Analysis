@@ -3,24 +3,352 @@ title: "10 · Choosing a method"
 subtitle: "Matching the research question and study design to a survival method"
 ---
 
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({ library(survival); library(sta310r) })
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+liver <- d14.1
+```
+
 ::: {.theme-meta}
 **Learning outcomes (syllabus):** Critically evaluate the choice of method in relation to study design and research question. Reflect on the role of survival analysis in evidence-based decisions that support sustainable development and equal health outcomes.
 
-**Lectures:** All lectures; question session 12 Jan
+**Lectures:** 13 (18 Dec, sample size and dependent censoring); all lectures; question session 12 Jan
 
-**Collett 2023:** §3.6 Strategy for model selection, pp. 69–75 · §4.5 Recommendations, pp. 145–146
+**Collett 2023:** Ch 15 Sample size requirements, pp. 407–417 (core: §15.1–15.3) · Ch 14 Dependent censoring, pp. 395–405 (core: §14.1–14.3) · §3.6 Strategy for model selection, pp. 69–75 · §4.5 Recommendations, pp. 145–146
 
 **Computer exercise:** All computer exercises.
 
-**Estimated time when built:** about 4 hours.
+**Data:** `d14.1` in `sta310r`: 281 patients with primary biliary cirrhosis on the UK liver transplant waiting list (Collett Example 14.1).
+
+**Estimated time:** sections 10.1 and 10.2 about 1.5 hours; the whole theme about 5 hours when built.
 :::
 
 ::: {.callout-note}
-## Not built yet
-This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+## Partly built
+Sections 10.1 (sample size) and 10.2 (dependent censoring) are ready, from lecture 13. The decision table and the mixed exam will be built later.
 :::
 
-### Planned content
+## 10.1 Sample size: events first, then participants {#t10-1 .topic flag="notes"}
+
+::: {.callout-note icon=false}
+## Definition
+The **power** of a survival study depends on the number of **events** $d$, not on the number of participants. Planning therefore has two steps:
+
+1. How many events are needed to detect the effect?
+2. How many participants must be recruited, and followed for how long, to get that many events?
+
+*Everyday example:* to judge whether a new umbrella keeps you drier, you need rainy days. A year in the desert gives you many days but no information.
+:::
+
+**Why events.** A censored person adds a term to the partial likelihood only through the risk sets. Only an event gives a term of its own ([theme 3](theme3.qmd#t3-3)). This also explains the **10 events per variable** rule of thumb. In logistic regression the odds ratio for an event is just 1 divided by the odds ratio for a non-event, so events and non-events are symmetric and the rule applies to the **smaller** of the two groups. In survival analysis there is no such symmetry: the rule always applies to the **events**. With 140 deaths, a Cox model can hold about 14 covariates.
+
+### Step 1: the required number of events
+
+For a log-rank test (a Cox model with one treatment indicator), two-sided level $\alpha$ and power $1-\beta$:
+
+$$d = \frac{c(\alpha, \beta)}{\pi(1-\pi)\,\theta_R^2}, \qquad c(\alpha, \beta) = (z_{\alpha/2} + z_\beta)^2$$
+
+| Part | Meaning |
+|---|---|
+| $\theta_R$ | The smallest treatment effect worth detecting, as a **log hazard ratio**: $\theta_R = \log \psi_R$. Chosen before the study, from earlier data or clinical judgement |
+| $c(\alpha, \beta)$ | $(1.96 + 1.28)^2 = 10.51$ for $\alpha = 0.05$ and power 0.90; $(1.96 + 0.84)^2 = 7.85$ for power 0.80 |
+| $\pi$ | The share of participants on the new treatment |
+| $\pi(1-\pi)$ | At most 0.25, at $\pi = 0.5$. Then $d = 4\,c(\alpha, \beta)/\theta_R^2$ |
+
+```{r}
+#| label: fig-pi
+#| code-fold: true
+#| code-summary: "Code for the figure"
+#| fig-width: 6
+#| fig-height: 3.4
+pi_values <- seq(0, 1, by = 0.01)
+base_plot(c(0, 1), c(0, 0.27), xlab = "π, share on the new treatment",
+          ylab = "π(1 − π)", grid_y = c(0.1, 0.2))
+lines(pi_values, pi_values * (1 - pi_values), col = col_blue, lwd = 2)
+abline(v = 0.5, lty = 2, col = col_grey)
+points(1/3, (1/3) * (2/3), pch = 19, col = col_orange)
+text(0.35, 0.185, "π = 1/3: 0.22", pos = 4, col = col_orange, cex = 0.85)
+```
+
+**Reading.** $\pi(1-\pi)$ is in the denominator, so $d$ is smallest at the top of the curve, with equal groups. With one third on the new treatment, $\pi(1-\pi) = 0.22$, so 12.5% more events are needed ($0.25/0.22 = 1.125$). In short, $d$ grows with **unequal groups**, a **smaller effect** and **smaller error risks** $\alpha$ or $\beta$.
+
+### Collett's Example 15.1: chronic active hepatitis
+
+Five-year survival is 0.41 on the standard treatment. The new treatment is hoped to raise it to 0.60. Under proportional hazards, $S_N(t) = S_S(t)^{\psi}$, so $\psi = \log S_N(t) / \log S_S(t)$.
+
+```{r}
+#| label: hepatitis-d
+c_ab    <- (qnorm(0.975) + qnorm(0.90))^2   # alpha = 0.05, power 0.90
+psi_R   <- log(0.60) / log(0.41)            # hazard ratio new vs standard
+theta_R <- log(psi_R)
+d       <- 4 * c_ab / theta_R^2             # equal groups
+round(c(c_ab = c_ab, psi_R = psi_R, theta_R = theta_R, d = d), 3)
+```
+
+The lecture rounds $\theta_R$ to −0.562 and gets 133 deaths; unrounded it is `r round(d)`. Collett then rounds **up to 140**, because the formula tends to underestimate the number needed (p. 411).
+
+### Step 2: from events to participants
+
+$$n = \frac{d}{P(\text{event})}$$
+
+$P(\text{event})$ depends on the design: participants are recruited during an **accrual period** $a$ and then followed for a further **follow-up period** $f$. Someone recruited early is followed for $a + f$, someone recruited last only for $f$. The simplest approximation uses the average survival at the **middle** time $\tau = 0.5a + f$:
+
+$$P(\text{event}) \approx 1 - \frac{S_N(\tau) + S_S(\tau)}{2}$$
+
+$S_N(\tau)$ is not known, so it is calculated from $S_S(\tau)$ and the assumed effect: $S_N(\tau) = S_S(\tau)^{\psi_R}$. Collett's more exact version averages over three times, $f$, $0.5a + f$ and $a + f$, with weights 1, 4, 1 (§15.3, p. 413).
+
+```{r}
+#| label: hepatitis-n
+a <- 18; f <- 24                            # months
+tau <- 0.5 * a + f
+P_simple <- 1 - (0.73 + 0.57) / 2           # S_N(33) and S_S(33)
+P_exact  <- 1 - (0.76 + 4 * 0.65 + 0.54) / 6  # mean survival at f, 0.5a + f, a + f
+round(c(tau = tau, P_simple = P_simple, P_exact = P_exact,
+        n = 140 / P_exact, per_month = 140 / P_exact / a), 2)
+```
+
+::: {.read-output}
+| Value | Meaning |
+|---|---|
+| `tau` 33 | The middle of the follow-up, in months after the study starts |
+| `P_simple`, `P_exact` 0.35 | About 35% of the participants are expected to die during the study. Here both methods agree |
+| `n` 400 | 140 deaths / 0.35 = 400 participants |
+| `per_month` 22.2 | 400 participants in 18 months is 22 per month. If recruitment is slower, the accrual period must be longer |
+:::
+
+**Accrual-only design ($f = 0$).** Follow-up ends when recruitment ends. With $a = 20$ months, only 15.5% die, so 903 participants (45 per month) are needed. It makes sense when the **event rate is high** (stroke, sepsis) or when the population is very large (for example a whole national register).
+
+**Non-inferiority trials** test whether a new treatment is **not unacceptably worse** than the current one, by more than a margin $\theta_{max}$ chosen in advance. They are used when a placebo would be unethical, or when the new treatment has another advantage, such as fewer side effects. $H_0$: the new treatment is worse by at least the margin. Non-inferiority is shown when the confidence interval for $\theta$ lies below $\theta_{max}$. The same formulas apply, with a one-sided test at 0.025.
+
+<div class="drill" data-drill="samplesize"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **Doubling the participants does not double the power.** What matters is the number of events. A short follow-up with few events gives low power whatever $n$ is.
+- **$\theta_R$ is not the expected effect estimated from the data.** It is a planning value, chosen before the study. Too optimistic a value gives too few events and an underpowered study.
+:::
+
+::: {.callout-note icon=false}
+## ✏️ On paper: how many more events?
+
+A trial plans for $\psi_R = 0.70$, $\alpha = 0.05$ and power 0.90 ($c = 10.51$), with equal groups. (a) Calculate $d$. (b) The sponsor wants twice as many patients on the new treatment ($\pi = 2/3$). Calculate $d$ again. (c) Why is the answer the same as for $\pi = 1/3$?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+```{r}
+#| label: paper-d
+theta <- log(0.70)
+c(equal = 4 * 10.51 / theta^2, two_thirds = 10.51 / ((2/3) * (1/3) * theta^2))
+```
+(a) $\theta_R = \log 0.70 = -0.357$, so $d = 4 \cdot 10.51 / 0.127 \approx 330$ events. (b) $\pi(1-\pi) = 2/9 = 0.222$ gives about 372 events, 12.5% more. (c) $\pi(1-\pi)$ is symmetric around 0.5: $\frac{2}{3} \cdot \frac{1}{3} = \frac{1}{3} \cdot \frac{2}{3}$. Only the imbalance matters, not which group is larger.
+:::
+
+:::: {.quiz}
+A survival trial needs 200 events. Which change gives most events without changing the number of participants?
+
+- Using a two-sided test instead of a one-sided test
+- **Following the participants for a longer time after recruitment**
+- Choosing a larger minimal hazard ratio to detect
+- Allocating two thirds of the participants to one arm
+
+::: {.exp}
+A longer follow-up period raises P(event), so the same participants give more events. A larger θ<sub>R</sub> lowers the number of events needed, but does not create more events.
+:::
+::::
+
+::: {.callout-important}
+## Exam-style written question
+**A trial of a new stroke treatment wants to detect a hazard ratio of 0.75 for death with power 0.80 at the 5% level, with equal groups. (a) Calculate the required number of deaths, using c(0.05, 0.20) = 7.85. (b) Recruitment takes 2 years and the death rate is high. Which design would you choose, and what more do you need to know to calculate the number of patients? (c) Why should the minimal effect be chosen before the study?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) $\theta_R = \log 0.75 = -0.288$, so $d = 4 \cdot 7.85 / 0.0828 \approx 380$ deaths. (b) With a high death rate, an accrual-only design (or a short follow-up) may give 380 deaths during the recruitment years. To calculate $n$ you need $P(\text{death})$, which requires the expected survival curve on the standard treatment during the study period and the assumed hazard ratio, from which the curve for the new treatment follows. (c) The power is calculated for that effect. Choosing it after seeing the data makes the power calculation meaningless; a too optimistic value gives too few events.
+:::
+
+## 10.2 Dependent censoring: is the result sensitive? {#t10-2 .topic flag="notes"}
+
+::: {.callout-note icon=false}
+## Definition
+Censoring is **dependent** (or **informative**) when the reason a person is censored is related to their risk of the event. Then the people still at risk are no longer representative of those who were censored, and standard methods (Kaplan–Meier, Cox) are biased.
+
+*Everyday example:* a gym counts how long members keep training, but members who get injured cancel their membership and are recorded as "censored". Those who are left are the healthy ones, so the gym overestimates how long people keep training.
+:::
+
+| Reason for censoring | Likely informative? |
+|---|---|
+| Moving to another part of the country | No |
+| End of follow-up (administrative) | No |
+| Withdrawal because of side effects | Yes: those with side effects may be sicker |
+| Rescue medication because the treatment did not work | Yes: those are the non-responders |
+
+**The data cannot tell you.** Dependence means a correlation between the time to the event $T$ and the time to censoring $C$ **in the same person**, but each person shows only one of them. So the correlation can never be estimated directly. Write $\Phi$ for it:
+
+| | Censored people have | Standard methods |
+|---|---|---|
+| $\Phi > 0$ | shorter event times than those still at risk (higher hazard) | **underestimate** the risk |
+| $\Phi < 0$ | longer event times (lower hazard) | **overestimate** the risk |
+
+Since the dependence cannot be estimated, the lecture shows three ways to handle it: two crude re-analyses, a plot of two scores, and a weighted Cox model.
+
+### Collett's Example 14.1: waiting for a liver transplant
+
+The event is **death on the waiting list** (or removal because the patient became too ill). A **transplant** censors the time. Livers go to the sickest patients, who also have the highest risk of death, so we expect $\Phi > 0$. Disease severity is measured with the UKELD score.
+
+```{r}
+#| label: liver-counts
+table(status = liver$status)   # 1 = died on the list, 0 = censored
+```
+
+### Two extreme re-analyses
+
+1. **Scenario 1: censored people had the event right after being censored.** All censoring times become event times. This assumes censored people have at least as high a risk as the others.
+2. **Scenario 2: censored people would have survived past the longest observed time.** Censoring times are moved to the longest event time and stay censored. This assumes they have a low risk.
+
+If the conclusions are the same in the original analysis and both scenarios, dependent censoring is unlikely to matter. Fixed censoring at the end of follow-up is not changed. If people are censored because of **another known outcome**, use competing risks methods instead ([theme 9](theme9.qmd)).
+
+```{r}
+#| label: liver-scenarios
+fit_orig <- coxph(Surv(time, status) ~ age + gender + bmi + ukeld,
+                  data = liver, ties = "breslow")
+
+liver$status_all <- 1                                  # scenario 1
+fit_s1 <- coxph(Surv(time, status_all) ~ age + gender + bmi + ukeld,
+                data = liver, ties = "breslow")
+
+longest <- max(liver$time[liver$status == 1])          # scenario 2
+liver$time_s2 <- ifelse(liver$status == 1, liver$time, longest)
+fit_s2 <- coxph(Surv(time_s2, status) ~ age + gender + bmi + ukeld,
+                data = liver, ties = "breslow")
+
+round(exp(rbind(original = coef(fit_orig), scenario_1 = coef(fit_s1),
+                scenario_2 = coef(fit_s2))), 3)
+```
+
+::: {.read-output}
+| Row | Meaning |
+|---|---|
+| `original` | Hazard ratios per unit, with transplant treated as ordinary censoring. UKELD `r round(exp(coef(fit_orig)["ukeld"]), 2)`: each extra point raises the hazard of death by about `r round(100 * (exp(coef(fit_orig)["ukeld"]) - 1))`% |
+| `scenario_1` | Every transplant counted as a death. The UKELD effect shrinks to `r round(exp(coef(fit_s1)["ukeld"]), 2)`, and the outcome is now really "death or transplant" |
+| `scenario_2` | Transplanted patients assumed to live past `r longest` days. UKELD `r round(exp(coef(fit_s2)["ukeld"]), 2)` |
+:::
+
+**Reading.** The UKELD effect is in the same direction in all three, but its size changes a lot. Here 217 of 281 patients are censored, so the two extremes are far apart. The conclusion "higher UKELD, higher risk" holds, but the size of the hazard ratio is sensitive to the censoring assumption.
+
+### A plot of the risk score against the censoring score
+
+Fit one model for the event and one for the censoring, with the same covariates. In the censoring model the roles swap: censoring is the "event" (`1 - status`) and deaths are censored. Then plot each patient's two linear predictors against each other. A clear pattern **suggests** dependent censoring. Collett uses Weibull models (Figure 14.1, p. 400); Cox models give the same picture.
+
+```{r}
+#| label: liver-scores
+#| fig-width: 6
+#| fig-height: 4.2
+fit_event  <- coxph(Surv(time, status) ~ age + gender + bmi + ukeld, data = liver)
+fit_censor <- coxph(Surv(time, 1 - status) ~ age + gender + bmi + ukeld, data = liver)
+risk_score   <- predict(fit_event,  type = "lp")
+censor_score <- predict(fit_censor, type = "lp")
+
+base_plot(extendrange(censor_score), extendrange(risk_score), xlab = "Censoring score (transplant)",
+          ylab = "Risk score (death)")
+points(censor_score, risk_score, pch = 19, cex = 0.6, col = col_blue)
+round(cor(risk_score, censor_score), 2)
+```
+
+**Reading.** Patients with a high hazard of death also have a high hazard of transplant (correlation `r round(cor(risk_score, censor_score), 2)`). This fits $\Phi > 0$: the patients who leave through a transplant are those who were closest to death. Standard methods then overestimate survival on the list.
+
+**The sensitivity index.** Collett goes on to ask how much the risk score, or the median survival, would change if a small correlation $\Phi$ were assumed, usually trying values from −0.3 to 0.3. The teacher said not to focus on the formula. The result to remember: the risk score is **most sensitive for the patients with the highest hazard of censoring**. In the liver data, with $\Phi = 0.3$, the median survival of a patient with an average censoring score could be about 30% shorter, and more than 50% shorter for those most likely to get a transplant (Figure 14.2, p. 400).
+
+### Correcting for it: inverse probability of censoring weighting (IPCW)
+
+The idea (Collett §14.3.1, p. 401): suppose a patient is still on the list at time $t$, and the censoring model says that only 1/3 of patients like them are still uncensored at $t$. Then, on average, two similar patients were censored earlier. Had they not been censored, they would also have been at risk at $t$. So this patient **stands in for three people**, and gets the weight 3 in the partial likelihood at $t$:
+
+$$w_i(t) = \frac{1}{S_{ci}(t)}$$
+
+where $S_{ci}(t)$ is the probability that person $i$ is still uncensored at $t$, from a model for the censoring with **the same covariates** as the event model. Patients with a high chance of being censored get large weights, so the people at risk again represent everyone.
+
+<div class="drill" data-drill="ipcw"></div>
+
+```{r}
+#| label: liver-ipcw
+# 1. Weibull model for the censoring (transplant), as in Collett Table 14.2
+fit_c <- survreg(Surv(time, 1 - status) ~ age + gender + bmi + ukeld,
+                 data = liver, dist = "weibull")
+
+# 2. One row per patient and event time, so each row gets its own weight
+event_times <- sort(unique(liver$time[liver$status == 1]))
+liver_long <- survSplit(Surv(time, status) ~ patient + age + gender + bmi + ukeld,
+                        data = liver, cut = event_times,
+                        start = "tstart", end = "tstop")
+lp_c <- predict(fit_c, newdata = liver_long, type = "lp")
+liver_long$S_c <- exp(-exp((log(liver_long$tstop) - lp_c) / fit_c$scale))
+liver_long$w   <- 1 / liver_long$S_c
+
+# 3. Weighted Cox model, with robust standard errors per patient
+fit_ipcw <- coxph(Surv(tstart, tstop, status) ~ age + gender + bmi + ukeld,
+                  data = liver_long, weights = w, id = patient, ties = "breslow")
+
+round(cbind(unweighted = coef(fit_orig), weighted = coef(fit_ipcw)), 4)
+round(exp(coef(fit_ipcw)["ukeld"]), 3)
+```
+
+::: {.read-output}
+| Part of the output | Meaning |
+|---|---|
+| `unweighted` | Log hazard ratios when transplant is treated as ordinary censoring (Collett Table 14.4, right) |
+| `weighted` | The same model with IPCW weights (Table 14.4, left) |
+| UKELD 0.2162 → 0.1559 | Per point of UKELD, the hazard of death rises by `r round(100 * (exp(coef(fit_orig)["ukeld"]) - 1))`% unweighted and `r round(100 * (exp(coef(fit_ipcw)["ukeld"]) - 1))`% weighted |
+| age 0.0774 → 0.0118 | Age is clearly significant without weights, but not after weighting |
+:::
+
+**Reading.** UKELD affects **both** outcomes: high UKELD raises the hazard of death and the chance of a transplant. That is why it drives the dependent censoring, and why its coefficient changes most. Collett also shows that ignoring the dependent censoring overestimates survival on the list: for a 50-year-old woman with UKELD 60 and BMI 25, six-month survival is 77% unweighted but 65% weighted (p. 405).
+
+::: {.callout-warning}
+## Common confusions
+- **"The censoring looks random in a plot, so it is independent."** The correlation between $T$ and $C$ can never be estimated from the data. Plots and sensitivity analyses only show whether it **could** matter.
+- **Scenario 1 is not a new analysis of the same question.** Counting every censoring as an event changes the outcome. It is a worst case, not an estimate to report.
+- **IPCW weights are not fixed per person.** They grow over time, because $S_c(t)$ falls, which is why the data are split at every event time.
+:::
+
+:::: {.quiz}
+In a trial, patients who get severe side effects leave the study and are censored. These patients are also sicker. What happens if standard Kaplan–Meier is used?
+
+- The survival curve is unbiased because censoring is allowed
+- **The survival curve is too high, so the risk is underestimated**
+- The survival curve is too low, so the risk is overestimated
+- Only the confidence interval is affected, not the curve
+
+::: {.exp}
+The censored patients had a higher risk than those still at risk (Φ > 0). They disappear from the risk sets, so the remaining, healthier patients make survival look better than it is.
+:::
+::::
+
+:::: {.quiz}
+True or false: a patient with a censoring probability of 0.25 at time t gets weight 4 at t in an IPCW Cox model.
+
+- **True**
+- False
+
+::: {.exp}
+True. w = 1/0.25 = 4: on average three similar patients were censored before t, and this patient stands in for all four.
+:::
+::::
+
+::: {.callout-important}
+## Exam-style written question
+**In a study of time to relapse of depression, 30% of the patients drop out, mostly those with the most side effects. (a) Is this censoring likely to be informative? In which direction would a standard Kaplan–Meier estimate be biased? (b) Describe two re-analyses that test how sensitive the result is. (c) Describe how IPCW would correct the analysis, and which covariates the censoring model needs.**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Probably informative. If side effects go together with a worse course, those who drop out have a higher risk of relapse ($\Phi > 0$), so Kaplan–Meier overestimates the relapse-free survival and underestimates the risk. (b) Scenario 1: treat every dropout as a relapse right after dropping out (high risk). Scenario 2: move every dropout's time to the longest observed relapse time, still censored (low risk). If the conclusions are the same as in the main analysis, dependent censoring is unlikely to matter. (c) Fit a model for the time to dropout, with dropout as the "event", using the same covariates as the relapse model (for example side effects and severity). Weight each patient at each relapse time by $1/S_c(t)$, the inverse of the probability of still being in the study, and fit a weighted Cox model with robust standard errors.
+:::
+
+## Planned content
 
 - A decision table: question → estimand → method (KM, log-rank, Cox, parametric, RMST, time-dependent, recurrent, competing risks)
 - Mixed exam: questions from all themes in random order

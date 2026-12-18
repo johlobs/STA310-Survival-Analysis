@@ -850,12 +850,22 @@ These are planned from the lecture 1 topic list and the syllabus. Priorities are
 
 ::: {.reading-list data-ch="15"}
 - [ ] **15.1–15.2** Distinguishing two groups, the required number of deaths · pp. 407–413 [core]{.prio .core}
-- [ ] **15.3** The required number of patients · pp. 413–417 [skim]{.prio .skim}
+- [ ] **15.3** The required number of patients (lecture 13 used Example 15.2 and the simplified §15.3.2) · pp. 413–417 [core]{.prio .core}
+:::
+
+### Chapter 14 · Dependent censoring (pp. 395–406)
+
+Lecture 13 (18 Dec). App: [theme 10, section 10.2](theme10.qmd#t10-2).
+
+::: {.reading-list data-ch="14"}
+- [ ] **14.1** Identifying dependent censoring · pp. 395–396 [core]{.prio .core}
+- [ ] **14.2** Sensitivity to dependent censoring: two re-analyses, risk score versus censoring score (skip the formula for the sensitivity index, as the teacher said) · pp. 396–400 [core]{.prio .core}
+- [ ] **14.3** Modelling with dependent censoring: IPCW, Example 14.3 · pp. 400–405 [core]{.prio .core}
 :::
 
 ### Probably not needed
 
-Chapter 9 (interval censoring, pp. 285–300), 14 (dependent censoring, pp. 395–406) and 16 (Bayesian survival analysis, pp. 419–446) are not on the lecture 1 topic list. Chapter 17 (R, pp. 447–494) is a reference: read the section that matches each chapter before a computer session. Appendix A (maximum likelihood, pp. 495–498) is a useful refresher for §3.3.
+Chapter 9 (interval censoring, pp. 285–300) and 16 (Bayesian survival analysis, pp. 419–446) are not on the lecture 1 topic list. Chapter 17 (R, pp. 447–494) is a reference: read the section that matches each chapter before a computer session. Appendix A (maximum likelihood, pp. 495–498) is a useful refresher for §3.3.
 
 **Discrete time models** are on the lecture 1 topic list but have no chapter of their own in Collett; wait for the lecture. **Vittinghoff et al. (2012), chapter 7** is on the literature list as a short overview of the whole course: good for a first pass before the exam.
 

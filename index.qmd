@@ -27,9 +27,9 @@ Mark each topic *Reviewed* or *Confident*, at the top or at the end of the topic
 | [7 · Time-dependent covariates and joint models](theme7.qmd) | skeleton | 4 h |
 | [8 · Recurrent events and frailty](theme8.qmd) | skeleton | 3 h |
 | [9 · Competing risks](theme9.qmd) | skeleton | 3 h |
-| [10 · Choosing a method](theme10.qmd) | skeleton | 4 h |
+| [10 · Choosing a method](theme10.qmd) | partly built | 5 h |
 
-In total about 34 hours, so the whole app fits in one full-time week with some time to spare for the reading guide.
+In total about 35 hours, so the whole app fits in one full-time week with some time to spare for the reading guide.
 
 **What the exam is likely to ask.** Judging by the programme's earlier written exams (Regression methods, Advanced statistical methods), expect to interpret output and plots, decide true or false with a reason, state hypotheses and assumptions, and do small calculations, but not to write code. The computer exercises may also be examined. The instructors said formulas need not be memorised.
 
