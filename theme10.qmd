@@ -13,6 +13,8 @@ options(width = 80)
 liver <- d14.1
 ```
 
+## 10.0 Introduction {#t10-0 .topic}
+
 ::: {.theme-meta}
 **Learning outcomes (syllabus):** Critically evaluate the choice of method in relation to study design and research question. Reflect on the role of survival analysis in evidence-based decisions that support sustainable development and equal health outcomes.
 
@@ -24,12 +26,15 @@ liver <- d14.1
 
 **Data:** `d14.1` in `sta310r`: 281 patients with primary biliary cirrhosis on the UK liver transplant waiting list (Collett Example 14.1).
 
-**Estimated time:** sections 10.1 and 10.2 about 1.5 hours; the whole theme about 5 hours when built.
+**Estimated time:** about 4 hours.
 :::
 
-::: {.callout-note}
-## Partly built
-Sections 10.1 (sample size) and 10.2 (dependent censoring) are ready, from lecture 13. The decision table and the mixed exam will be built later.
+::: {.callout-note icon=false}
+## What is enough?
+
+**Be able to explain:** why events decide the power, what dependent censoring is and in which direction it biases the result, how to choose a method from the question, and why a decision needs absolute numbers.
+
+**Enough to recognise:** the sample size formula (it is given), the sensitivity index, and the details of the censoring weights.
 :::
 
 ## 10.1 Sample size: events first, then participants {#t10-1 .topic flag="notes"}
@@ -348,9 +353,139 @@ True. w = 1/0.25 = 4: on average three similar patients were censored before t, 
 (a) Probably informative. If side effects go together with a worse course, those who drop out have a higher risk of relapse ($\Phi > 0$), so Kaplan–Meier overestimates the relapse-free survival and underestimates the risk. (b) Scenario 1: treat every dropout as a relapse right after dropping out (high risk). Scenario 2: move every dropout's time to the longest observed relapse time, still censored (low risk). If the conclusions are the same as in the main analysis, dependent censoring is unlikely to matter. (c) Fit a model for the time to dropout, with dropout as the "event", using the same covariates as the relapse model (for example side effects and severity). Weight each patient at each relapse time by $1/S_c(t)$, the inverse of the probability of still being in the study, and fit a weighted Cox model with robust standard errors.
 :::
 
-## Planned content
+## 10.3 Which method fits the question? {#t10-3 .topic flag="objective"}
 
-- A decision table: question → estimand → method (KM, log-rank, Cox, parametric, RMST, time-dependent, recurrent, competing risks)
-- Mixed exam: questions from all themes in random order
-- Survival analysis in decisions: absolute versus relative measures, and equity (who is censored, who is missing)
-- Drill: chooser
+Start with the **question**, not with the method. Ask these in order:
+
+1. **What is the event, and what is time zero?** Everyone must be at risk from time zero, and groups must be known then.
+2. **Can another event prevent it?** Then think of competing risks.
+3. **Can it happen more than once?** Then think of recurrent events.
+4. **Do covariates or effects change with time?** Then the standard Cox model is not enough.
+5. **Do you need an absolute answer** (a probability, a time), **a relative one** (a ratio), or both?
+
+| Question | Quantity | Method | Theme |
+|---|---|---|---|
+| How large a share survives 5 years? | $S(5)$ | Kaplan–Meier | [2](theme2.qmd) |
+| Do the curves of two groups differ? | A test | Log-rank test | [2](theme2.qmd) |
+| How strong is the effect, adjusted for age and stage? | Hazard ratio | Cox model | [3](theme3.qmd) |
+| The curves cross, or the effect fades. How much time is gained? | Difference in RMST | Restricted mean survival time | [4](theme4.qmd#t4-4) |
+| How much longer do treated patients survive? | Time ratio | AFT model | [5](theme5.qmd#t5-3) |
+| What is survival after the end of the study? | Extrapolated $S(t)$ | Parametric or spline model | [5](theme5.qmd#t5-4), [6](theme6.qmd#t6-3) |
+| Time is measured in cycles or years | Odds ratio or hazard ratio | Discrete time model | [6](theme6.qmd#t6-2) |
+| Treatment starts during follow-up | Hazard ratio for current status | Time-dependent covariate or landmark | [7](theme7.qmd#t7-2) |
+| Does a noisy marker drive survival? | $\exp(\alpha)$ | Joint model | [7](theme7.qmd#t7-4) |
+| Does treatment reduce the number of admissions? | Rate ratio over all events | Andersen–Gill or PWP | [8](theme8.qmd#t8-2) |
+| Patients come from many hospitals | Hazard ratio, dependence handled | Shared frailty or robust standard errors | [8](theme8.qmd#t8-3) |
+| What is the actual risk when many die first? | Cumulative incidence | Aalen–Johansen, Fine and Gray | [9](theme9.qmd) |
+| Is the exposure a **cause**, when many die first? | Cause-specific hazard ratio | Cox, competing events censored | [9](theme9.qmd#t9-2) |
+| How do patients move between stages? | State probabilities | Multistate model | [9](theme9.qmd#t9-3) |
+| How many patients do we need? | Events, then patients | Sample size formula | [10.1](#t10-1) |
+
+<div class="drill" data-drill="chooser"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **More advanced is not better.** If a Cox model answers the question and its assumption holds, use it.
+- **A significant hazard ratio does not say how much it matters.** Give an absolute measure as well.
+:::
+
+:::: {.quiz}
+A trial of a cancer drug shows curves that are equal for 6 months and then separate. What is the most informative summary?
+
+- One hazard ratio from a Cox model over the whole period
+- The p value from a log-rank test of the two curves
+- **The curves, with a difference in restricted mean survival**
+- The median survival time in the control group only
+
+::: {.exp}
+The hazards are not proportional, so one hazard ratio is an average of no effect and a clear effect. Curves and a difference in restricted mean survival time need no such assumption.
+:::
+::::
+
+## 10.4 Survival analysis in decisions {#t10-4 .topic flag="objective"}
+
+The syllabus asks you to reflect on the role of survival analysis in evidence-based decisions, sustainable development and equal health. The points below are written for this app, as a starting point for your own reasoning.
+
+**Relative and absolute effects lead to different decisions.** The same hazard ratio can mean very different things. With a constant hazard ratio, $S_1(t) = S_0(t)^{\text{HR}}$:
+
+```{r}
+#| label: absolute
+s0 <- c(low_risk = 0.98, high_risk = 0.60)      # 5 year survival without treatment
+s1 <- s0^0.70                                   # HR 0.70 in both groups
+data.frame(untreated = s0, treated = round(s1, 3), gain = round(s1 - s0, 3),
+           treat_to_save_one = round(1 / (s1 - s0)))
+```
+
+The hazard ratio is 0.70 in both rows. In the low-risk group about `r round(1 / (0.98^0.7 - 0.98))` people must be treated to prevent one death within 5 years, in the high-risk group about `r round(1 / (0.60^0.7 - 0.60))`. A decision on priorities needs the absolute numbers.
+
+**Equal health: who is in the data?**
+
+| Ask | Why it matters for equality |
+|---|---|
+| **Who was included?** | If old people or people who do not speak the language are missing, we do not know if the result applies to them |
+| **Who was censored?** | If people with fewer resources drop out more often, and are sicker, their risk is underestimated ([10.2](#t10-2)) |
+| **When does time start?** | Groups with worse access to care are diagnosed later. Survival "from diagnosis" then looks different even with the same disease |
+| **Which event is counted?** | With competing risks, a group that dies early can look protected from other diseases ([theme 9](theme9.qmd#t9-2)) |
+| **Is the effect the same in all groups?** | An average can hide that one group gains nothing. Test an interaction chosen in advance |
+
+**Sustainable development.** Goal 3 of the 2030 Agenda (good health and well-being) and goal 10 (reduced inequalities) are followed up with measures such as survival and mortality. Resources are limited, so using a treatment where it gives most time also matters. Health economic models often need extrapolation, and then the choice of model can decide which patients get a treatment ([theme 5](theme5.qmd#t5-4)). That is why the assumptions should be reported openly.
+
+::: {.callout-important}
+## Exam-style written question
+**A new drug has HR 0.80 for death in a trial. Median survival was 11 months with the drug and 9 months without. The trial included people aged 40 to 70 at university hospitals. A region must decide whether to pay for it. Discuss which results from the survival analysis the region needs, and one possible consequence for equal health.**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+The hazard ratio alone (20% lower hazard) does not say how much patients gain. The region needs absolute measures: the difference in median (2 months), survival at fixed times, or the difference in restricted mean survival time, all with confidence intervals. It should know whether the hazards were proportional, how many were censored and why, and how any extrapolation beyond the trial was made. Equal health: people over 70 and patients at smaller hospitals were not included. If they have other diseases, competing deaths may make the gain smaller, or they may be denied the drug because evidence is missing. The region can ask for follow-up in registers with these groups included.
+:::
+
+## 10.5 Mixed exam practice {#t10-5 .topic flag="inferred"}
+
+This drill draws at random from **all** the drills in the app. You have to recognise the type yourself, as in an exam.
+
+<div class="drill" data-drill="mixed"></div>
+
+<div class="drill" data-drill="mixed"></div>
+
+::: {.callout-important}
+## Exam-style written question 1: choose and motivate
+**Suggest a method for each study, with one reason. (a) Time until a second stroke in patients aged over 85. (b) Number of falls in a nursing home during a year. (c) Effect of starting home care at some point after a cancer diagnosis on survival. (d) Survival after 20 years, from a trial with 4 years of follow-up. (e) Time to pregnancy, counted in menstrual cycles.**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Competing risks: many die before a second stroke, so use cumulative incidence. (b) Recurrent events: an Andersen–Gill model with robust standard errors, since one person can fall several times. (c) Home care as a time-dependent covariate, or a landmark analysis: otherwise there is immortal time bias. (d) A parametric or spline model, since extrapolation needs an assumed shape, with several models compared. (e) A discrete time model, since time comes in whole cycles and there are many ties.
+:::
+
+::: {.callout-important}
+## Exam-style written question 2: read the output
+**A Cox model for death (240 deaths among 900 patients) gives:**
+
+| | coef | se(coef) | p | cox.zph p |
+|---|---|---|---|---|
+| treatment | −0.36 | 0.13 | 0.006 | 0.02 |
+| age (per 10 years) | 0.47 | 0.07 | <0.001 | 0.61 |
+
+**(a) Calculate the hazard ratio for treatment with a 95% confidence interval, and interpret it. (b) Calculate the hazard ratio for a 20 year age difference. (c) What does the last column test, and what do you conclude? (d) Suggest two ways to go on. (e) How many covariates could the model hold, by the rule of thumb?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+```{r}
+#| label: mixed-answer
+round(c(HR = exp(-0.36), lower = exp(-0.36 - 1.96 * 0.13), upper = exp(-0.36 + 1.96 * 0.13),
+        HR_20_years = exp(2 * 0.47)), 2)
+```
+(a) HR 0.70 (0.54–0.90): 30% lower hazard of death with treatment, for patients of the same age. (b) $\exp(2 \cdot 0.47) = 2.56$. (c) $H_0$: proportional hazards for that covariate. For treatment $p = 0.02$, so the effect seems to change over time. For age there is no sign of it. (d) For example: plot the Schoenfeld residuals to see how the effect changes; let the treatment effect depend on time, or estimate it in separate periods; report a difference in restricted mean survival time. Stratifying by treatment is not a good idea, because the treatment effect would no longer be estimated. (e) About $240/10 = 24$, counting events and not patients.
+:::
+
+::: {.callout-important}
+## Exam-style written question 3: true or false, with a reason
+**(a) "A hazard ratio of 0.5 means that half as many patients die." (b) "A person who is censored gives no information." (c) "In a Weibull AFT model a time ratio above 1 goes with a hazard ratio below 1." (d) "Robust standard errors make the hazard ratio more correct." (e) "1 − KM and the cumulative incidence are the same when there is only one type of event."**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) False. It is the rate among those still at risk that is halved. In the long run the shares who die may be almost the same. (b) False. The person is in the risk set until censoring. (c) True. $\text{HR} = \exp(-\alpha/\sigma)$, so a positive $\alpha$ gives a time ratio above 1 and a hazard ratio below 1. (d) False. They change only the uncertainty. (e) True. Without competing events the two formulas give the same result.
+:::

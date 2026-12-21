@@ -22,14 +22,16 @@ Mark each topic *Reviewed* or *Confident*, at the top or at the end of the topic
 | [2 · Kaplan–Meier, median survival and the log-rank test](theme2.qmd) | ready | 3.5 h |
 | [3 · The Cox proportional hazards model](theme3.qmd) | ready | 5 h |
 | [4 · Checking the Cox model](theme4.qmd) | ready | 3 h |
-| [5 · Parametric models](theme5.qmd) | skeleton | 3 h |
-| [6 · Flexible parametric, proportional odds and cure models](theme6.qmd) | partly built | 3 h |
-| [7 · Time-dependent covariates and joint models](theme7.qmd) | skeleton | 4 h |
-| [8 · Recurrent events and frailty](theme8.qmd) | skeleton | 3 h |
-| [9 · Competing risks](theme9.qmd) | skeleton | 3 h |
-| [10 · Choosing a method](theme10.qmd) | partly built | 5 h |
+| [5 · Parametric models](theme5.qmd) | ready | 3 h |
+| [6 · Flexible parametric, proportional odds and cure models](theme6.qmd) | ready | 3 h |
+| [7 · Time-dependent covariates and joint models](theme7.qmd) | ready | 3.5 h |
+| [8 · Recurrent events and frailty](theme8.qmd) | ready | 3 h |
+| [9 · Competing risks and multistate models](theme9.qmd) | ready | 3.5 h |
+| [10 · Choosing a method](theme10.qmd) | ready | 4 h |
 
-In total about 35 hours, so the whole app fits in one full-time week with some time to spare for the reading guide.
+Themes 5 to 10 start with a box called *What is enough?*, which separates what you should be able to explain from what is enough to recognise. The lectures contain more than you need.
+
+In total about 34 hours, so the whole app fits in one full-time week with some time to spare for the reading guide.
 
 **What the exam is likely to ask.** Judging by the programme's earlier written exams (Regression methods, Advanced statistical methods), expect to interpret output and plots, decide true or false with a reason, state hypotheses and assumptions, and do small calculations, but not to write code. The computer exercises may also be examined. The instructors said formulas need not be memorised.
 

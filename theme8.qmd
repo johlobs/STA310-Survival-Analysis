@@ -3,21 +3,281 @@ title: "8 · Recurrent events and frailty"
 subtitle: "Several events per person, and unmeasured differences between people or clusters"
 ---
 
+```{r}
+#| label: setup
+#| include: false
+suppressMessages(library(survival))
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+cgd <- survival::cgd
+cgd$treated <- as.numeric(cgd$treat != "placebo")
+```
+
+## 8.0 Introduction {#t8-0 .topic}
+
 ::: {.theme-meta}
-**Learning outcomes (syllabus):** Describe the purpose of advanced methods such as methods for recurrent events.
+**Learning outcomes (syllabus):** describe the purpose of advanced methods, such as methods for recurrent events.
 
-**Lectures:** 6 (24 Nov, repeated events and frailty)
+**Lectures:** 6 (24 Nov, repeated events and frailty).
 
-**Collett 2023:** Ch 13 Multiple events and event history modelling, pp. 373–394 (core: §13.1–13.2) · Ch 10 Frailty models, pp. 301–330 (core: §10.1, §10.7)
+**Collett 2023:** §13.1.3–13.1.4 Counting process format and robust variance, pp. 376–377 · §13.2 Recurrent events: Andersen–Gill and PWP models, pp. 377–384 · §13.3.1 WLW model, pp. 384–388 (skim) · §10.1 Introduction to frailty, pp. 301–303 · §10.7 Shared frailty, pp. 323–327.
 
-**Computer exercise:** cs3 (time-dependent covariates and recurrent events).
+**Computer exercise:** cs3 (Andersen–Gill and PWP models).
 
-**Estimated time when built:** about 3 hours.
+**Data:** `cgd` from the survival package: a randomised trial of interferon gamma against placebo in 128 patients with chronic granulomatous disease, an inherited immune defect. The event is a serious infection, which can happen several times.
+
+**Estimated time:** about 3 hours.
 :::
 
-::: {.callout-note}
-## Not built yet
-This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+::: {.callout-note collapse="true"}
+## Before you start (click to check)
+
+1. The Cox model compares the person with the event with everyone in the **risk set** ([theme 3](theme3.qmd)).
+2. A patient can have several rows, written as (start, stop] ([theme 7](theme7.qmd#t7-1)).
+3. A random intercept describes how a person or cluster differs from the average in ways you have not measured (from STA240).
+:::
+
+::: {.callout-note icon=false}
+## What is enough?
+
+**Be able to explain:** why all events are worth using, why dependence within a person matters, who is in the risk set in the AG and PWP models, what robust standard errors change, and what a frailty is.
+
+**Enough to recognise:** the WLW model, gamma versus normal frailty, and how the frailty variance is estimated.
+:::
+
+## 8.1 Several events per person {#t8-1 .topic flag="objective"}
+
+Infections, hospital stays, asthma attacks and job changes can happen again and again. Often only the time to the **first** event is analysed. That throws away information.
+
+```{r}
+#| label: cgd-counts
+per_patient <- tapply(cgd$status, cgd$id, sum)
+table(infections = per_patient)
+c(patients = length(per_patient), with_infection = sum(per_patient > 0),
+  infections = sum(per_patient))
+```
+
+Only `r sum(per_patient > 0)` patients had an infection, but there were `r sum(per_patient)` infections. An analysis of the first event ignores the other `r sum(per_patient) - sum(per_patient > 0)`.
+
+**The price: dependence.** Infections in the same patient are not independent. Some patients are infection-prone, for reasons we have not measured. If we treat the rows as independent patients, the model believes that it has more information than it has, and the **standard errors become too small**.
+
+| Way to handle the dependence | Idea | The hazard ratio is |
+|---|---|---|
+| **Robust standard errors** | Leave the model as it is, and correct the uncertainty | **Marginal**: an average over the population |
+| **Frailty** | Model the unmeasured differences as a random effect | **Conditional**: between people with the same frailty |
+
+<div class="drill" data-drill="startstop"></div>
+
+:::: {.quiz}
+Each patient in a study can have several asthma attacks. All attacks are analysed as if they came from different patients. What is the main problem?
+
+- The hazard ratio must be biased towards 1
+- **The standard errors are likely to be too small**
+- The number of events per patient is too high
+- The censored patients can no longer be included
+
+::: {.exp}
+Dependent events carry less information than independent ones. The estimate itself may be reasonable, but its uncertainty is understated.
+:::
+::::
+
+## 8.2 Andersen–Gill and PWP: who is at risk? {#t8-2 .topic flag="lab"}
+
+Both models are Cox models with start–stop rows. They differ in **who is compared with whom**.
+
+| | **Andersen–Gill (AG)** | **Prentice, Williams and Peterson (PWP)** |
+|---|---|---|
+| At risk of an event | Everyone still followed | For event number 2: only those who have had exactly one |
+| Baseline hazard | The same for all events | A separate one for each event number |
+| Assumes that | An earlier event does not change the rate, apart from what the covariates say | The rate may change after each event |
+| Answers | How does treatment affect the **overall rate** of events? | How does treatment affect the next event, **given** the number so far? |
+
+```{r}
+#| label: riskset-fig
+#| echo: false
+#| fig-width: 7.8
+#| fig-height: 3.2
+#| fig-cap: "Three invented patients. Crosses are infections. On day 60, AG has A, B and C at risk. PWP for a second infection has only B (blue): A has had none and C has already had two."
+par(mar = c(4, 3, 1, 1))
+plot(NA, xlim = c(0, 100), ylim = c(-0.4, 3.5), axes = FALSE, xlab = "Day", ylab = "")
+axis(1, col = col_grey, col.axis = col_ink); axis(2, at = 3:1, labels = c("A", "B", "C"), las = 1, tick = FALSE)
+seg <- function(y, x0, x1, col) segments(x0, y, x1, y, lwd = 8, col = col, lend = 1)
+seg(3, 0, 90, col_grey); seg(2, 0, 25, col_grey); seg(2, 25, 80, col_blue)
+seg(1, 0, 15, col_grey); seg(1, 15, 45, col_blue); seg(1, 45, 95, col_grey)
+points(c(25, 80, 15, 45), c(2, 2, 1, 1), pch = 4, cex = 1.6, lwd = 2.8)
+abline(v = 60, lty = 2, col = col_orange); text(61, 3.4, "day 60", adj = 0, col = col_orange, cex = 0.85)
+legend("bottomleft", bty = "n", lwd = 8, col = c(col_blue, col_grey), cex = 0.8, horiz = TRUE,
+       legend = c("at risk of a second infection", "at risk, but not of a second"))
+```
+
+### Four analyses of the same trial
+
+```{r}
+#| label: rec-models
+first <- subset(cgd, enum == 1)
+fits <- list(
+  first_event  = coxph(Surv(tstop, status) ~ treated, data = first),
+  AG_no_robust = coxph(Surv(tstart, tstop, status) ~ treated, data = cgd),
+  AG_robust    = coxph(Surv(tstart, tstop, status) ~ treated, data = cgd, cluster = id),
+  PWP_robust   = coxph(Surv(tstart, tstop, status) ~ treated + strata(enum),
+                       data = cgd, cluster = id))
+out <- t(sapply(fits, function(m) {
+  s <- summary(m)
+  se <- if ("robust se" %in% colnames(s$coef)) s$coef[, "robust se"] else s$coef[, "se(coef)"]
+  c(events = m$nevent, HR = s$conf.int[1], lower = s$conf.int[3], upper = s$conf.int[4], SE = se)
+}))
+round(out, 2)
+```
+
+::: {.read-output}
+| Row | Meaning |
+|---|---|
+| `first_event` | Uses `r out[1, "events"]` of the `r out[2, "events"]` infections. HR `r round(out[1, "HR"], 2)` |
+| `AG_no_robust` | All infections, but treated as independent. The SE `r round(out[2, "SE"], 2)` is too small |
+| `AG_robust` | **The same HR**, `r round(out[3, "HR"], 2)`, but a larger SE, `r round(out[3, "SE"], 2)`: treatment lowers the overall infection rate by about `r round(100 * (1 - out[3, "HR"]))`% |
+| `PWP_robust` | HR `r round(out[4, "HR"], 2)`: compares patients with the same number of earlier infections |
+:::
+
+**Robust** (or **sandwich**) standard errors let the rows of one patient be correlated. They change the uncertainty, never the estimate. "Sandwich" describes the formula: the usual variance is the bread on both sides, and the observed variation is the filling.
+
+**Why the PWP effect is weaker here.** Treatment also prevents **first** infections. In the PWP model, patients who reach a second infection are compared only with each other, and the treated patients who got that far are probably the most infection-prone. Part of the treatment effect is removed by the comparison itself.
+
+<div class="drill" data-drill="riskset"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **AG is not wrong because patients are dependent.** It needs robust standard errors. Its real assumption is one common baseline for all events.
+- **Total time or gap time.** Total time counts from the start of the study. **Gap time** restarts the clock after every event, and answers "how long until the next one?".
+- **WLW** (Wei, Lin and Weissfeld) is a third model: everyone is counted as at risk of the first, second and third event from day 0. Recognise the name.
+:::
+
+:::: {.quiz}
+After cluster-robust standard errors are added to an AG model, which part of the output can change?
+
+- The hazard ratio, but not its confidence interval
+- **The confidence interval, but not the hazard ratio**
+- Both the hazard ratio and its confidence interval
+- Neither of them, only the likelihood ratio test
+
+::: {.exp}
+Robust standard errors leave the estimates as they are and correct the uncertainty. That also changes the interval and the p value.
+:::
+::::
+
+:::: {.quiz}
+True or false: in a PWP model, a patient with no infection so far is in the risk set for a second infection.
+
+- True
+- **False**
+
+::: {.exp}
+False. In PWP a patient becomes at risk of the second infection only after the first one. In the AG model the patient is at risk of an infection of any number.
+:::
+::::
+
+## 8.3 Frailty: the unmeasured difference {#t8-3 .topic flag="objective"}
+
+::: {.callout-note icon=false}
+## Definition
+A **frailty** is an unmeasured factor $z$ that multiplies the hazard of a person or of a whole group:
+$$h_{ij}(t) = z_i\, h_0(t) \exp(\beta x_{ij})$$
+A **shared frailty** is the same for all observations in a cluster: infections in one patient, patients in one hospital, two kidneys from one donor.
+
+*Everyday example:* two cars of the same model and age. One always breaks down, and nobody knows why. *Word origin:* frail comes from the Latin *fragilis*, easily broken, like fragile.
+:::
+
+A frailty model is the survival version of a **mixed model** from STA240: $\log z_i$ is a random intercept on the log hazard scale. A $z$ of 1 is average, 1.4 means 40% higher hazard, and 0.5 means half the hazard. The **variance** of the frailty tells how much people differ, and so how strongly events within a cluster hang together. A variance of 0 means no unmeasured differences.
+
+```{r}
+#| label: frailty
+fit_fr <- coxph(Surv(tstart, tstop, status) ~ treated + frailty(id), data = cgd)
+fit_fr
+round(range(exp(fit_fr$frail)), 2)   # lowest and highest estimated frailty
+```
+
+```{r}
+#| label: frailty-num
+#| include: false
+vfr <- fit_fr$history[[1]]$theta; hfr <- exp(coef(fit_fr)[1]); rfr <- range(exp(fit_fr$frail))
+```
+
+::: {.read-output}
+| Part of the output | Meaning |
+|---|---|
+| `treated` coef `r round(coef(fit_fr)[1], 2)` | HR $= `r round(hfr, 2)`$, comparing a treated and an untreated patient **with the same frailty** |
+| `Variance of random effect` `r round(vfr, 2)` | Clearly above 0: patients differ in ways the treatment variable does not explain |
+| `frailty(id)` p `r round(summary(fit_fr)$coef["frailty(id)", "p"], 2)` | Test of $H_0$: no unmeasured differences between patients |
+| Range `r round(rfr[1], 2)` to `r round(rfr[2], 2)` | From half to three times the average hazard |
+:::
+
+**Conditional and marginal hazard ratios.** The frailty HR compares people with the same frailty. The AG model with robust standard errors gives an average over everyone, which tends to be closer to 1 when unmeasured differences are large. In this trial the two are nearly equal (`r round(hfr, 2)` and `r round(out[3, "HR"], 2)`).
+
+<div class="drill" data-drill="frailty"></div>
+
+### Selection: why a population hazard can fall by itself
+
+```{r}
+#| label: selection
+#| echo: false
+#| fig-width: 6.8
+#| fig-height: 3.5
+#| fig-cap: "Half the group has a constant hazard of 0.6 and half of 0.1. The hazard in the whole group still falls, because the high-risk half disappears first."
+tt <- seq(0, 10, length.out = 200); a <- exp(-0.6 * tt); b <- exp(-0.1 * tt)
+base_plot(c(0, 10), c(0, 0.7), "Years", "Hazard per year")
+abline(h = c(0.6, 0.1), col = c(col_orange, col_green), lwd = 2, lty = 2)
+lines(tt, (0.6 * a + 0.1 * b) / (a + b), col = col_blue, lwd = 2.8)
+text(8.3, 0.64, "high risk", col = col_orange, cex = 0.85); text(8.3, 0.05, "low risk", col = col_green, cex = 0.85)
+text(2.9, 0.38, "what we observe", col = col_blue, cex = 0.85)
+```
+
+No person's risk falls in the figure, but the observed hazard does. So a **falling** hazard has two possible explanations: people really recover, or the frailest have already left. A **rising** hazard cannot come from this selection, so it probably reflects a real increase.
+
+::: {.callout-warning}
+## Common confusions
+- **Frailty is not a measured covariate.** Age or a frailty score in the data belongs in $x$. The frailty is what is left.
+- **Gamma and normal frailty give different variances.** They are measured on different scales, so do not compare the numbers.
+:::
+
+::: {.callout-note icon=false}
+## ✏️ On paper: the average hazard in a mixed group
+
+A group has 100 high-risk people (hazard about 50% per year) and 100 low-risk people (about 10% per year). Use the simple rule: each year that share of those left has the event.
+
+(a) How many are left of each kind after 1 and after 2 years? (b) What share of the whole group has the event in year 1, 2 and 3? (c) Has anyone's risk changed?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+```{r}
+#| label: paper-mix
+high <- 100 * 0.5^(0:2); low <- 100 * 0.9^(0:2)
+data.frame(year = 1:3, high_at_start = high, low_at_start = low,
+           share_with_event = round((0.5 * high + 0.1 * low) / (high + low), 3))
+```
+(a) After 1 year: 50 high-risk and 90 low-risk. After 2 years: 25 and 81. (b) 30%, 24.3% and 19.4%: it falls every year. (c) No. Only the mix of people still at risk has changed.
+:::
+
+## 8.4 Exam-style practice {#t8-4 .topic flag="inferred"}
+
+::: {.callout-important}
+## Exam-style written question
+**In a trial, patients with heart failure can be admitted to hospital several times. An Andersen–Gill model with cluster-robust standard errors gives HR 0.75 (95% CI 0.60–0.94) for treatment. (a) Interpret the hazard ratio. (b) Why are robust standard errors needed, and what would happen to the estimate and the interval without them? (c) Who is in the risk set for a second admission in a PWP model? (d) What is lost if only the first admission is analysed?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Treatment lowers the rate of admissions by 25% on average, counting all admissions. The interval excludes 1. (b) Admissions of the same patient are correlated. Without robust standard errors the hazard ratio would be the same (0.75), but the interval would probably be too narrow. (c) Only patients who have had exactly one admission and are still followed. (d) All later admissions and their timing, which are often most of the burden and the cost, and therefore also statistical power.
+:::
+
+::: {.callout-important}
+## Exam-style written question
+**Patients from 40 hospitals are included in a survival study. A Cox model with a shared gamma frailty for hospital gives HR 0.70 for treatment and a frailty variance of 0.30 (p = 0.01). (a) What does the frailty represent? (b) Interpret the treatment effect. (c) One hospital has an estimated frailty of 1.5. What does that mean, and what does it not prove? (d) What would a variance of 0 mean?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Everything the patients in one hospital have in common that affects survival but is not in the model. (b) 30% lower hazard with treatment, comparing patients in hospitals with the same frailty. (c) The hazard there is 50% higher than in an average hospital, for the same covariates. It does not prove worse care: the hospital may have sicker patients in ways that were not measured. (d) No unmeasured differences between hospitals, so an ordinary Cox model would be enough.
 :::
 
 ## Course quiz: Chapter 10: Frailty models {#q10 .topic flag="keyq"}
@@ -183,12 +443,3 @@ What is lost when only time to first hospital admission is analysed?
 Time to first event ignores every later admission and its timing, which is often the burden the study cares about.
 :::
 ::::
-
-
-### Planned content
-
-- Why time to first event wastes information, and why events within a person are correlated
-- Andersen–Gill, PWP and marginal (WLW) models: which question each answers
-- Robust (sandwich) standard errors
-- Frailty: a random effect on the hazard; shared frailty for clusters (families, hospitals)
-- Link to STA240 mixed models: the random intercept on the hazard scale

@@ -1,28 +1,399 @@
 ---
-title: "9 · Competing risks"
-subtitle: "When another event prevents the event of interest"
+title: "9 · Competing risks and multistate models"
+subtitle: "When another event prevents the event of interest, and when patients move between states"
 ---
 
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({ library(survival); library(sta310r); library(mstate) })
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+mgus <- survival::mgus2
+mgus$years <- ifelse(mgus$pstat == 1, mgus$ptime, mgus$futime) / 12
+mgus$event <- factor(ifelse(mgus$pstat == 1, 1, 2 * mgus$death), 0:2,
+                     c("censored", "progression", "death"))
+mgus$male <- as.numeric(mgus$sex == "M"); mgus$age10 <- mgus$age / 10
+arrow_to <- function(x0, y0, x1, y1, ...) arrows(x0, y0, x1, y1, length = 0.12, lwd = 2.2, col = col_ink, ...)
+```
+
+## 9.0 Introduction {#t9-0 .topic}
+
 ::: {.theme-meta}
-**Learning outcomes (syllabus):** Describe the purpose of models with several types of outcome (competing risks).
+**Learning outcomes (syllabus):** describe the purpose of models with several types of outcome (competing risks). Critically evaluate the choice of method in relation to the research question.
 
-**Lectures:** 10 (8 Dec, competing risks). More may follow in the remaining lectures.
+**Lectures:** 10 (8 Dec, competing risks), 11 (11 Dec, event history analysis and multistate models).
 
-**Collett 2023:** Ch 12 Competing risks, pp. 353–372 (core: §12.1–12.5)
+**Collett 2023:** §12.1–12.3 Competing risks and cumulative incidence, pp. 353–361 · §12.4 Cause-specific hazards, pp. 361–364 · §12.5 Fine and Gray, pp. 364–367 · §13.4 Event history analysis, pp. 388–393.
 
-**Computer exercise:** Not yet listed.
+**Data:** `mgus2` from the survival package (lecture 10): 1384 patients with MGUS, a harmless blood condition that can progress to a blood cancer. `bmt_outcome` in `sta310r` (lecture 11, Collett Example 13.4): 2204 patients with leukaemia after bone marrow transplantation.
 
-**Estimated time when built:** about 3 hours.
+**Estimated time:** about 3.5 hours.
 :::
 
-::: {.callout-note}
-## Not built yet
-This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+::: {.callout-note collapse="true"}
+## Before you start (click to check)
+
+1. Kaplan–Meier treats censored people as having the same future risk as those still followed ([theme 2](theme2.qmd)).
+2. If censoring is related to the risk, the estimate is biased ([theme 10](theme10.qmd#t10-2)).
+3. The hazard is a rate among those still at risk. It is not a probability ([theme 1](theme1.qmd#t1-3)).
 :::
 
-### Planned content
+::: {.callout-note icon=false}
+## What is enough?
 
-- Why 1 − KM overestimates the risk of the event of interest when competing events occur
-- Cumulative incidence function (Aalen–Johansen)
-- Cause-specific hazards versus the Fine and Gray subdistribution hazard: aetiology versus prediction
-- Drill: competing
+**Be able to explain:** what a competing event is, why 1 − KM is too high, how to read a cumulative incidence curve, which question a cause-specific and a Fine and Gray model answers, and what a multistate diagram, a transition hazard and a state probability are.
+
+**Enough to recognise:** Gray's test, the names Aalen and Johansen, the Markov assumption, and clock forward versus clock reset. Not the proofs, the matrices or the R data preparation.
+:::
+
+## 9.1 Why 1 − KM says too much {#t9-1 .topic flag="objective"}
+
+::: {.callout-note icon=false}
+## Definition
+A **competing event** is an event that happens first and **prevents** the event of interest from ever happening.
+
+*Everyday example:* you study how long it takes until people replace their phone because it is worn out. Some lose the phone first. That phone will never be worn out.
+:::
+
+A person who dies of something else is **not** like a person who moves away. The one who moved can still get the event, only we do not see it. The one who died cannot.
+
+| Leaves the risk set because of | Future risk of the event | Right to censor? |
+|---|---|---|
+| End of study, moving away | Like the others | Yes |
+| A competing event | **Zero** | Not if you want the actual risk |
+
+If a competing event is treated as censoring, Kaplan–Meier pretends that those people go on with the same risk. Then $1 - \text{KM}$ is **too high**. The right quantity is the **cumulative incidence function (CIF)**:
+$$F_j(t) = \sum_{t_i \le t} \underbrace{\hat S(t_{i-1})}_{\substack{\text{still free from}\\ \text{all events}}} \times \underbrace{\frac{d_{ij}}{n_i}}_{\substack{\text{rate of event } j\\ \text{at } t_i}}$$
+The key is that $\hat S$ here counts **every** type of event. To get event $j$ at $t_i$ you must first have escaped all of them.
+
+### Reading the curves
+
+Patients with MGUS are old: `r sum(mgus$event == "progression")` progressed to cancer, but `r sum(mgus$event == "death")` died first.
+
+```{r}
+#| label: cif
+#| fig-width: 7
+#| fig-height: 4
+cif <- survfit(Surv(years, event) ~ 1, data = mgus)                     # all event types
+km  <- survfit(Surv(years, event == "progression") ~ 1, data = mgus)    # death censored
+
+base_plot(c(0, 30), c(0, 1), xlab = "Years since diagnosis", ylab = "Probability")
+lines(cif$time, cif$pstate[, 2], type = "s", col = col_blue, lwd = 2.4)
+lines(cif$time, cif$pstate[, 3], type = "s", col = col_grey, lwd = 2.4)
+lines(km$time, 1 - km$surv, type = "s", col = col_orange, lwd = 2.4, lty = 2)
+legend("topleft", bty = "n", cex = 0.85, lwd = 2.4, lty = c(1, 1, 2), col = c(col_grey, col_blue, col_orange),
+       legend = c("CIF: death first", "CIF: progression", "1 − KM: progression (too high)"))
+```
+
+```{r}
+#| label: cif-num
+at25 <- summary(cif, times = 25)$pstate
+round(c(event_free = at25[1], progression = at25[2], death = at25[3],
+        one_minus_KM = 1 - summary(km, times = 25)$surv), 3)
+```
+
+```{r}
+#| label: km25
+#| include: false
+km25 <- 1 - summary(km, times = 25)$surv
+```
+
+::: {.read-output}
+| At 25 years | Meaning |
+|---|---|
+| `progression` `r round(at25[2], 3)` | About `r round(100 * at25[2])`% have **actually** progressed |
+| `one_minus_KM` `r round(km25, 3)` | About `r round(100 * km25)`% "would" have progressed in an imagined world where nobody dies of anything else |
+| `event_free` + `progression` + `death` | Adds up to 1. The CIFs of all event types together give 1 − KM for **any** event |
+:::
+
+<div class="drill" data-drill="competing"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **1 − KM is right when there are no competing events.** Then the two are identical.
+- **A low CIF does not have to mean a low rate.** It can also mean that people die before the event has time to happen.
+:::
+
+:::: {.quiz}
+In a study of 90 year olds, 1 − KM for hip fracture at 5 years is 0.30 and the cumulative incidence is 0.18. Why do they differ?
+
+- The cumulative incidence leaves out all censored persons
+- **Many die before a fracture, and 1 − KM ignores that**
+- 1 − KM counts each person with a fracture more than once
+- The proportional hazards assumption does not hold here
+
+::: {.exp}
+1 − KM treats the deaths as censored, as if those people could still have a fracture. The cumulative incidence counts them as people who will never have one.
+:::
+::::
+
+## 9.2 Cause-specific or Fine and Gray? {#t9-2 .topic flag="objective"}
+
+There are two regression models. They differ in **who stays in the risk set** after a competing event.
+
+| | **Cause-specific hazard** | **Subdistribution hazard (Fine and Gray)** |
+|---|---|---|
+| Those with a competing event | Leave the risk set (censored) | **Stay** in the risk set, although they can never have the event |
+| Question | Among people still alive and event-free, does $x$ change the **rate**? | Does $x$ change the **share** who will have the event? |
+| Use for | Causes, mechanisms (aetiology) | Prediction, planning, information to patients |
+| In R | An ordinary Cox model | `finegray()` and then a weighted Cox model |
+
+The word **subdistribution** comes from the fact that the CIF of one event type never reaches 1: some people get the other event instead.
+
+```{r}
+#| label: csfg
+cs_prog  <- coxph(Surv(years, event == "progression") ~ age10 + male, data = mgus)
+cs_death <- coxph(Surv(years, event == "death") ~ age10 + male, data = mgus)
+fg_data  <- finegray(Surv(years, event) ~ age10 + male, data = mgus, etype = "progression")
+fg_prog  <- coxph(Surv(fgstart, fgstop, fgstatus) ~ age10 + male, weights = fgwt, data = fg_data)
+
+hr_ci <- function(m) summary(m)$conf.int[, c(1, 3, 4)]
+age <- rbind(cause_specific_progression = hr_ci(cs_prog)["age10", ],
+             cause_specific_death       = hr_ci(cs_death)["age10", ],
+             fine_gray_progression      = hr_ci(fg_prog)["age10", ])
+round(age, 2)                                        # hazard ratio per 10 years of age
+```
+
+::: {.read-output}
+| Row | Meaning |
+|---|---|
+| `cause_specific_progression` `r round(age[1, 1], 2)` | Among people still alive without cancer, 10 years older means about the same rate of progression (the interval includes 1) |
+| `cause_specific_death` `r round(age[2, 1], 2)` | Older people die at almost twice the rate |
+| `fine_gray_progression` `r round(age[3, 1], 2)` | A **smaller share** of the older people will progress |
+:::
+
+**No contradiction.** Age does not slow the disease. Older people simply die before it can progress. The rate among the living is about the same, but fewer get there.
+
+```{r}
+#| label: cif-sex
+#| fig-width: 8.5
+#| fig-height: 3.7
+cif_sex <- survfit(Surv(years, event) ~ sex, data = mgus)
+par(mfrow = c(1, 2), mar = c(4, 4.2, 2.2, 1))
+for (j in 2:3) {
+  base_plot(c(0, 30), c(0, 0.9), xlab = "Years", ylab = "Cumulative incidence",
+            main = c("", "Progression", "Death first")[j])
+  for (g in 1:2) {
+    s <- cif_sex[g, ]
+    lines(s$time, s$pstate[, j], type = "s", lwd = 2.3, col = c(col_orange, col_blue)[g])
+  }
+  if (j == 2) legend("topleft", bty = "n", lwd = 2.3, col = c(col_orange, col_blue), legend = c("Women", "Men"))
+}
+```
+
+```{r}
+#| label: gray
+#| include: false
+gr <- suppressWarnings(cmprsk::cuminc(mgus$years, as.character(mgus$event), mgus$sex, cencode = "censored"))$Tests
+```
+
+**Gray's test** is the log-rank test for cumulative incidence curves. For progression $p = `r round(gr["progression", "pv"], 2)`$, so there is no evidence of a difference between women and men, although men die earlier ($p < 0.001$).
+
+**When does it matter in practice?** When competing events are **many** compared with the event of interest, when they come **early**, and when they share risk factors with it.
+
+<div class="drill" data-drill="csfg"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **A Fine and Gray hazard ratio is not the effect on the rate among people at risk.** Its risk set contains people who are already dead. Read only the direction: more or fewer people will have the event.
+- **Do not use Fine and Gray for causes.** An exposure that kills early can look "protective" for everything else.
+:::
+
+::: {.callout-note icon=false}
+## ✏️ On paper: does wine protect against dementia?
+
+In a study of old people, high wine consumption gives a Fine and Gray HR of 0.80 for dementia and a cause-specific HR of 1.00 for dementia. The cause-specific HR for death without dementia is 1.40.
+
+(a) What does each number say? (b) Does wine protect against dementia? (c) Which numbers would you report to a care planner, and which to a researcher who studies causes?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+(a) A smaller share of the wine drinkers will get dementia (0.80). Among those alive without dementia, the rate is the same (1.00). Wine drinkers die at a 40% higher rate (1.40). (b) No sign of it: fewer get dementia because more die first. (c) The care planner needs the share who will get dementia: cumulative incidence and Fine and Gray. The researcher needs the cause-specific hazard ratios, for **both** events.
+:::
+
+:::: {.quiz}
+A doctor wants to tell an 85 year old patient the probability of needing a new hip prosthesis within 10 years. What fits best?
+
+- 1 minus Kaplan–Meier, with deaths counted as censored
+- A cause-specific hazard ratio for a new prosthesis
+- **The cumulative incidence, with death as competing event**
+- A log-rank test of the time to a new prosthesis
+
+::: {.exp}
+The patient needs the actual probability, in a world where people can die first. A hazard ratio or a test gives no probability, and 1 − KM would be too high.
+:::
+::::
+
+## 9.3 Multistate models: following the pathway {#t9-3 .topic flag="notes"}
+
+::: {.callout-note icon=false}
+## Definition
+In a **multistate model** each patient is in one **state** at a time, and the arrows show the possible **transitions**. A state that cannot be left is called **absorbing**.
+
+*Everyday example:* a board game with squares and arrows. Kaplan–Meier is a game with two squares, alive and dead.
+:::
+
+```{r}
+#| label: states-fig
+#| echo: false
+#| fig-width: 9
+#| fig-height: 3
+#| fig-cap: "Boxes are states, arrows are possible transitions. Left: ordinary survival. Middle: competing risks. Right: the illness–death model, where a patient can pass through an intermediate state. Censoring is not a state: it means that we stop watching."
+par(mfrow = c(1, 3), mar = c(0.5, 0.5, 2, 0.5))
+pan <- function(m) plot(NA, xlim = c(0, 6), ylim = c(0, 4), axes = FALSE, xlab = "", ylab = "", main = m, font.main = 1)
+pan("Survival"); box_node(1.3, 2, "Alive", w = 1.9, h = 0.8, cex = 1); box_node(4.7, 2, "Dead", w = 1.9, h = 0.8, cex = 1, fill = "#e9ecef"); arrow_to(2.3, 2, 3.65, 2)
+pan("Competing risks"); box_node(1.3, 2, "Event-free", w = 2.1, h = 0.8, cex = 1); box_node(4.7, 3.2, "Progression", w = 2.2, h = 0.8, cex = 1, fill = "#e9ecef"); box_node(4.7, 0.8, "Death", w = 2.2, h = 0.8, cex = 1, fill = "#e9ecef")
+arrow_to(2.4, 2.2, 3.5, 3); arrow_to(2.4, 1.8, 3.5, 1)
+pan("Illness–death"); box_node(1.3, 1, "1 Transplant", w = 2.2, h = 0.8, cex = 1); box_node(3, 3.3, "2 Recovery", w = 2.2, h = 0.8, cex = 1); box_node(4.7, 1, "3 Relapse/death", w = 2.4, h = 0.8, cex = 0.9, fill = "#e9ecef")
+arrow_to(1.7, 1.5, 2.5, 2.8); arrow_to(2.5, 1, 3.4, 1); arrow_to(3.5, 2.8, 4.3, 1.5)
+```
+
+### Example: after a bone marrow transplantation
+
+All patients start in state 1. Recovery means that the platelets are back to a normal level. State 3 combines relapse and death.
+
+```{r}
+#| label: bmt-prep
+#| include: false
+bmt <- subset(sta310r::bmt_outcome, !(ptime == 0 & pcens == 0 & rdtime == 0 & rdcens == 0))
+bmt$ALL <- as.numeric(bmt$leukaemia == "ALL"); bmt$CML <- as.numeric(bmt$leukaemia == "CML")
+bmt$age2 <- as.numeric(bmt$age == "21-40"); bmt$age3 <- as.numeric(bmt$age == ">40")
+tmat <- trans.illdeath(c("Transplant", "Recovery", "Relapse/death"))
+long <- msprep(time = c(NA, "ptime", "rdtime"), status = c(NA, "pcens", "rdcens"), data = bmt,
+               trans = tmat, id = "id", keep = c("ALL", "CML", "age2", "age3", "tcell"))
+ev <- events(long)$Frequencies
+```
+
+| Transition | Meaning | Patients |
+|---|---|---|
+| 1 → 2 | Recovery | `r ev[1, 2]` |
+| 1 → 3 | Relapse or death **before** recovery | `r ev[1, 3]` |
+| 2 → 3 | Relapse or death **after** recovery | `r ev[2, 3]` |
+
+Two different questions can be asked, and they need different quantities.
+
+| | **Transition hazard** | **State occupation probability** |
+|---|---|---|
+| Question | How fast do patients **in this state** move along one arrow? | Where is the whole starting group at time $t$? |
+| Risk set | Only those currently in the state the arrow leaves | Everyone who started |
+| Estimated by | A Cox model per arrow | The **Aalen–Johansen** estimator, which combines all arrows |
+| Can exceed 1? | Yes, a cumulative hazard can | No, the probabilities add up to 1 |
+
+```{r}
+#| label: aj
+#| fig-width: 7
+#| fig-height: 4
+haz <- msfit(coxph(Surv(Tstart, Tstop, status) ~ strata(trans), data = long, ties = "breslow"),
+             trans = tmat)
+aj  <- probtrans(haz, predt = 0)[[1]]          # everyone starts in state 1
+
+base_plot(c(0, 730), c(0, 1), xlab = "Days since transplantation", ylab = "Probability of being in the state")
+for (k in 1:3) lines(aj$time, aj[[paste0("pstate", k)]], type = "s", lwd = 2.4,
+                     col = c(col_grey, col_green, col_orange)[k])
+legend("topright", bty = "n", lwd = 2.4, col = c(col_grey, col_green, col_orange),
+       legend = c("1 Transplant", "2 Recovery", "3 Relapse/death"))
+day365 <- unlist(aj[max(which(aj$time <= 365)), c("pstate1", "pstate2", "pstate3")])
+round(day365, 2)
+```
+
+::: {.read-output}
+| At one year | Meaning |
+|---|---|
+| `pstate1` `r round(day365[1], 2)` | Still without recovery, relapse or death |
+| `pstate2` `r round(day365[2], 2)` | **Currently** in recovery. This is less than the share who **ever** recovered, since some have moved on to state 3 |
+| `pstate3` `r round(day365[3], 2)` | Relapsed or dead. This curve can never go down, because the state is absorbing |
+:::
+
+Kaplan–Meier and the cumulative incidence are special cases of the Aalen–Johansen estimator, for the left and middle diagrams above.
+
+<div class="drill" data-drill="states"></div>
+
+### One hazard ratio per arrow
+
+The same covariate can matter differently at different steps. Here chronic (CML) is compared with acute myeloid leukaemia (AML), adjusted for age and T-cell depletion of the graft:
+
+```{r}
+#| label: ms-cox-prep
+#| include: false
+for (v in c("ALL", "CML", "age2", "age3")) for (k in 1:3) long[[paste0(v, "_", k)]] <- long[[v]] * (long$trans == k)
+fit_ms <- coxph(Surv(Tstart, Tstop, status) ~ ALL_1 + ALL_2 + ALL_3 + CML_1 + CML_2 + CML_3 + age2_1 + age2_2 + age2_3 +
+                  age3_1 + age3_2 + age3_3 + tcell + strata(trans), data = long, cluster = id)
+ci <- summary(fit_ms)$conf.int[c("CML_1", "CML_2", "CML_3"), c(1, 3, 4)]
+f <- function(i) sprintf("%.2f (%.2f–%.2f)", ci[i, 1], ci[i, 2], ci[i, 3])
+```
+
+| Transition | HR, CML versus AML | In words |
+|---|---|---|
+| 1 → 2 Recovery | `r f(1)` | Slower recovery |
+| 1 → 3 Relapse/death before recovery | `r f(2)` | No clear difference |
+| 2 → 3 Relapse/death after recovery | `r f(3)` | Higher rate, among those who have recovered |
+
+An HR below 1 is **bad** news for recovery and **good** news for relapse or death. Always check which arrow it belongs to.
+
+**The Markov assumption:** given the current state and the current time, it does not matter **how** or **when** the patient got there. Two patients in recovery on day 100 have the same rate to state 3, whether they recovered on day 35 or on day 70. If time since recovery matters, the clock can be **reset** when a patient enters a state.
+
+::: {.callout-warning}
+## Common confusions
+- **A cumulative hazard of 0.8 is not 80%.** In lecture 11 the cumulative hazard for recovery at one year is 0.8, but only about 42% of the patients are in recovery then.
+- **Censoring is not a state.** The patient is still somewhere, but we no longer see where.
+:::
+
+:::: {.quiz}
+In an illness–death model, the probability of being in the recovery state first rises and then falls. What explains the fall?
+
+- Patients in recovery are censored more often later on
+- **More patients leave recovery for state 3 than enter it**
+- The Markov assumption no longer holds after some time
+- The hazard of recovery has become a negative number
+
+::: {.exp}
+Recovery is an intermediate state: patients both enter and leave it. Only the probability of an absorbing state can never fall.
+:::
+::::
+
+:::: {.quiz}
+True or false: in the illness–death model above, patients who relapse before recovery are in the risk set for the transition 2 → 3.
+
+- True
+- **False**
+
+::: {.exp}
+False. Only patients who are currently in state 2, recovery, are at risk of the transition from 2 to 3.
+:::
+::::
+
+## 9.4 Exam-style practice {#t9-4 .topic flag="inferred"}
+
+::: {.callout-important}
+## Exam-style written question
+**A study follows 500 patients aged over 75 with prostate cancer. At 10 years, 1 − KM for death from prostate cancer is 0.32 (other deaths censored) and the cumulative incidence is 0.19. (a) Explain the difference. (b) Which number should be given to a patient who asks about his risk? (c) A new marker has cause-specific HR 1.80 for death from prostate cancer and Fine and Gray HR 1.35. Interpret both. (d) Which of the two would you use to study whether the marker is involved in the disease process?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Many patients die from other causes first. 1 − KM treats them as if they could still die from prostate cancer, so it is too high. The cumulative incidence takes into account that they cannot. (b) 0.19, the actual probability of dying from prostate cancer within 10 years. (c) Cause-specific: among patients still alive, those with the marker die from prostate cancer at an 80% higher rate. Fine and Gray: a larger share of patients with the marker will die from prostate cancer; the direction is what can be read, not "35% higher risk". (d) The cause-specific hazard ratio, preferably shown together with the one for other deaths.
+:::
+
+::: {.callout-important}
+## Exam-style written question
+**Patients in intensive care can be discharged alive, or die in intensive care. Some discharged patients die later. (a) Draw the multistate model with three states, with arrows. (b) Which state is absorbing? (c) Which patients are in the risk set for death after discharge? (d) A researcher treats "discharged alive" as censoring and uses Kaplan–Meier for death in intensive care. In which direction is the risk of dying in intensive care biased, and why?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+```{r}
+#| label: icu-fig
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 2.6
+#| fig-cap: "Boxes are states, arrows are possible transitions."
+par(mar = c(0.5, 0.5, 0.5, 0.5))
+plot(NA, xlim = c(0, 6), ylim = c(0, 4), axes = FALSE, xlab = "", ylab = "")
+box_node(1.3, 1, "Intensive care", w = 2, h = 0.8); box_node(3, 3.3, "Discharged alive", w = 2.2, h = 0.8); box_node(4.7, 1, "Dead", w = 1.8, h = 0.8, fill = "#e9ecef")
+arrow_to(1.7, 1.5, 2.5, 2.8); arrow_to(2.4, 1, 3.7, 1); arrow_to(3.5, 2.8, 4.4, 1.5)
+```
+(b) Death. (c) Patients who have been discharged alive, are still alive and are still followed. (d) The risk is overestimated. Discharged patients are healthier than those who stay, and they can no longer die in intensive care. Kaplan–Meier assumes that they would have had the same risk as those who stay. The cumulative incidence, with discharge as a competing event, is correct.
+:::

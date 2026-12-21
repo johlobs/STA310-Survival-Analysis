@@ -3,21 +3,352 @@ title: "7 · Time-dependent covariates and joint models"
 subtitle: "When a covariate changes during follow-up, and the trap of immortal time"
 ---
 
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({ library(survival); library(sta310r); library(nlme) })
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+heart <- survival::heart
+heart$transplant <- as.numeric(as.character(heart$transplant))
+aortic <- sta310r::aortic
+```
+
+## 7.0 Introduction {#t7-0 .topic}
+
 ::: {.theme-meta}
-**Learning outcomes (syllabus):** Formulate, estimate and evaluate regression-based survival models. Critically evaluate the choice of method in relation to study design.
+**Learning outcomes (syllabus):** formulate, estimate and evaluate regression-based survival models. Critically evaluate the choice of method in relation to study design.
 
-**Lectures:** 5 (19 Nov, time-dependent variables, immortal time bias, landmark analysis), 6 (24 Nov, joint models of longitudinal and survival data), 10 (8 Dec, job duration example with time-varying income)
+**Lectures:** 5 (time-dependent variables, immortal time bias, landmark analysis; slides dated 19 Nov), 6 (24 Nov, joint models), 10 (8 Dec, job duration with yearly income).
 
-**Collett 2023:** Ch 8 Time-dependent variables, pp. 251–284 (core: §8.1–8.3)
+**Collett 2023:** §8.1 Types of time-dependent variables, pp. 251–252 · §8.2 Modelling, pp. 252–256 · §8.6 Applications, pp. 260–269 · §8.7 Joint modelling, pp. 269–282 (the idea only). Landmark analysis is not in the book.
 
-**Computer exercise:** cs3 (time-dependent covariates and recurrent events).
+**Computer exercise:** cs3 (time-dependent recovery status, and an age effect that changes with time).
 
-**Estimated time when built:** about 4 hours.
+**Data:** `heart` from the survival package: 103 patients accepted to the Stanford heart transplant programme. `aortic` in `sta310r`: 256 patients followed after heart valve surgery (Collett Example 8.5).
+
+**Estimated time:** about 3.5 hours.
 :::
 
-::: {.callout-note}
-## Not built yet
-This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+::: {.callout-note collapse="true"}
+## Before you start (click to check)
+
+1. At each event time, the Cox model compares the person with the event with everyone **still at risk** ([theme 3](theme3.qmd)).
+2. Under proportional hazards, the hazard ratio does not change with time ([theme 4](theme4.qmd#t4-1)).
+3. A mixed model with a random intercept and slope gives each person their own line around a common line (from STA240).
+:::
+
+::: {.callout-note icon=false}
+## What is enough?
+
+**Be able to explain:** internal versus external covariates, what a hazard ratio means when the covariate changes, why "ever treated" gives immortal time bias, two ways to avoid it, and what the two parts of a joint model do.
+
+**Enough to recognise:** how the data are reshaped in R (`tmerge`, `survSplit`), the `tt()` function, and extensions of the joint model (time lag, slope).
+:::
+
+## 7.1 Covariates that change {#t7-1 .topic flag="objective"}
+
+::: {.callout-note icon=false}
+## Definition
+A **time-dependent covariate** $x(t)$ is a covariate whose value can change during follow-up. The Cox model then uses the **current** value:
+$$h_i(t) = h_0(t)\exp(\beta\, x_i(t))$$
+
+*Everyday example:* the risk of slipping today depends on whether there is ice today, not on whether there was ice on the day you moved in.
+:::
+
+| | **Internal** | **External** |
+|---|---|---|
+| Comes from | the patient | outside the patient, or is known in advance |
+| Exists after death? | No | Yes |
+| Examples | Bilirubin, blood pressure, graft versus host disease | Air pollution, season, age, a planned dose schedule |
+| Be careful because | it carries information about the disease itself, and may lie on the path from treatment to outcome | usually unproblematic |
+
+<div class="drill" data-drill="internal"></div>
+
+### How the data look
+
+Each patient gets **one row per period with constant covariate values**, written as (start, stop]. The event indicator is 1 only in the row where the event happens.
+
+```{r}
+#| label: heart-rows
+subset(heart, id %in% c(1, 3, 4), select = c(id, start, stop, event, transplant))
+```
+
+::: {.read-output}
+| Row | Meaning |
+|---|---|
+| Patient 1 | Never transplanted, died on day 50 |
+| Patient 3, first row | Waited from day 0 to day 1. `event = 0`, because the patient was still alive |
+| Patient 3, second row | Transplanted from day 1, died on day 16 |
+| Patient 4 | Waited until day 36, was transplanted, and died on day 39 |
+:::
+
+The rows are pieces of **one** follow-up, not independent patients. This is no problem here: in every risk set the patient appears only once, with the row that covers that day.
+
+**Interpreting $\beta$.** $\exp(\beta)$ compares two patients **at the same time**, whose **current** values differ by one unit. The model is no longer a proportional hazards model: the hazard ratio between two given patients changes whenever their covariates change, even though $\beta$ is constant.
+
+::: {.callout-warning}
+## Common confusions
+- **A covariate that changes is not the same as an effect that changes.** See section 7.3.
+- **Adjusting for an internal covariate can hide a treatment effect.** If the treatment works by lowering bilirubin, a model with current bilirubin removes that part of the effect, because bilirubin is a mediator.
+- **Between two measurements, the last value is carried forward.** This is an assumption, not a fact.
+:::
+
+:::: {.quiz}
+A Cox model with current log bilirubin gives a hazard ratio of 3.9. What does this compare?
+
+- One patient at the end of follow-up with the same patient at the start
+- **Two patients at the same time, whose current log bilirubin differs by 1**
+- Patients with high and low log bilirubin at the start of the study
+- The average log bilirubin during follow-up between two patients
+
+::: {.exp}
+The model uses the current value at each event time and compares patients who are at risk on the same day. The value at the start matters only until the next measurement.
+:::
+::::
+
+## 7.2 Immortal time bias {#t7-2 .topic flag="objective"}
+
+::: {.callout-note icon=false}
+## Definition
+**Immortal time** is follow-up during which the event **cannot** happen, because of how the groups were defined. **Immortal time bias** arises when this safe time is counted as time with treatment.
+
+*Everyday example:* people who have received a pension for ten years live longer than average. The pension did not save them. They had to reach that age to be in the group.
+:::
+
+Does a heart transplant improve survival? A patient who receives a heart on day 100 must have survived 100 days. Patients who died while waiting are all in the group "never transplanted".
+
+```{r}
+#| label: immortal-fig
+#| echo: false
+#| fig-width: 7.5
+#| fig-height: 3
+#| fig-cap: "Time from acceptance (day 0) for two invented patients. The orange part is immortal: had B died there, B would have been in the other group."
+par(mar = c(4, 7, 1, 1))
+plot(NA, xlim = c(0, 200), ylim = c(0.4, 2.7), axes = FALSE, xlab = "Days since acceptance", ylab = "")
+axis(1, col = col_grey, col.axis = col_ink)
+axis(2, at = 2:1, labels = c("A: no heart", "B: transplant"), las = 1, tick = FALSE)
+segments(0, 2, 40, 2, lwd = 9, col = col_grey, lend = 1); points(40, 2, pch = 4, cex = 1.5, lwd = 2.5)
+text(47, 2, "dies on day 40, still waiting", adj = 0, cex = 0.85)
+segments(0, 1, 100, 1, lwd = 9, col = col_orange, lend = 1)
+segments(100, 1, 190, 1, lwd = 9, col = col_blue, lend = 1); points(190, 1, pch = 4, cex = 1.5, lwd = 2.5)
+text(50, 1.35, "waits 100 days: cannot die here", cex = 0.85, col = col_orange)
+text(145, 1.35, "after the transplant", cex = 0.85, col = col_blue)
+```
+
+### Two analyses of the same patients
+
+```{r}
+#| label: heart-two
+# Naive: one row per patient, "ever transplanted" used from day 0
+one <- aggregate(cbind(stop, event, transplant) ~ id + age + surgery + year,
+                 data = heart, FUN = max)
+fit_naive <- coxph(Surv(stop, event) ~ transplant + age + surgery + year, data = one)
+
+# Correct: transplant is 0 while waiting and 1 afterwards
+fit_td <- coxph(Surv(start, stop, event) ~ transplant + age + surgery + year, data = heart)
+
+rbind(naive = summary(fit_naive)$conf.int["transplant", c(1, 3, 4)],
+      time_dependent = summary(fit_td)$conf.int["transplant", c(1, 3, 4)]) |> round(2)
+```
+
+```{r}
+#| label: heart-num
+#| include: false
+pt <- tapply(heart$stop - heart$start, heart$transplant, sum)
+de <- tapply(heart$event, heart$transplant, sum)
+ptn <- tapply(one$stop, one$transplant, sum); den <- tapply(one$event, one$transplant, sum)
+hn <- exp(coef(fit_naive)["transplant"]); ht <- exp(coef(fit_td)["transplant"])
+```
+
+::: {.read-output}
+| Row | Meaning |
+|---|---|
+| `naive` `r round(hn, 2)` | "Transplant lowers the hazard of death by `r round(100 * (1 - hn))`%." Wrong: the waiting time has been given to the transplant group |
+| `time_dependent` `r round(ht, 2)` | No sign of an effect, and a wide interval |
+:::
+
+**Where the bias comes from.** Of the `r sum(one$transplant == 0)` patients who never received a heart, `r den[1]` died, most of them early while waiting. The transplanted patients spent about `r round(pt[1] - ptn[1])` days waiting without a single death. The naive analysis counts those days as days **with** a transplant.
+
+**The rule:** never define a group at time 0 by something that happens later.
+
+<div class="drill" data-drill="immortal"></div>
+
+### Another way out: landmark analysis
+
+Choose a **landmark time**, for example day 30. Keep only patients who are alive and followed on that day, group them by their status **on that day**, and start the clock there.
+
+```{r}
+#| label: landmark
+L <- 30
+alive <- subset(heart, stop > L)
+alive$tx_by_L <- as.numeric(alive$transplant == 1 & alive$start < L)
+lm_dat <- aggregate(cbind(stop, event, tx_by_L) ~ id + age + surgery + year, alive, max)
+fit_lm <- coxph(Surv(stop - L, event) ~ tx_by_L + age + surgery + year, data = lm_dat)
+c(patients = nrow(lm_dat), transplanted_by_day_30 = sum(lm_dat$tx_by_L))
+round(summary(fit_lm)$conf.int["tx_by_L", c(1, 3, 4)], 2)
+```
+
+| | Time-dependent Cox model | Landmark analysis |
+|---|---|---|
+| Uses | All patients | Only those alive at the landmark |
+| Treatment after the landmark | Counted from the day it starts | Ignored |
+| Choice to defend | None | The landmark day: try several |
+| Simple Kaplan–Meier plot | No | Yes |
+
+**The same trap in other studies:** responders versus non-responders to chemotherapy, patients who completed treatment versus those who did not, and "statin users" defined by a prescription during follow-up.
+
+::: {.callout-note icon=false}
+## ✏️ On paper: find the immortal time
+
+A register study follows patients after a heart attack. "Users" collected at least one prescription for a new drug within 12 months. "Non-users" did not. Users have much lower mortality in the 12 months after the heart attack.
+
+(a) Where is the immortal time? (b) In which direction is the comparison biased? (c) Suggest two better analyses.
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+(a) The time from the heart attack to the first prescription. A user must have been alive to collect it. (b) In favour of the drug: early deaths end up among the non-users. (c) Drug use as a time-dependent covariate (0 before the first prescription, 1 after), or a landmark analysis, for example grouping by use during the first 3 months among those alive at 3 months and following them from there.
+:::
+
+:::: {.quiz}
+True or false: a landmark analysis removes immortal time bias because everyone in it has survived to the landmark.
+
+- **True**
+- False
+
+::: {.exp}
+True. Groups are defined at the landmark and follow-up starts there, so no group has guaranteed survival time. The price is that earlier deaths and later treatment changes are left out.
+:::
+::::
+
+## 7.3 A covariate that changes, or an effect that changes? {#t7-3 .topic flag="lab"}
+
+These two sound alike but are different problems.
+
+| | The **covariate** changes: $\beta\, x(t)$ | The **effect** changes: $\beta(t)\, x$ |
+|---|---|---|
+| Example | Transplant status goes from 0 to 1 | A treatment helps in the first year and then stops helping |
+| Is $x$ fixed? | No | Yes, it can be a baseline covariate |
+| Is $\beta$ fixed? | Yes | No |
+| Purpose | Use up to date information | Handle non-proportional hazards ([theme 4](theme4.qmd#t4-4)) |
+
+For a changing effect, a common choice is $\beta(t) = \beta_0 + \beta_1 g(t)$, for example with $g(t) = \log t$. Then $\beta_1 = 0$ means proportional hazards, so the test of $H_0: \beta_1 = 0$ is a test of that assumption. The hazard ratio **at time $t$** is $\exp(\beta_0 + \beta_1 g(t))$.
+
+:::: {.quiz}
+A model for a baseline treatment gives log HR(t) = −0.8 + 0.4 t, with t in years. What is the hazard ratio after 2 years?
+
+- 0.45, the same as at the start
+- 0.67, a weaker effect than at the start
+- **1.00, the effect has disappeared**
+- 1.49, the treatment is now harmful
+
+::: {.exp}
+−0.8 + 0.4 × 2 = 0, and exp(0) = 1. At the start the hazard ratio was exp(−0.8) = 0.45, so the benefit fades and is gone after two years.
+:::
+::::
+
+## 7.4 Joint models {#t7-4 .topic flag="notes"}
+
+::: {.callout-note icon=false}
+## Definition
+A **joint model** fits two linked models at the same time:
+
+1. a **longitudinal** part: a mixed model for how the marker develops in each patient, $m_i(t)$
+2. a **survival** part: a hazard that depends on the **underlying** current value, $h_i(t) = h_0(t)\exp(\gamma x_i + \alpha\, m_i(t))$
+
+*Everyday example:* your bathroom scale jumps up and down from day to day. A joint model first finds the smooth trend in your weight, and then asks how the trend relates to your health.
+:::
+
+**Why not just use the measured values?** An ordinary time-dependent Cox model assumes that
+
+- the marker stays exactly the same between two visits and then **jumps** (a step function), and
+- it is measured **without error**. Random measurement error usually pulls the hazard ratio towards 1.
+
+```{r}
+#| label: joint-fig
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.6
+#| fig-cap: "One invented patient. The Cox model with a time-dependent covariate uses the grey steps. The joint model uses the blue line."
+set.seed(4); v <- c(0, 1, 2.2, 3.1, 4.4, 5.5); y <- 150 - 5 * v + c(6, -14, 12, -9, 15, -10)
+base_plot(c(0, 7), c(90, 175), "Years since surgery", "Marker")
+lines(c(v, 7), c(y, y[6]), type = "s", col = col_grey, lwd = 2.5)
+abline(150, -5, col = col_blue, lwd = 2.5); points(v, y, pch = 19, col = col_orange)
+legend("topright", bty = "n", lwd = c(NA, 2.5, 2.5), pch = c(19, NA, NA), col = c(col_orange, col_grey, col_blue),
+       legend = c("measured values", "last value carried forward", "underlying trend m(t)"), cex = 0.85)
+```
+
+### Example: the heart after valve surgery
+
+256 patients were followed after replacement of the aortic valve (Collett Example 8.5). The marker is the left ventricular mass index (LVMI), a measure of an enlarged heart. Questions: does LVMI fall after surgery, and does a high LVMI raise the risk of death?
+
+```{r}
+#| label: lme
+aortic$female <- as.numeric(aortic$sex == 1)
+long <- lme(lvmi ~ time + age + female + redo + emerg + dm + factor(type),
+            random = ~ time | id, data = aortic)
+round(summary(long)$tTable[c("time", "female"), c("Value", "Std.Error", "p-value")], 3)
+```
+
+```{r}
+#| label: lme-num
+#| include: false
+lt <- summary(long)$tTable
+```
+
+::: {.read-output}
+| Part | Result | Meaning |
+|---|---|---|
+| Longitudinal | time `r round(lt["time", 1], 1)` | LVMI falls by about `r round(-lt["time", 1], 1)` units per year on average (the mixed model alone, fitted above) |
+| Longitudinal | female `r round(lt["female", 1])` | Women have lower LVMI |
+| Survival | $\alpha = 0.008$ | From the joint model in lectures 5 and 6 (Collett Table 8.11): the link between the **true current** LVMI and the log hazard of death |
+:::
+
+**Reading $\alpha$.** For 10 units higher LVMI the hazard ratio is $\exp(10 \cdot 0.008) = `r round(exp(0.08), 2)`$, about 8% higher hazard of death at that time. In the joint model the evidence for a fall over time was weak ($p = 0.14$ in lecture 6), so be careful about saying that LVMI falls.
+
+<div class="drill" data-drill="joint"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **$\alpha$ is not the effect of LVMI at surgery.** It belongs to the underlying value at the current time.
+- **Joint does not mean two separate analyses.** Both parts share the same random effects and are estimated together.
+:::
+
+:::: {.quiz}
+What is the main reason to prefer a joint model to a Cox model with the last measured value?
+
+- It can be used when there are no events in the data
+- It removes the need for repeated measurements
+- **It takes measurement error in the marker into account**
+- It makes the proportional hazards assumption testable
+
+::: {.exp}
+The joint model uses a smooth underlying trajectory instead of the raw values, which contain error and are carried forward as steps.
+:::
+::::
+
+## 7.5 Exam-style practice {#t7-5 .topic flag="inferred"}
+
+::: {.callout-important}
+## Exam-style written question
+**In a study of lung cancer, patients whose tumour shrinks during the first cycles of chemotherapy ("responders") are compared with the others from the start of treatment. Responders have HR 0.45 for death. (a) Explain why this hazard ratio is misleading. (b) Describe a landmark analysis with a landmark at 3 months: who is included, how are they grouped, and when does the clock start? (c) Describe a Cox model with response as a time-dependent covariate. What does the hazard ratio in it compare?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Immortal time bias. To be a responder a patient must live until the response is seen, so patients who die early are automatically non-responders. The hazard ratio mixes this selection with any real difference. (b) Include only patients alive and under follow-up at 3 months, group them by response at 3 months, and count survival from 3 months. Changes after that are ignored. (c) Response is 0 until the day it is recorded and 1 afterwards. At each death the patient who dies is compared with everyone at risk that day, by their response status on that day. The hazard ratio compares patients who currently have a response with patients who currently do not. It is still not proof of a causal effect, since responders may differ in other ways.
+:::
+
+::: {.callout-important}
+## Exam-style written question
+**True or false? Give a reason. (a) "Air pollution is an internal covariate, since the patient breathes it in." (b) "A Cox model with time-dependent covariates is still a proportional hazards model." (c) "Each patient has several rows in the data, so the standard errors must be corrected for dependence even if every patient can have only one event."**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) False. The pollution level exists whether the patient is alive or not, so it is external. (b) False. The hazard ratio between two patients depends on their current covariate values, which change over time. (c) False. The rows are pieces of one follow-up, and a patient appears at most once in each risk set. Correction is needed when a patient can have **several events** ([theme 8](theme8.qmd)).
 :::
 
 ## Course quiz: Chapter 8: Time-dependent variables {#q8 .topic flag="keyq"}
@@ -101,12 +432,3 @@ Why is it not valid simply to compare the survival of patients who received an o
 Patients must survive long enough to receive an organ, so the transplant group gets 'immortal time'. Treat transplant as a time-dependent covariate instead.
 :::
 ::::
-
-
-### Planned content
-
-- External versus internal time-dependent covariates
-- The model h(t) = h0(t) exp(β x(t)): the hazard at t depends on the current value
-- Immortal time bias: why 'ever transplanted' as a fixed covariate makes transplant look protective
-- Landmark analysis as an alternative
-- Joint models: a mixed model for the marker plus a survival model, and why (measurement error, step functions)

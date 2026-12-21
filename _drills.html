@@ -533,6 +533,283 @@
     };
   };
 
+  /* Reading survreg output: time ratio and hazard ratio (theme 5) */
+  DRILLS.timeratio = function () {
+    var a = pick([-0.9, -0.7, -0.5, -0.3, 0.3, 0.4, 0.6, 0.8]);
+    var s = pick([0.5, 0.7, 0.8, 1.2, 1.5]);
+    var tr = Math.exp(a), hr = Math.exp(-a / s), med = pick([10, 20, 24, 36]);
+    return {
+      title: 'Read a Weibull model from survreg',
+      skill: 'You can turn survreg output into a time ratio and a hazard ratio.',
+      question: '<p>The event is death. A Weibull model from <code>survreg</code> gives:</p>' +
+        table(['', 'Value'], [['treatment', fmt(a, 2)], ['Scale (σ)', fmt(s, 1)]]) +
+        '<p>Time ratio = exp(α). Hazard ratio = exp(−α/σ). Shape γ = 1/σ. The median in the control group is <b>' + med + '</b> months.</p>',
+      inputs: [
+        { label: 'Time ratio', answer: tr, tol: 0.015 },
+        { label: 'Median with treatment (months)', answer: med * tr, tol: Math.max(0.15, 0.015 * med * tr) },
+        { label: 'Hazard ratio', answer: hr, tol: Math.max(0.015, 0.01 * hr) },
+        { label: 'The hazard over time', options: ['Rises (γ above 1)', 'Falls (γ below 1)'], answer: s < 1 ? 0 : 1 }
+      ],
+      solution: '<p>Time ratio = exp(' + fmt(a, 2) + ') = <b>' + fmt(tr, 2) + '</b>, so the median becomes ' + med + ' × ' + fmt(tr, 2) + ' = <b>' + fmt(med * tr, 1) + '</b> months.</p>' +
+        '<p>HR = exp(−(' + fmt(a, 2) + ') / ' + fmt(s, 1) + ') = <b>' + fmt(hr, 2) + '</b>. Shape = 1/' + fmt(s, 1) + ' = ' + fmt(1 / s, 2) + ', so the hazard ' + (s < 1 ? 'rises' : 'falls') + '.</p>' +
+        '<p>Treatment ' + (a > 0 ? 'lengthens survival: time ratio above 1, hazard ratio below 1' : 'shortens survival: time ratio below 1, hazard ratio above 1') + '.</p>'
+    };
+  };
+
+  /* Comparing parametric models with AIC (theme 5) */
+  DRILLS.aic = function () {
+    var names = ['Exponential', 'Weibull', 'Log-logistic'], k = [1, 2, 2];
+    var base = rnd(200, 900, 1), lo, aic, best, second;
+    do {
+      lo = [base + rnd(1, 9, 1), base + rnd(0, 7, 1), base + rnd(0, 7, 1)];
+      aic = lo.map(function (l, i) { return 2 * l + 2 * k[i]; });
+      best = aic.indexOf(Math.min.apply(null, aic));
+      second = sortNum(aic)[1] - aic[best];
+    } while (Math.abs(second - 2) < 0.3 || Math.abs(second - 4) < 0.3 || second < 0.2);
+    return {
+      title: 'Compare parametric models with AIC',
+      skill: 'You can compare parametric models with AIC.',
+      question: '<p>Three models are fitted to the same data. AIC = −2 log L + 2 × (number of parameters).</p>' +
+        table(['Model', 'log L', 'Parameters'], names.map(function (m, i) { return [m, '−' + fmt(lo[i], 1), k[i]]; })) +
+        '<p>Rule of thumb from the lecture: a difference below 2 means no real difference.</p>',
+      inputs: [
+        { label: 'AIC of the exponential model', answer: aic[0], tol: 0.06 },
+        { label: 'Model with the best AIC', options: names, answer: best },
+        { label: 'Is it clearly ahead of the second best (difference of 2 or more)?', options: ['Yes', 'No'], answer: second >= 2 ? 0 : 1 }
+      ],
+      solution: '<p>AIC: ' + names.map(function (m, i) { return m + ' ' + fmt(aic[i], 1); }).join(', ') + '. Lowest is best: <b>' + names[best] + '</b>, ahead by ' + fmt(second, 1) + '.</p>' +
+        '<p>AIC only <b>ranks</b> the models you tried. The best of three bad models is still bad, so check the fit in a plot as well.</p>'
+    };
+  };
+
+  /* Piecewise exponential model by hand (theme 6) */
+  DRILLS.piecewise = function () {
+    var pt = [pick([100, 200, 400]), pick([100, 200, 250])], d = [pick([10, 20, 30]), pick([5, 10, 15])];
+    var r = [d[0] / pt[0], d[1] / pt[1]];
+    var S = Math.exp(-(r[0] * 1 + r[1] * 1));
+    return {
+      title: 'Piecewise exponential model by hand',
+      skill: 'You can estimate a piecewise constant hazard.',
+      question: '<p>Follow up is cut into two intervals. The hazard is constant within each: rate = events / person time.</p>' +
+        table(['Interval', 'Events', 'Person years'], [['Year 0 to 1', d[0], pt[0]], ['Year 1 to 2', d[1], pt[1]]]) +
+        '<p>S(2) = exp(−H(2)), where H(2) = rate 1 × 1 year + rate 2 × 1 year.</p>',
+      inputs: [
+        { label: 'Rate in year 0 to 1 (3 decimals)', answer: r[0], tol: 0.003 },
+        { label: 'Rate in year 1 to 2 (3 decimals)', answer: r[1], tol: 0.003 },
+        { label: 'S(2)', answer: S, tol: 0.006 }
+      ],
+      solution: '<p>Rates: ' + d[0] + '/' + pt[0] + ' = <b>' + fmt(r[0], 3) + '</b> and ' + d[1] + '/' + pt[1] + ' = <b>' + fmt(r[1], 3) + '</b> per person year. H(2) = ' + fmt(r[0] + r[1], 3) + ', so S(2) = <b>' + fmt(S, 3) + '</b>.</p>' +
+        '<p>With one interval this is the exponential model. With one interval per event time it gives the Cox estimates.</p>'
+    };
+  };
+
+  /* Mixture cure model (theme 6) */
+  DRILLS.cure = function () {
+    var p = pick([0.2, 0.3, 0.4, 0.5]), s = pick([0.1, 0.2, 0.4, 0.5, 0.6]);
+    var S = p + (1 - p) * s;
+    return {
+      title: 'Survival in a cure model',
+      skill: 'You can calculate survival in a mixture cure model.',
+      question: '<p>In a mixture cure model S(t) = π + (1 − π) × S<sub>n</sub>(t). The cured share is π = <b>' + p + '</b>. Among those not cured, survival at 5 years is S<sub>n</sub>(5) = <b>' + s + '</b>.</p>',
+      inputs: [
+        { label: 'S(5) in the whole group', answer: S, tol: 0.006 },
+        { label: 'The level where the curve flattens out', answer: p, tol: 0.001 },
+        { label: 'Share of the 5 year survivors who are cured', answer: p / S, tol: 0.012 }
+      ],
+      solution: '<p>S(5) = ' + p + ' + ' + fmt(1 - p, 1) + ' × ' + s + ' = <b>' + fmt(S, 2) + '</b>. The curve flattens at π = <b>' + p + '</b>, because S<sub>n</sub> goes to 0.</p>' +
+        '<p>Cured share among the survivors: ' + p + ' / ' + fmt(S, 2) + ' = <b>' + fmt(p / S, 2) + '</b>. It is higher than π, since only those not cured leave.</p>'
+    };
+  };
+
+  /* Internal or external covariate (theme 7) */
+  DRILLS.internal = function () {
+    var cases = [
+      ['Blood pressure measured at every visit', 0, 'It is produced by the patient and exists only while the patient is alive and followed.'],
+      ['Onset of graft versus host disease after a transplant', 0, 'The patient has to be alive to develop it, and it reflects the disease process.'],
+      ['CD4 count in patients with HIV', 0, 'A biomarker is produced by the patient and stops existing at death.'],
+      ['Tumour size on repeated scans', 0, 'It can only be measured on a living patient and is part of the disease process.'],
+      ['Daily level of air pollution in the city', 1, 'It is the same whether the patient lives or not.'],
+      ['Age during follow up', 1, 'Once the birth date is known, age is known for every future day.'],
+      ['A dose schedule fixed before the study started', 1, 'It is known in advance and not affected by how the patient is doing.'],
+      ['Season of the year', 1, 'It does not depend on the patient at all.']
+    ];
+    var c = pick(cases);
+    return {
+      title: 'Internal or external covariate?',
+      skill: 'You can tell internal from external time-dependent covariates.',
+      question: '<p>A covariate changes during follow up: <b>' + c[0] + '</b>.</p>',
+      inputs: [
+        { label: 'Type', options: ['Internal', 'External'], answer: c[1] },
+        { label: 'Is a value still defined after the patient has died?', options: ['Yes', 'No'], answer: c[1] === 1 ? 0 : 1 }
+      ],
+      solution: '<p><b>' + (c[1] ? 'External' : 'Internal') + '.</b> ' + c[2] + '</p>' +
+        '<p>Test question: would the value still exist if the patient had died yesterday?</p>'
+    };
+  };
+
+  /* Immortal time: move the waiting time to the right group (theme 7) */
+  DRILLS.immortal = function () {
+    var d0 = pick([10, 20, 30]), d1 = pick([10, 20, 30]);
+    var p0 = pick([100, 200]), wait = pick([100, 200, 300]), p1 = pick([200, 400, 500]);
+    var naive = (d1 / (p1 + wait)) / (d0 / p0), right = (d1 / p1) / (d0 / (p0 + wait));
+    return {
+      title: 'Put the waiting time in the right group',
+      skill: 'You can show how immortal time makes a treatment look protective.',
+      question: '<p>Patients join a waiting list. Some get a transplant, others never do. Person years and deaths:</p>' +
+        table(['', 'Person years', 'Deaths'], [
+          ['Never transplanted', p0, d0],
+          ['Transplanted: time <b>before</b> the transplant', wait, 0],
+          ['Transplanted: time <b>after</b> the transplant', p1, d1]]) +
+        '<p>Rate = deaths / person years. Rate ratio = transplant rate / no transplant rate.</p>',
+      inputs: [
+        { label: 'Naive rate ratio ("ever transplanted" from day 0)', answer: naive, tol: 0.015 },
+        { label: 'Correct rate ratio (waiting time counted as not transplanted)', answer: right, tol: Math.max(0.015, 0.01 * right) },
+        { label: 'The naive analysis makes the transplant look', options: ['Better than it is', 'Worse than it is'], answer: 0 }
+      ],
+      solution: '<p>Naive: (' + d1 + '/' + (p1 + wait) + ') / (' + d0 + '/' + p0 + ') = <b>' + fmt(naive, 2) + '</b>. Correct: (' + d1 + '/' + p1 + ') / (' + d0 + '/' + (p0 + wait) + ') = <b>' + fmt(right, 2) + '</b>.</p>' +
+        '<p>The ' + wait + ' waiting years have 0 deaths <b>by construction</b>: anyone who died there never got a transplant. The naive analysis gives that safe time to the transplant group.</p>'
+    };
+  };
+
+  /* Joint model: effect of the current marker value (theme 7) */
+  DRILLS.joint = function () {
+    var a = pick([0.005, 0.008, 0.01, 0.02]), u = pick([10, 20, 50]);
+    var b0 = pick([100, 120, 150]), b1 = pick([-2, -1, 2, 3]), t = pick([2, 4, 5]);
+    return {
+      title: 'Read a joint model',
+      skill: 'You can read the two parts of a joint model.',
+      question: '<p>Longitudinal part, for one patient: m(t) = <b>' + b0 + ' ' + (b1 < 0 ? '− ' : '+ ') + Math.abs(b1) + 't</b> (t in years). Survival part: h(t) = h<sub>0</sub>(t) exp(α m(t)) with α = <b>' + a + '</b>.</p>',
+      inputs: [
+        { label: 'The underlying marker value m(' + t + ')', answer: b0 + b1 * t, tol: 0.05 },
+        { label: 'Hazard ratio for a marker value ' + u + ' units higher', answer: Math.exp(a * u), tol: 0.012 }
+      ],
+      solution: '<p>m(' + t + ') = ' + b0 + (b1 < 0 ? ' − ' : ' + ') + Math.abs(b1) + ' × ' + t + ' = <b>' + (b0 + b1 * t) + '</b>.</p>' +
+        '<p>HR = exp(' + a + ' × ' + u + ') = <b>' + fmt(Math.exp(a * u), 2) + '</b>: at any time, a patient whose <b>true current</b> value is ' + u + ' units higher has ' + fmt(100 * (Math.exp(a * u) - 1), 0) + '% higher hazard.</p>'
+    };
+  };
+
+  /* Risk sets for repeated events: AG vs PWP (theme 8) */
+  DRILLS.riskset = function () {
+    var ids = ['A', 'B', 'C', 'D', 'E'], people, day, ag, pwp;
+    do {
+      day = pick([30, 40, 50, 60]);
+      people = ids.map(function () {
+        var end = pick([25, 45, 70, 90, 100]), ev = [], n = pick([0, 1, 1, 2]);
+        while (ev.length < n) { var e = rnd(5, end - 1); if (ev.indexOf(e) < 0 && e !== day) ev.push(e); }
+        return { end: end, ev: sortNum(ev) };
+      });
+      ag = people.filter(function (p) { return p.end >= day; }).length;
+      pwp = people.filter(function (p) { return p.end >= day && p.ev.filter(function (e) { return e < day; }).length === 1; }).length;
+    } while (ag === pwp || pwp === 0);
+    return {
+      title: 'Who is at risk? Andersen–Gill and PWP',
+      skill: 'You can count the risk set for repeated events in the AG and PWP models.',
+      question: '<p>Five patients and their infections (days):</p>' +
+        table(['Patient', 'Infections on day', 'Followed to day'], people.map(function (p, i) { return [ids[i], p.ev.length ? p.ev.join(', ') : 'none', p.end]; })) +
+        '<p>Look at day <b>' + day + '</b>. AG: everyone still followed is at risk of an infection. PWP, second infection: only those still followed who have had exactly one.</p>',
+      inputs: [
+        { label: 'Number at risk on day ' + day + ' in the AG model', answer: ag, tol: 0 },
+        { label: 'Number at risk of a second infection in the PWP model', answer: pwp, tol: 0 }
+      ],
+      solution: '<p>Still followed on day ' + day + ': ' + ids.filter(function (x, i) { return people[i].end >= day; }).join(', ') + ' = <b>' + ag + '</b>. Of these, exactly one earlier infection: ' +
+        ids.filter(function (x, i) { return people[i].end >= day && people[i].ev.filter(function (e) { return e < day; }).length === 1; }).join(', ') + ' = <b>' + pwp + '</b>.</p>'
+    };
+  };
+
+  /* Start-stop rows for repeated events (theme 8) */
+  DRILLS.startstop = function () {
+    var e1 = rnd(5, 40), e2 = e1 + rnd(5, 40), end = e2 + rnd(5, 40);
+    var opts = [
+      '(0, ' + e1 + '] event · (' + e1 + ', ' + e2 + '] event · (' + e2 + ', ' + end + '] censored',
+      '(0, ' + e1 + '] event · (0, ' + e2 + '] event · (0, ' + end + '] censored',
+      '(0, ' + e1 + '] censored · (' + e1 + ', ' + e2 + '] event · (' + e2 + ', ' + end + '] event'
+    ];
+    var order = pick([[0, 1, 2], [1, 0, 2], [2, 1, 0], [1, 2, 0]]);
+    return {
+      title: 'From a patient history to rows',
+      skill: 'You can write a history of repeated events as start and stop rows.',
+      question: '<p>A patient has infections on days <b>' + e1 + '</b> and <b>' + e2 + '</b> and is followed to day <b>' + end + '</b>.</p>',
+      inputs: [
+        { label: 'Rows, with time counted from the start', options: order.map(function (i) { return opts[i]; }), answer: order.indexOf(0) },
+        { label: 'Number of events this patient adds in an AG model', answer: 2, tol: 0 },
+        { label: 'Gap time from the first to the second infection', answer: e2 - e1, tol: 0 }
+      ],
+      solution: '<p><b>' + opts[0] + '</b>. Each row starts where the last one stopped, and only the final row is censored.</p>' +
+        '<p>Gap time restarts the clock after each event: ' + e2 + ' − ' + e1 + ' = <b>' + (e2 - e1) + '</b> days.</p>'
+    };
+  };
+
+  /* Frailty multiplies the hazard (theme 8) */
+  DRILLS.frailty = function () {
+    var z = pick([0.5, 0.7, 1.4, 2, 2.5]), hr = pick([0.5, 0.6, 0.8]), b = pick([2, 4, 5, 10]);
+    return {
+      title: 'What a frailty does to the hazard',
+      skill: 'You can calculate a hazard with a frailty.',
+      question: '<p>h(t) = z × h<sub>0</sub>(t) × exp(βx). At this time the baseline hazard is <b>' + b + '</b> per 100 person years. The treatment HR is <b>' + hr + '</b>. A patient has frailty z = <b>' + z + '</b>.</p>',
+      inputs: [
+        { label: 'Hazard without treatment (per 100 person years)', answer: z * b, tol: 0.02 },
+        { label: 'Hazard with treatment (per 100 person years)', answer: z * b * hr, tol: 0.02 },
+        { label: 'Compared with an average person (z = 1), this person is', options: ['More prone to the event', 'Less prone to the event'], answer: z > 1 ? 0 : 1 }
+      ],
+      solution: '<p>Without: ' + z + ' × ' + b + ' = <b>' + fmt(z * b, 2) + '</b>. With: × ' + hr + ' = <b>' + fmt(z * b * hr, 2) + '</b>.</p>' +
+        '<p>The treatment HR compares people with the <b>same</b> frailty. That is why it is called a conditional hazard ratio.</p>'
+    };
+  };
+
+  /* Cause-specific or Fine-Gray (theme 9) */
+  DRILLS.csfg = function () {
+    var cases = [
+      ['Does smoking raise the rate of dementia among people who are still alive and free of dementia?', 0],
+      ['Does a new drug act on the biological process that causes relapse?', 0],
+      ['Is the exposure a cause of kidney failure, or do exposed people just die earlier?', 0],
+      ['What share of 80 year old patients will actually have a relapse within 10 years?', 1],
+      ['A clinic wants a risk score for the 5 year probability of a second fracture.', 1],
+      ['How many hip replacements will need a revision, given that many patients die first?', 1]
+    ];
+    var c = pick(cases);
+    return {
+      title: 'Cause-specific or Fine and Gray?',
+      skill: 'You can choose between cause-specific and Fine and Gray models.',
+      question: '<p>There is a competing event. The question is: <b>' + c[0] + '</b></p>',
+      inputs: [
+        { label: 'The question is about', options: ['Rate among those still event-free (cause)', 'Share who will have the event (prediction)'], answer: c[1] },
+        { label: 'Model', options: ['Cause-specific Cox model', 'Fine and Gray model'], answer: c[1] }
+      ],
+      solution: c[1] ? '<p>This asks how many will <b>actually</b> get the event, so people who die first must count as people who never get it: <b>cumulative incidence</b> and the <b>Fine and Gray</b> model.</p>'
+        : '<p>This asks what drives the event <b>among those who can still have it</b>: a <b>cause-specific</b> Cox model, with competing events treated as censored.</p>'
+    };
+  };
+
+  /* State probabilities one step at a time: Aalen-Johansen (theme 9) */
+  DRILLS.states = function () {
+    var a = pick([0.2, 0.3, 0.4]), b = pick([0.1, 0.2]), c = pick([0.1, 0.2, 0.25]);
+    var p1 = 1 - a - b, p2 = a, p3 = b;
+    var q1 = p1 * (1 - a - b), q2 = p1 * a + p2 * (1 - c), q3 = p3 + p1 * b + p2 * c;
+    return {
+      title: 'Where are the patients after two periods?',
+      skill: 'You can calculate state probabilities in an illness–death model.',
+      question: '<p>Everyone starts in <b>Transplant</b>. In each period:</p>' +
+        table(['From', 'To', 'Probability'], [['Transplant', 'Recovery', a], ['Transplant', 'Relapse/death', b], ['Recovery', 'Relapse/death', c]]) +
+        '<p>Those who do not move stay where they are. Relapse/death cannot be left.</p>',
+      inputs: [
+        { label: 'In Transplant after 1 period', answer: p1, tol: 0.003 },
+        { label: 'In Transplant after 2 periods', answer: q1, tol: 0.006 },
+        { label: 'In Recovery after 2 periods', answer: q2, tol: 0.006 },
+        { label: 'In Relapse/death after 2 periods', answer: q3, tol: 0.006 }
+      ],
+      solution: '<p>After 1: ' + fmt(p1, 2) + ', ' + fmt(p2, 2) + ', ' + fmt(p3, 2) + '.</p>' +
+        '<p>After 2: Transplant ' + fmt(p1, 2) + ' × ' + fmt(1 - a - b, 2) + ' = <b>' + fmt(q1, 3) + '</b>. Recovery = new ' + fmt(p1 * a, 3) + ' + those who stayed ' + fmt(p2 * (1 - c), 3) + ' = <b>' + fmt(q2, 3) + '</b>. Relapse/death is the rest, <b>' + fmt(q3, 3) + '</b>.</p>' +
+        '<p>The Aalen–Johansen estimator does this at every event time. The three numbers always add up to 1.</p>'
+    };
+  };
+
+  /* A random drill from the whole app (theme 10) */
+  DRILLS.mixed = function () {
+    var names = Object.keys(DRILLS).filter(function (k) { return k !== 'mixed'; });
+    var d = DRILLS[pick(names)]();
+    return { title: 'Mixed practice: ' + d.title, skill: d.skill, question: d.question, inputs: d.inputs, solution: d.solution };
+  };
+
   /* ── rendering ─────────────────────────────────────────────────────── */
   function render(box) {
     var name = box.getAttribute('data-drill');

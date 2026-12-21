@@ -12,22 +12,119 @@ knitr::opts_chunk$set(comment = "", fig.align = "center")
 options(width = 80)
 ```
 
+## 6.0 Introduction {#t6-0 .topic}
+
 ::: {.theme-meta}
-**Learning outcomes (syllabus):** Explain the principles of parametric models. Describe the purpose of methods for non-proportional hazards.
+**Learning outcomes (syllabus):** explain the principles of parametric models. Describe the purpose of methods for non-proportional hazards.
 
-**Lectures:** 8 (1 Dec, proportional odds and cure models), 9 (4 Dec, piecewise exponential model, Poisson regression, Royston–Parmar splines), 12 (15 Dec, discrete time models)
+**Lectures:** 8 (1 Dec, proportional odds and cure models), 9 (4 Dec, piecewise exponential model, Poisson regression, Royston–Parmar splines), 12 (15 Dec, discrete time models).
 
-**Collett 2023:** Ch 6 Flexible parametric models, pp. 217–234 (core: §6.1) · §5.15–5.16 Proportional odds and cure models, pp. 206–214 · discrete time models have no chapter; related: §3.3.2 (ties), pp. 58–60, and §9.1 (interval censoring), pp. 285–288
+**Collett 2023:** §6.1 Piecewise exponential model, pp. 217–220 · §6.2 and §6.4 Splines and the log cumulative hazard, pp. 220–225 and 226–233 (the idea only) · §5.15 Proportional odds, pp. 208–211 · §5.16 Cure rates, pp. 211–213. Discrete time models have no chapter; related: §3.3.2 (ties), pp. 58–60, and §9.1 (interval censoring), pp. 285–288.
 
-**Computer exercise:** Not yet listed.
+**Data:** `veteran` (137 men with lung cancer, lecture 9), `lung` (lecture 8 and 9), `breast` (lecture 8) and `Rossi` (lecture 12).
 
-**Estimated time when built:** about 3 hours.
+**Estimated time:** about 3 hours.
 :::
 
-::: {.callout-note}
-## Partly built
-Section 6.2 (discrete time models) and the course quiz are ready. The rest will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+::: {.callout-note collapse="true"}
+## Before you start (click to check)
+
+1. The exponential model has a constant hazard, estimated by events / person time ([theme 5](theme5.qmd#t5-1)).
+2. For a Weibull model, $\log H(t)$ is a straight line in $\log t$ ([theme 5](theme5.qmd#t5-2)).
+3. Poisson regression models counts, with log person time as an **offset**.
 :::
+
+::: {.callout-note icon=false}
+## What is enough?
+
+**Be able to explain:** the purpose of each model in this theme, how a piecewise constant hazard is estimated, what a plateau in a survival curve may mean, and when a proportional odds model fits better than proportional hazards.
+
+**Enough to recognise:** how spline terms are built, the likelihood of a cure model, and the proof that Poisson regression gives the same answer.
+:::
+
+| Problem | Model that helps |
+|---|---|
+| No standard distribution fits, but you want a smooth curve | Royston–Parmar spline model (6.3) |
+| You want hazard levels per period, with standard software | Piecewise exponential model (6.1) |
+| Time is counted in whole periods | Discrete time model (6.2) |
+| The effect fades with time | Proportional odds model (6.4) |
+| Part of the group will never have the event | Cure model (6.4) |
+
+## 6.1 The piecewise exponential model {#t6-1 .topic flag="notes"}
+
+::: {.callout-note icon=false}
+## Definition
+Follow-up is cut into intervals, and the hazard is assumed to be **constant within each interval** but may differ between them:
+$$h_i(t) = \lambda_j \exp(\beta x_i) \quad \text{for } t \text{ in interval } j$$
+
+*Everyday example:* a train ticket costs one price in rush hour and another at night. Within each period the price is fixed.
+:::
+
+It is a middle way between two models you know:
+
+| Number of intervals | You get |
+|---|---|
+| One | The exponential model |
+| A few, with about equally many events in each | The piecewise exponential model |
+| One for every event time | The same estimates as a **Cox model** |
+
+**The link to Poisson regression.** If events happen at a constant rate $\lambda$, the number of events during person time $t$ is Poisson distributed with mean $\lambda t$. So an ordinary Poisson regression can fit the model, with one row per person and interval, and $\log(\text{time in the interval})$ as offset:
+$$\log \mu_{ij} = \log \lambda_j + \log t_{ij} + \beta x_i$$
+
+### Reading the output
+
+```{r}
+#| label: pwe
+vet <- veteran
+vet$test <- as.numeric(vet$trt == 2)          # 1 = new treatment
+vet_long <- survSplit(Surv(time, status) ~ test + karno, data = vet,
+                      cut = c(30, 90, 180), episode = "interval")
+vet_long$days <- vet_long$time - vet_long$tstart
+
+fit_pwe <- glm(status ~ factor(interval) - 1 + test + karno + offset(log(days)),
+               family = poisson, data = vet_long)
+round(cbind(rate_or_HR = exp(coef(fit_pwe)), p = coef(summary(fit_pwe))[, 4]), 3)
+
+fit_cox <- coxph(Surv(time, status) ~ test + karno, data = vet, ties = "breslow")
+round(exp(coef(fit_cox)), 3)
+```
+
+```{r}
+#| label: pwe-num
+#| include: false
+e6 <- exp(coef(fit_pwe)); c6 <- exp(coef(fit_cox))
+```
+
+::: {.read-output}
+| Part of the output | Meaning |
+|---|---|
+| `factor(interval)1` to `4` | Baseline **hazard** (deaths per day) in days 0–30, 30–90, 90–180 and after 180, for standard treatment and Karnofsky score 0. The level is hypothetical; compare the intervals with each other |
+| `test` `r round(e6["test"], 2)` | HR for the new treatment. $p = `r round(coef(summary(fit_pwe))["test", 4], 2)`$: no evidence of a difference |
+| `karno` `r round(e6["karno"], 2)` | Each extra point of performance score lowers the hazard by about `r round(100 * (1 - e6["karno"]))`% |
+| Cox model | HR `r round(c6["test"], 2)` and `r round(c6["karno"], 2)`: close, with only four intervals |
+:::
+
+**What you gain compared with Cox:** estimated hazard levels, smooth predictions and room for time-dependent covariates. **What you pay:** you choose the cut points, and the data set gets longer.
+
+<div class="drill" data-drill="piecewise"></div>
+
+::: {.callout-warning}
+## Common confusion
+**The extra rows do not add information.** 137 men became `r nrow(vet_long)` rows, but there are still `r sum(vet$status)` deaths. The rows only show who was at risk in which interval.
+:::
+
+:::: {.quiz}
+A piecewise exponential model uses four intervals. What is assumed?
+
+- The hazard is the same in all four of the intervals
+- **The hazard is constant within each of the intervals**
+- The survival curve is a straight line in each interval
+- The number of events is the same in all intervals
+
+::: {.exp}
+Constant within, free between. Choosing intervals with similar numbers of events is a recommendation for stable estimates, not an assumption.
+:::
+::::
 
 ## 6.2 Discrete time models {#t6-2 .topic flag="notes"}
 
@@ -156,6 +253,187 @@ False. It means 15% of those **still at risk** at the start of period 3. People 
 (a) Time is counted in cycles, so it is truly discrete, and many couples conceive in the same cycle (heavy ties). (b) In any given cycle, among couples who have not yet conceived, the odds of conceiving are 30% lower for smokers than for non-smokers. The interval goes from 45% to 11% lower and does not include 1, so the data support a lower chance of conception among smokers. (c) Time would then be continuous but coarsely measured. A complementary log-log model fits better and gives a hazard ratio. If the time between interviews varies, add the log of the interval length as an offset.
 :::
 
+## 6.3 Royston–Parmar spline models {#t6-3 .topic flag="notes"}
+
+::: {.callout-note icon=false}
+## Definition
+A **Royston–Parmar model** describes the log cumulative hazard with a smooth, flexible curve, a **spline**, instead of a straight line:
+$$\log H_i(t) = s(\log t) + \beta x_i$$
+
+*Everyday example:* a spline is a flexible ruler. Boat builders used thin strips of wood, bent around fixed points, to draw smooth hulls. The word **spline** comes from those strips. The fixed points are called **knots**.
+:::
+
+For a Weibull model $\log H(t)$ is a **straight line** in $\log t$. The spline allows that line to bend. With no internal knots there is nothing to bend, and the model **is** the Weibull model.
+
+```{r}
+#| label: rp
+suppressMessages(library(flexsurv))
+lung_cc <- na.omit(survival::lung[, c("time", "status", "sex", "age", "ph.ecog")])
+lung_cc$dead   <- as.numeric(lung_cc$status == 2)
+lung_cc$female <- as.numeric(lung_cc$sex == 2)
+
+rp <- lapply(0:2, function(k)
+  flexsurvspline(Surv(time, dead) ~ female + age + ph.ecog, data = lung_cc, k = k))
+data.frame(internal_knots = 0:2,
+           AIC = round(sapply(rp, AIC), 1),
+           HR_female = round(sapply(rp, function(m) exp(m$res["female", "est"])), 2))
+```
+
+```{r}
+#| label: rp-plot
+#| echo: false
+#| fig-width: 8.5
+#| fig-height: 3.6
+par(mfrow = c(1, 2), mar = c(4, 4.2, 2.2, 1))
+nd <- data.frame(female = 0, age = 62, ph.ecog = 1); tt <- seq(5, 1000, length.out = 150)
+for (ty in c("survival", "hazard")) {
+  y0 <- summary(rp[[1]], newdata = nd, type = ty, t = tt, ci = FALSE)[[1]]$est
+  y2 <- summary(rp[[3]], newdata = nd, type = ty, t = tt, ci = FALSE)[[1]]$est
+  base_plot(c(0, 1000), c(0, if (ty == "survival") 1 else max(y0, y2) * 1.1), "Days",
+            if (ty == "survival") "Survival" else "Hazard per day", paste("Man, 62 years, ECOG 1:", ty))
+  lines(tt, y0, col = col_blue, lwd = 2.4); lines(tt, y2, col = col_orange, lwd = 2.4)
+  if (ty == "survival") legend("topright", bty = "n", lwd = 2.4, col = c(col_blue, col_orange),
+                               legend = c("no knots = Weibull", "two knots"), cex = 0.85)
+}
+```
+
+**Reading.** The hazard ratio for sex is the same whatever the number of knots, and AIC does not improve. The survival curves almost coincide. So the simpler Weibull model is enough here, as in lecture 9. The hazard curves differ a little more, since small bends in $H(t)$ show up clearly in its slope.
+
+| | Cox | Royston–Parmar | Weibull |
+|---|---|---|---|
+| Baseline hazard | Free, not estimated directly | Smooth and flexible | Can only rise or only fall |
+| Hazard ratios | Yes | Yes | Yes |
+| Smooth curves and prediction beyond follow-up | No | Yes, with care | Yes, with care |
+| You must choose | Nothing | Number of knots | The distribution |
+
+The standard Royston–Parmar model still assumes **proportional hazards**. The flexible part is the baseline, not the covariate effect.
+
+:::: {.quiz}
+What does a Royston–Parmar model make flexible, compared with a Weibull model?
+
+- The effect of the treatment over time
+- **The shape of the baseline hazard**
+- The way censored patients are handled
+- The number of events needed per variable
+
+::: {.exp}
+The spline replaces the straight line for the baseline log cumulative hazard. The covariate effect is still one constant hazard ratio, unless time interactions are added.
+:::
+::::
+
+## 6.4 Fading effects and cure {#t6-4 .topic flag="notes"}
+
+### Proportional odds: an effect that fades
+
+::: {.callout-note icon=false}
+## Definition
+In a **proportional odds (PO)** model the **odds** of surviving past $t$ differ by the same factor at every time:
+$$\frac{S_i(t)}{1 - S_i(t)} = e^{\beta x_i}\,\frac{S_0(t)}{1 - S_0(t)}$$
+:::
+
+If the odds ratio is constant, the **hazard ratio** cannot be. It starts close to the odds ratio and moves towards 1 as time passes. This fits situations where a difference **wears off**: a treatment that stops working, or a high-risk group where the weakest have already died. The most important PO model is the **log-logistic** model, which is also an AFT model.
+
+```{r}
+#| label: po
+suppressMessages(library(sta310r))
+breast$stained <- as.numeric(breast$stain == 2)
+fit_po <- survreg(Surv(time, status) ~ stained, data = breast, dist = "loglogistic")
+fit_wb <- survreg(Surv(time, status) ~ stained, data = breast, dist = "weibull")
+c(alpha = unname(coef(fit_po)[2]), scale = fit_po$scale) |> round(3)
+c(time_ratio = unname(exp(coef(fit_po)[2])),
+  odds_ratio_death = unname(exp(-coef(fit_po)[2] / fit_po$scale))) |> round(2)
+c(AIC_loglogistic = AIC(fit_po), AIC_weibull = AIC(fit_wb)) |> round(1)
+```
+
+```{r}
+#| label: po-plot
+#| echo: false
+#| fig-width: 6.5
+#| fig-height: 3.4
+#| fig-cap: "The hazard ratio implied by the fitted proportional odds model. It starts near the odds ratio and falls towards 1."
+k <- 1 / fit_po$scale; or <- exp(-coef(fit_po)[2] * k); tt <- seq(0.5, 220, length.out = 300)
+S1 <- 1 / (1 + (tt / exp(sum(coef(fit_po))))^k); S0 <- 1 / (1 + (tt / exp(coef(fit_po)[1]))^k)
+hr_t <- or * S1 / S0
+base_plot(c(0, 220), c(0, 5), "Months", "Hazard ratio")
+abline(h = 1, lty = 2, col = col_grey); lines(tt, hr_t, col = col_orange, lwd = 2.5)
+```
+
+::: {.read-output}
+| Part of the output | Meaning |
+|---|---|
+| `time_ratio` `r round(exp(coef(fit_po)[2]), 2)` | Survival times of women with a stained tumour are about a third as long |
+| `odds_ratio_death` `r round(or, 2)` | At **any** time, their odds of having died are about four times as high |
+| AIC | Log-logistic is `r round(AIC(fit_wb) - AIC(fit_po), 1)` lower than Weibull: some support for an effect that fades, but weak with 45 women |
+:::
+
+### Cure models: when the curve flattens
+
+::: {.callout-note icon=false}
+## Definition
+A **mixture cure model** assumes two hidden groups: a share $\pi$ who are cured and will never have the event, and the rest, with survival $S_n(t)$:
+$$S(t) = \pi + (1 - \pi)\, S_n(t)$$
+
+*Everyday example:* among people who move to a new city, some will never move again. The share still living there falls at first and then levels out, above zero.
+:::
+
+```{r}
+#| label: cure-fig
+#| echo: false
+#| fig-width: 6.5
+#| fig-height: 3.4
+#| fig-cap: "Invented example with 40% cured. The survival curve of the whole group flattens at the cured share."
+tt <- seq(0, 15, length.out = 200)
+base_plot(c(0, 15), c(0, 1), "Years", "Survival")
+abline(h = 0.4, lty = 2, col = col_grey)
+lines(tt, exp(-0.4 * tt), col = col_orange, lwd = 2.5); lines(tt, 0.4 + 0.6 * exp(-0.4 * tt), col = col_blue, lwd = 2.5)
+legend("topright", bty = "n", lwd = 2.5, col = c(col_blue, col_orange), legend = c("whole group", "those not cured"), cex = 0.9)
+text(11, 0.34, "cured share 0.40", col = col_ink, cex = 0.85)
+```
+
+**The sign to look for** is a long, flat **plateau** in the Kaplan–Meier curve, with many people still followed. The model gives two answers: how large is the cured share, and how fast do events come among those not cured? A treatment may affect one but not the other.
+
+<div class="drill" data-drill="cure"></div>
+
+::: {.callout-warning}
+## Common confusion
+**A flat tail is not proof of cure.** If follow-up is short, or few people are left, the curve is flat simply because no events were seen. Check the number at risk under the plateau.
+:::
+
+:::: {.quiz}
+A new drug and the old one have crossed no curves, but the hazard ratio moves from 0.4 towards 1 over five years. Which model describes this with a single number?
+
+- A Cox model with proportional hazards
+- An exponential model for both of the groups
+- **A proportional odds model for survival**
+- A Weibull model with a common shape
+
+::: {.exp}
+With a constant odds ratio, the hazard ratio moves towards 1 over time. The other three models all assume a hazard ratio that stays the same.
+:::
+::::
+
+## 6.5 Exam-style practice {#t6-5 .topic flag="inferred"}
+
+::: {.callout-important}
+## Exam-style written question
+**A Poisson regression with the offset log(person years) gives these rate estimates for recurrence in the control group: year 1: 0.20, year 2: 0.10, year 3 and later: 0.05 per person year. The hazard ratio for treatment is 0.70. (a) Which survival model is this, and what does it assume? (b) Calculate the probability of being free from recurrence after 2 years in both groups. (c) Would a Weibull model be possible for this pattern? (d) What would happen to the hazard ratio if the data were split at every event time?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) A piecewise exponential model: constant hazard within each interval, and proportional hazards for treatment. (b) Control: $H(2) = 0.20 + 0.10 = 0.30$, so $S(2) = e^{-0.30} = 0.74$. Treatment: $H(2) = 0.70 \cdot 0.30 = 0.21$, so $S(2) = e^{-0.21} = 0.81$. (c) Yes, possibly: the hazard only falls, and a Weibull model with shape below 1 also gives a falling hazard. The fit must be checked. (d) It would become the same as in a Cox model.
+:::
+
+::: {.callout-important}
+## Exam-style written question
+**After a new treatment for childhood leukaemia, the Kaplan–Meier curve for relapse falls to 0.75 during the first 4 years and then stays there until year 12, with 180 children still followed at year 8. (a) What does the shape suggest? (b) Which model would you propose, and what are its two parts? (c) Why does the number 180 matter?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) A plateau: about 75% seem never to relapse. (b) A mixture cure model, $S(t) = \pi + (1-\pi) S_n(t)$, with $\pi$ the cured share (about 0.75) and $S_n(t)$ the survival of those not cured. Covariates can affect either part. (c) A plateau is only convincing if many are still at risk. With few children left, the flat curve could simply mean that there was little chance to see an event.
+:::
+
 ## Course quiz: Chapter 6: Flexible parametric models {#q6 .topic flag="keyq"}
 
 The course's own quiz, verbatim. Piecewise exponential hazards, flexible spline models, comparison using AIC, and interpretation of hazard ratios and survival curves. Reading: Collett (2023), §6.1–6.4. The explanations are written for this app.
@@ -250,11 +528,3 @@ A fitted flexible model follows the Kaplan–Meier curve closely during follow-u
 Beyond the last observation there are no data to check the curve: the prediction rests only on the model's assumptions.
 :::
 ::::
-
-
-### Planned content
-
-- Piecewise exponential model: a constant hazard within each interval, and the link to Poisson regression
-- Royston–Parmar models: a spline for the log cumulative hazard, and what you gain compared with Cox
-- Cure models: when part of the group will never have the event (a plateau in the KM curve)
-- Proportional odds models: when the effect fades over time

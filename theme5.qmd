@@ -3,21 +3,376 @@ title: "5 · Parametric models"
 subtitle: "Exponential, Weibull and AFT models: when assuming a shape for the hazard pays off"
 ---
 
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({ library(survival); library(sta310r) })
+source("_helpers.R")
+knitr::opts_chunk$set(comment = "", fig.align = "center")
+options(width = 80)
+lung_cc <- na.omit(survival::lung[, c("time", "status", "sex", "age", "ph.ecog")])
+lung_cc$dead   <- as.numeric(lung_cc$status == 2)
+lung_cc$female <- as.numeric(lung_cc$sex == 2)
+```
+
+## 5.0 Introduction {#t5-0 .topic}
+
 ::: {.theme-meta}
-**Learning outcomes (syllabus):** Explain the principles of parametric models for analysing and comparing survival. Formulate, estimate and evaluate regression-based survival models.
+**Learning outcomes (syllabus):** explain the principles of parametric models for analysing and comparing survival. Formulate, estimate and evaluate regression-based survival models.
 
-**Lectures:** 7 (27 Nov, parametric models, checking fit with log cumulative hazard plots, AFT), 8 (1 Dec, overview: PH versus AFT models)
+**Lectures:** 7 (27 Nov, parametric models, checking fit, AFT), 8 (1 Dec, PH versus AFT, lung cancer example, extrapolation).
 
-**Collett 2023:** Ch 5 Parametric regression models, pp. 147–216 (core: §5.1–5.2, §5.6–5.7, §5.10–5.11) · Ch 7 Model checking in parametric models, pp. 235–250
+**Collett 2023:** §5.1 Models for the hazard function, pp. 147–157 · §5.2 Assessing suitability, pp. 157–159 · §5.6 Weibull PH model, pp. 176–183 · §5.10–5.11 AFT models, pp. 190–197 · §7.1.2 Cox–Snell residuals, p. 236 · §7.3 Observed and fitted curves, pp. 241–244.
 
-**Computer exercise:** Not yet listed.
+**Data:** `lung` from the survival package (lecture 8): 227 patients with advanced lung cancer and complete covariates. Time in days, the event is death.
 
-**Estimated time when built:** about 3 hours.
+**Estimated time:** about 3 hours.
 :::
 
-::: {.callout-note}
-## Not built yet
-This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.
+::: {.callout-note collapse="true"}
+## Before you start (click to check)
+
+1. $S(t) = \exp(-H(t))$, and $\log(-\log S(t)) = \log H(t)$ ([theme 1](theme1.qmd#t1-3)).
+2. A Cox model leaves the baseline hazard $h_0(t)$ unspecified ([theme 3](theme3.qmd#t3-1)).
+3. AIC: lower is better, with a penalty for each parameter.
+:::
+
+::: {.callout-note icon=false}
+## What is enough?
+
+**Be able to explain:** what the exponential and Weibull models assume about the hazard, how a log cumulative hazard plot and a Cox–Snell plot are read, the difference between a time ratio and a hazard ratio, and why extrapolation is risky.
+
+**Enough to recognise:** log-logistic and log-normal (hazards that rise and then fall), Gompertz, the Gumbel distribution, and the derivations that link the PH and AFT versions of the Weibull model.
+:::
+
+## 5.1 Assuming a shape for the hazard {#t5-1 .topic flag="objective"}
+
+::: {.callout-note icon=false}
+## Definition
+A **parametric** survival model assumes that survival times follow a named distribution. The whole hazard curve is then described by one or two **parameters**, instead of being left free as in the Cox model.
+
+*Everyday example:* Kaplan–Meier draws a coastline from the points you have measured. A parametric model says "this coast is an arc of a circle" and only needs to find the circle. If it really is an arc, you get a smooth line and can guess how it continues. If not, the line is wrong everywhere.
+:::
+
+| Model | Hazard | Shape over time | Example where it may fit |
+|---|---|---|---|
+| **Exponential** | $h(t) = \lambda$ | Constant | A rare accident that is as likely today as next year |
+| **Weibull** | $h(t) = \lambda\gamma t^{\gamma-1}$ | Rises if $\gamma > 1$, falls if $\gamma < 1$, constant if $\gamma = 1$ | Wear and tear (rises), recovery after surgery (falls) |
+| **Log-logistic, log-normal** | More complex | Can **rise and then fall** | Risk that peaks some time after an intervention |
+
+Here $\lambda$ (lambda) is the **scale** (how high) and $\gamma$ (gamma) is the **shape** (which way it bends).
+
+```{r}
+#| label: shapes
+#| echo: false
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| fig-cap: "The same median (12 months) in every curve, but different shapes. The Weibull model can only rise or only fall."
+par(mfrow = c(1, 2), mar = c(4, 4.2, 2.2, 1))
+tt <- seq(0.3, 36, length.out = 400); med <- 12
+g <- c(0.6, 1, 2); cols <- c(col_green, col_blue, col_orange)
+base_plot(c(0, 36), c(0, 0.25), "Months", "Hazard per month", "Hazard")
+for (i in 1:3) { l <- log(2) / med^g[i]; lines(tt, l * g[i] * tt^(g[i] - 1), col = cols[i], lwd = 2.4) }
+b <- 2.5; lines(tt, (b / med) * (tt / med)^(b - 1) / (1 + (tt / med)^b), col = col_ink, lwd = 2.4, lty = 2)
+base_plot(c(0, 36), c(0, 1), "Months", "Survival", "Survival")
+for (i in 1:3) lines(tt, exp(-log(2) / med^g[i] * tt^g[i]), col = cols[i], lwd = 2.4)
+lines(tt, 1 / (1 + (tt / med)^b), col = col_ink, lwd = 2.4, lty = 2)
+legend("topright", bty = "n", cex = 0.8, lwd = 2.4, lty = c(1, 1, 1, 2), col = c(cols, col_ink),
+       legend = c("Weibull 0.6", "Weibull 1 = exponential", "Weibull 2", "log-logistic"))
+```
+
+**What you gain and what you pay**
+
+| Gain | Price |
+|---|---|
+| Smooth survival and hazard curves | The answer is wrong if the shape is wrong |
+| Smaller standard errors when the shape is right | You have to check the shape |
+| Mean, any percentile, and prediction beyond follow-up | Prediction beyond the data can never be checked |
+| Left and interval censoring are easy to include | Time-dependent covariates are hard to include |
+
+**How it is fitted.** With maximum likelihood ([theme 3](theme3.qmd)). A person with an event at $t$ contributes the density $f(t)$; a censored person contributes $S(t)$, the probability of getting that far. Unlike the Cox **partial** likelihood, the full likelihood uses the actual times, not only their order. For the exponential model the estimate is simple: $\hat\lambda$ = events divided by total person time.
+
+```{r}
+#| label: exp-rate
+c(deaths = sum(lung_cc$dead), person_days = sum(lung_cc$time),
+  rate_per_100_days = round(100 * sum(lung_cc$dead) / sum(lung_cc$time), 3))
+```
+
+<div class="drill" data-drill="exponential"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **"Constant hazard" does not mean constant survival.** The hazard is the rate among those still at risk. With a constant rate, survival falls along a curve $\exp(-\lambda t)$.
+- **The exponential model is a Weibull model** with $\gamma = 1$. That is why the two can be compared by asking whether the shape differs from 1.
+:::
+
+:::: {.quiz}
+A machine part fails more and more often as it gets older. Which Weibull shape describes this?
+
+- A shape parameter below 1
+- A shape parameter equal to 1
+- **A shape parameter above 1**
+- Any shape, it depends on the scale
+
+::: {.exp}
+Wear and tear gives a rising hazard, and the Weibull hazard rises when the shape is above 1. The scale sets how high the hazard is, not which way it bends.
+:::
+::::
+
+## 5.2 Does the shape fit? {#t5-2 .topic flag="notes"}
+
+Lectures 7 and 8 use four checks. No single one proves that a model is right.
+
+| Check | What you do | A good fit looks like |
+|---|---|---|
+| **AIC** | Compare several distributions | Lowest AIC (a difference below 2 means no real difference) |
+| **Log cumulative hazard plot** | Plot $\log(-\log \hat S(t))$ against $\log t$ | A **straight line** for Weibull, with slope $\gamma$; slope 1 for exponential |
+| **Kaplan–Meier overlay** | Draw the fitted curve on top of KM | The curves follow each other |
+| **Cox–Snell residuals** | Plot their cumulative hazard against the residuals | A line through the origin with **slope 1** |
+
+### Step 1: AIC
+
+```{r}
+#| label: aic
+models <- c("exponential", "weibull", "loglogistic", "lognormal")
+aic <- sapply(models, function(m) AIC(survreg(Surv(time, dead) ~ 1, data = lung_cc, dist = m)))
+round(sort(aic), 1)
+```
+
+Weibull has the lowest AIC, `r round(sort(aic)[2] - sort(aic)[1], 1)` ahead of the next one. The rule of thumb in lecture 8 is: below 2 no difference, 4 to 7 clearly worse, above 10 no support.
+
+### Step 2: the plots
+
+```{r}
+#| label: fit-plots
+#| fig-width: 9
+#| fig-height: 3.9
+fit_w <- survreg(Surv(time, dead) ~ 1, data = lung_cc, dist = "weibull")
+shape <- 1 / fit_w$scale
+lambda <- exp(-coef(fit_w) / fit_w$scale)
+km <- survfit(Surv(time, dead) ~ 1, data = lung_cc)
+
+par(mfrow = c(1, 2), mar = c(4, 4.2, 2.2, 1))
+plot(log(km$time), log(-log(km$surv)), pch = 19, cex = 0.5, col = col_blue, bty = "l",
+     xlab = "log(days)", ylab = "log(-log S)", main = "Log cumulative hazard", font.main = 1)
+abline(log(lambda), shape, col = col_orange, lwd = 2)
+
+plot(km, conf.int = TRUE, col = col_blue, bty = "l", xlab = "Days", ylab = "Survival",
+     main = "Kaplan–Meier and Weibull", font.main = 1)
+curve(exp(-lambda * x^shape), add = TRUE, col = col_orange, lwd = 2)
+```
+
+::: {.read-output}
+| What you see | Meaning |
+|---|---|
+| Points near a line (left) | A Weibull model is plausible. The slope is the shape, `r round(shape, 2)` |
+| Slope above 1 | The hazard of death rises with time |
+| Early points off the line | Few deaths so far, so these points are uncertain. Judge the main part of the plot |
+| Orange inside the blue band (right) | The fitted curve agrees with the data during follow-up |
+:::
+
+The same kind of plot works for the exponential model ($-\log \hat S(t)$ against $t$ should be a straight line) and for the log-logistic model (log odds of having had the event against $\log t$).
+
+### Step 3: Cox–Snell residuals
+
+The **Cox–Snell residual** of a person is the model's own cumulative hazard at that person's time, $r_i = \hat H_i(t_i)$. If the model is right, these residuals behave like survival times with a constant hazard of 1. So their estimated cumulative hazard should follow the line $y = x$. A censored time gives a censored residual.
+
+```{r}
+#| label: coxsnell
+#| fig-width: 9
+#| fig-height: 3.9
+fit_w3 <- survreg(Surv(time, dead) ~ female + age + ph.ecog, data = lung_cc, dist = "weibull")
+fit_l3 <- survreg(Surv(time, dead) ~ female + age + ph.ecog, data = lung_cc, dist = "lognormal")
+z_w <- (log(lung_cc$time) - predict(fit_w3, type = "lp")) / fit_w3$scale
+z_l <- (log(lung_cc$time) - predict(fit_l3, type = "lp")) / fit_l3$scale
+cs <- list("Weibull" = exp(z_w), "Log-normal" = -log(1 - pnorm(z_l)))
+
+par(mfrow = c(1, 2), mar = c(4, 4.2, 2.2, 1))
+for (m in names(cs)) {
+  res <- survfit(Surv(cs[[m]], lung_cc$dead) ~ 1)
+  plot(res$time, res$cumhaz, pch = 19, cex = 0.5, col = col_blue, bty = "l",
+       xlim = c(0, 3.5), ylim = c(0, 3.5), xlab = "Cox–Snell residual",
+       ylab = "Cumulative hazard", main = m, font.main = 1)
+  abline(0, 1, col = col_orange, lwd = 2)
+}
+```
+
+**Reading.** The Weibull residuals follow the line closely. The log-normal residuals bend away from it. Points far to the right rest on few people, so do not judge a model by the last points.
+
+<div class="drill" data-drill="aic"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **Straight and parallel answer different questions.** One straight line: Weibull is plausible. Two **parallel** lines: proportional hazards is plausible ([theme 4](theme4.qmd#t4-2)). Two straight **and** parallel lines: a Weibull PH model.
+- **AIC cannot compare a Cox model with a Weibull model.** One uses a partial likelihood and the other a full likelihood.
+:::
+
+::: {.callout-note icon=false}
+## ✏️ On paper: read a log cumulative hazard plot
+
+A log cumulative hazard plot of a new data set is a straight line through $(\log t, y) = (0, -4)$ and $(4, 2)$.
+
+(a) What is the slope, and which model does the line suggest? (b) Does the hazard rise or fall? (c) What would the line look like if the exponential model were true?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer to the paper task
+(a) The slope is $(2 - (-4))/4 = 1.5$. A straight line suggests a Weibull model with shape $\gamma = 1.5$. (b) $\gamma > 1$, so the hazard rises. (c) Also a straight line, but with slope 1.
+:::
+
+## 5.3 Time ratio or hazard ratio: AFT models {#t5-3 .topic flag="objective"}
+
+::: {.callout-note icon=false}
+## Definition
+In an **accelerated failure time (AFT)** model, covariates multiply the **survival time** instead of the hazard:
+$$\log T_i = \mu + \alpha x_i + \sigma \varepsilon_i$$
+$\exp(\alpha)$ is the **time ratio**: every percentile of the survival time, including the median, is multiplied by it.
+
+*Everyday example:* dogs are often said to age seven times as fast as humans. The life course has the same shape, but the clock runs faster.
+:::
+
+| | Proportional hazards (PH) | Accelerated failure time (AFT) |
+|---|---|---|
+| Covariates multiply | the hazard | the survival time |
+| Result | hazard ratio $\exp(\beta)$ | time ratio $\exp(\alpha)$ |
+| Longer survival is | HR **below** 1 | time ratio **above** 1 |
+| In words | "42% lower hazard of death" | "survival times are 49% longer" |
+
+**The Weibull model is both.** It is the only distribution with both properties, so one can be turned into the other: $\text{HR} = \exp(-\alpha/\sigma)$ and $\gamma = 1/\sigma$.
+
+### Reading survreg output
+
+```{r}
+#| label: survreg
+fit_w3 <- survreg(Surv(time, dead) ~ female + age + ph.ecog,
+                  data = lung_cc, dist = "weibull")
+summary(fit_w3)$table |> round(3)
+round(cbind(time_ratio = exp(coef(fit_w3)), exp(confint(fit_w3)),
+            HR = exp(-coef(fit_w3) / fit_w3$scale))[-1, ], 2)
+```
+
+```{r}
+#| label: survreg-num
+#| include: false
+a <- coef(fit_w3); s3 <- fit_w3$scale; tr <- exp(a); hr <- exp(-a / s3)
+cx <- coxph(Surv(time, dead) ~ female + age + ph.ecog, data = lung_cc)
+```
+
+::: {.read-output}
+| Part of the output | Meaning |
+|---|---|
+| `female` `r round(a["female"], 2)` | $\alpha$ on the log time scale. **Positive = longer survival**, the opposite of a Cox coefficient |
+| `time_ratio` `r round(tr["female"], 2)` | Women's survival times are about `r round(100 * (tr["female"] - 1))`% longer than men's of the same age and ECOG score |
+| `HR` `r round(hr["female"], 2)` | The same effect as a hazard ratio: `r round(100 * (1 - hr["female"]))`% lower hazard of death |
+| `ph.ecog` `r round(tr["ph.ecog"], 2)` | Each step worse in function multiplies survival time by `r round(tr["ph.ecog"], 2)`, so it becomes `r round(100 * (1 - tr["ph.ecog"]))`% shorter |
+| `Log(scale)` `r round(log(s3), 2)` | $\sigma = \exp(`r round(log(s3), 2)`) = `r round(s3, 2)`$, so the shape is $1/\sigma = `r round(1 / s3, 2)`$: a rising hazard. R's **scale** is the inverse of the Weibull **shape** |
+| Interval without 1 | Significant at the 5% level: sex and ECOG, but not age |
+:::
+
+A Cox model on the same data gives the hazard ratios `r round(exp(coef(cx))["female"], 2)` for sex and `r round(exp(coef(cx))["ph.ecog"], 2)` for ECOG, almost the same as the Weibull model. That is reassuring: the shape assumption has not changed the answer.
+
+<div class="drill" data-drill="timeratio"></div>
+
+<div class="drill" data-drill="weibull"></div>
+
+::: {.callout-warning}
+## Common confusions
+- **The sign flips.** In `survreg` a positive coefficient is good news when the event is bad. In `coxph` it is bad news.
+- **A time ratio of 0.5 is not "half the risk".** It means that times are halved. The hazard ratio is another number.
+- **Confidence limits swap places** when a time ratio is turned into a hazard ratio, because of the minus sign.
+:::
+
+:::: {.quiz}
+True or false: in a log-normal AFT model, a time ratio of 1.4 means that the hazard is 40% lower in the treated group at every time.
+
+- True
+- **False**
+
+::: {.exp}
+False. The time ratio says that every percentile of survival time is 40% longer. The log-normal model does not have proportional hazards, so there is no single hazard ratio to state.
+:::
+::::
+
+:::: {.quiz}
+A Weibull model from survreg reports a scale of 0.5. What does this say about the hazard?
+
+- It is constant, because the scale is not the shape
+- It falls with time, because 0.5 is lower than 1
+- **It rises with time, because the shape is 1/0.5 = 2**
+- It is halved in the treated group at all times
+
+::: {.exp}
+R reports the inverse of the Weibull shape and calls it scale. A scale below 1 therefore means a shape above 1, and a rising hazard.
+:::
+::::
+
+## 5.4 Beyond the last observation {#t5-4 .topic flag="notes"}
+
+A fitted parametric model gives survival at any time, also after follow-up has ended. Health economists need this, since a treatment is judged on a whole lifetime but a trial lasts a few years. The problem: **models that agree on the data can disagree badly after it**.
+
+```{r}
+#| label: extrapolate
+#| fig-width: 7
+#| fig-height: 4
+fit_wb <- survreg(Surv(time, dead) ~ female, data = lung_cc, dist = "weibull")
+fit_ll <- survreg(Surv(time, dead) ~ female, data = lung_cc, dist = "loglogistic")
+women <- data.frame(female = 1)
+p <- seq(0.001, 0.999, length.out = 500)
+
+base_plot(c(0, 5), c(0, 1), xlab = "Years", ylab = "Survival, women")
+rect(max(lung_cc$time) / 365.25, 0, 5, 1, col = "#f1f3f5", border = NA)
+km_f <- survfit(Surv(time / 365.25, dead) ~ 1, data = subset(lung_cc, female == 1))
+lines(km_f, conf.int = FALSE, col = col_ink, lwd = 2)
+lines(predict(fit_wb, women, type = "quantile", p = p) / 365.25, 1 - p, col = col_blue, lwd = 2)
+lines(predict(fit_ll, women, type = "quantile", p = p) / 365.25, 1 - p, col = col_orange, lwd = 2)
+legend("topright", bty = "n", lwd = 2, col = c(col_ink, col_blue, col_orange),
+       legend = c("Kaplan–Meier", "Weibull", "Log-logistic"))
+```
+
+```{r}
+#| label: extra-num
+#| include: false
+s5w <- exp(-(1826.25 / exp(sum(coef(fit_wb))))^(1 / fit_wb$scale))
+s5l <- 1 / (1 + (1826.25 / exp(sum(coef(fit_ll))))^(1 / fit_ll$scale))
+```
+
+**Reading.** The grey area has no data. At five years the Weibull model says that `r round(100 * s5w, 1)`% of the women are alive and the log-logistic model says `r round(100 * s5l, 1)`%, about `r round(s5l / s5w)` times as many. Nothing in the data can tell which is right. Lecture 8 shows the same for the mean survival time, which was clearly longer with the log-logistic model.
+
+**What to do in practice:** choose a model that fits **and** has a believable hazard after follow-up, compare several models, and say openly that the extrapolation is an assumption.
+
+:::: {.quiz}
+Two models follow the Kaplan–Meier curve equally well for 3 years but give very different survival at 10 years. What is the best conclusion?
+
+- The model with the lower AIC is right at 10 years
+- **The 10 year result depends on the assumed shape**
+- The data must contain errors, since both models fit
+- The average of the two curves is the correct answer
+
+::: {.exp}
+Follow-up says nothing about year 3 to 10. AIC only measures fit where there are data. Report the disagreement and argue for the shape on medical grounds.
+:::
+::::
+
+## 5.5 Exam-style practice {#t5-5 .topic flag="inferred"}
+
+::: {.callout-important}
+## Exam-style written question
+**A Weibull model from `survreg` for the time to recurrence (months) gives: treatment 0.47 (SE 0.15), scale 0.80. The median time to recurrence in the control group is 20 months. (a) Calculate and interpret the time ratio with a 95% confidence interval. (b) Estimate the median in the treatment group. (c) Calculate the hazard ratio. (d) Does the hazard of recurrence rise or fall with time? (e) Name two ways to check that a Weibull model is reasonable, and say what a good fit looks like.**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) $\exp(0.47) = 1.60$. The interval is $\exp(0.47 \pm 1.96 \cdot 0.15) = (1.19, 2.15)$. Times to recurrence are about 60% longer with treatment, and the interval excludes 1, so the effect is significant at the 5% level. (b) $20 \cdot 1.60 = 32$ months. (c) $\text{HR} = \exp(-0.47/0.80) = 0.56$, a 44% lower hazard. (d) Shape $= 1/0.80 = 1.25 > 1$, so it rises. (e) For example: $\log(-\log \hat S(t))$ against $\log t$ should be a straight line in each group; the cumulative hazard of the Cox–Snell residuals should follow a line through the origin with slope 1; the fitted curve should follow Kaplan–Meier.
+:::
+
+::: {.callout-important}
+## Exam-style written question
+**(a) Name two advantages of a Weibull model over a Cox model, and one disadvantage. (b) A colleague says: "The Weibull standard errors are smaller, so the Weibull model is better." Comment. (c) Why can the two models not be compared with AIC?**
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answer (click to open)
+(a) Advantages: a smooth survival curve and hazard, all percentiles and the mean, prediction beyond follow-up, smaller standard errors if the shape is right, easy handling of interval censoring. Disadvantage: results can be biased if the assumed shape is wrong. (b) Smaller standard errors are the reward for a **correct** assumption, not proof of it. The fit must be checked first. (c) The Weibull model is fitted with a full likelihood that uses the times, the Cox model with a partial likelihood that uses only their order. The two likelihoods are not on the same scale.
 :::
 
 ## Course quiz: Chapter 5: Parametric regression models {#q5 .topic flag="keyq"}
@@ -209,12 +564,3 @@ Why should predicted survival beyond the observed follow-up be interpreted cauti
 Agreement during follow-up says nothing about the unobserved tail; predictions there rest on the model's assumptions.
 :::
 ::::
-
-
-### Planned content
-
-- Why assume a distribution: smooth curves, extrapolation, efficiency, and the price if the shape is wrong
-- Exponential (constant hazard) and Weibull (rising or falling hazard): what the shape parameter says
-- Checking fit: straight lines in log cumulative hazard plots
-- Accelerated failure time models: time ratios versus hazard ratios, and how to read survreg output
-- Drills: exponential, weibull

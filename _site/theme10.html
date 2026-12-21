@@ -23,6 +23,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -73,6 +108,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="custom.css">
 </head>
@@ -137,7 +201,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./theme9.html">
- <span class="dropdown-text">9 · Competing risks</span></a>
+ <span class="dropdown-text">9 · Competing risks and multistate models</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="./theme10.html">
@@ -266,7 +330,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./theme9.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9 · Competing risks</span></a>
+ <span class="menu-text">9 · Competing risks and multistate models</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -312,8 +376,19 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#t10-0" id="toc-t10-0" class="nav-link active" data-scroll-target="#t10-0">10.0 Introduction</a></li>
+  <li><a href="#t10-1" id="toc-t10-1" class="nav-link" data-scroll-target="#t10-1">10.1 Sample size: events first, then participants</a></li>
+  <li><a href="#t10-2" id="toc-t10-2" class="nav-link" data-scroll-target="#t10-2">10.2 Dependent censoring: is the result sensitive?</a></li>
+  <li><a href="#t10-3" id="toc-t10-3" class="nav-link" data-scroll-target="#t10-3">10.3 Which method fits the question?</a></li>
+  <li><a href="#t10-4" id="toc-t10-4" class="nav-link" data-scroll-target="#t10-4">10.4 Survival analysis in decisions</a></li>
+  <li><a href="#t10-5" id="toc-t10-5" class="nav-link" data-scroll-target="#t10-5">10.5 Mixed exam practice</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -338,34 +413,940 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="t10-0" class="level2 topic">
+<h2 class="topic anchored" data-anchor-id="t10-0">10.0 Introduction</h2>
 <div class="theme-meta">
 <p><strong>Learning outcomes (syllabus):</strong> Critically evaluate the choice of method in relation to study design and research question. Reflect on the role of survival analysis in evidence-based decisions that support sustainable development and equal health outcomes.</p>
-<p><strong>Lectures:</strong> All lectures; question session 12 Jan</p>
-<p><strong>Collett 2023:</strong> §3.6 Strategy for model selection, pp.&nbsp;69–75 · §4.5 Recommendations, pp.&nbsp;145–146</p>
+<p><strong>Lectures:</strong> 13 (18 Dec, sample size and dependent censoring); all lectures; question session 12 Jan</p>
+<p><strong>Collett 2023:</strong> Ch 15 Sample size requirements, pp.&nbsp;407–417 (core: §15.1–15.3) · Ch 14 Dependent censoring, pp.&nbsp;395–405 (core: §14.1–14.3) · §3.6 Strategy for model selection, pp.&nbsp;69–75 · §4.5 Recommendations, pp.&nbsp;145–146</p>
 <p><strong>Computer exercise:</strong> All computer exercises.</p>
-<p><strong>Estimated time when built:</strong> about 4 hours.</p>
+<p><strong>Data:</strong> <code>d14.1</code> in <code>sta310r</code>: 281 patients with primary biliary cirrhosis on the UK liver transplant waiting list (Collett Example 14.1).</p>
+<p><strong>Estimated time:</strong> about 4 hours.</p>
 </div>
-<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What is enough?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Be able to explain:</strong> why events decide the power, what dependent censoring is and in which direction it biases the result, how to choose a method from the question, and why a decision needs absolute numbers.</p>
+<p><strong>Enough to recognise:</strong> the sample size formula (it is given), the sensitivity index, and the details of the censoring weights.</p>
+</div>
+</div>
+</section>
+<section id="t10-1" class="level2 topic" data-flag="notes">
+<h2 class="topic anchored" data-flag="notes" data-anchor-id="t10-1">10.1 Sample size: events first, then participants</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>power</strong> of a survival study depends on the number of <strong>events</strong> <span class="math inline">\(d\)</span>, not on the number of participants. Planning therefore has two steps:</p>
+<ol type="1">
+<li>How many events are needed to detect the effect?</li>
+<li>How many participants must be recruited, and followed for how long, to get that many events?</li>
+</ol>
+<p><em>Everyday example:</em> to judge whether a new umbrella keeps you drier, you need rainy days. A year in the desert gives you many days but no information.</p>
+</div>
+</div>
+<p><strong>Why events.</strong> A censored person adds a term to the partial likelihood only through the risk sets. Only an event gives a term of its own (<a href="./theme3.html#t3-3">theme 3</a>). This also explains the <strong>10 events per variable</strong> rule of thumb. In logistic regression the odds ratio for an event is just 1 divided by the odds ratio for a non-event, so events and non-events are symmetric and the rule applies to the <strong>smaller</strong> of the two groups. In survival analysis there is no such symmetry: the rule always applies to the <strong>events</strong>. With 140 deaths, a Cox model can hold about 14 covariates.</p>
+<section id="step-1-the-required-number-of-events" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-the-required-number-of-events">Step 1: the required number of events</h3>
+<p>For a log-rank test (a Cox model with one treatment indicator), two-sided level <span class="math inline">\(\alpha\)</span> and power <span class="math inline">\(1-\beta\)</span>:</p>
+<p><span class="math display">\[d = \frac{c(\alpha, \beta)}{\pi(1-\pi)\,\theta_R^2}, \qquad c(\alpha, \beta) = (z_{\alpha/2} + z_\beta)^2\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\theta_R\)</span></td>
+<td>The smallest treatment effect worth detecting, as a <strong>log hazard ratio</strong>: <span class="math inline">\(\theta_R = \log \psi_R\)</span>. Chosen before the study, from earlier data or clinical judgement</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(c(\alpha, \beta)\)</span></td>
+<td><span class="math inline">\((1.96 + 1.28)^2 = 10.51\)</span> for <span class="math inline">\(\alpha = 0.05\)</span> and power 0.90; <span class="math inline">\((1.96 + 0.84)^2 = 7.85\)</span> for power 0.80</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\pi\)</span></td>
+<td>The share of participants on the new treatment</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\pi(1-\pi)\)</span></td>
+<td>At most 0.25, at <span class="math inline">\(\pi = 0.5\)</span>. Then <span class="math inline">\(d = 4\,c(\alpha, \beta)/\theta_R^2\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code for the figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pi_values <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">base_plot</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.27</span>), <span class="at">xlab =</span> <span class="st">"π, share on the new treatment"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">ylab =</span> <span class="st">"π(1 − π)"</span>, <span class="at">grid_y =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.2</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(pi_values, pi_values <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pi_values), <span class="at">col =</span> col_blue, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fl">0.5</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> col_grey)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>, (<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">*</span> (<span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>), <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> col_orange)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">0.35</span>, <span class="fl">0.185</span>, <span class="st">"π = 1/3: 0.22"</span>, <span class="at">pos =</span> <span class="dv">4</span>, <span class="at">col =</span> col_orange, <span class="at">cex =</span> <span class="fl">0.85</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-pi" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" width="576">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="theme10_files/figure-html/fig-pi-1.png" id="fig-pi" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-pi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Reading.</strong> <span class="math inline">\(\pi(1-\pi)\)</span> is in the denominator, so <span class="math inline">\(d\)</span> is smallest at the top of the curve, with equal groups. With one third on the new treatment, <span class="math inline">\(\pi(1-\pi) = 0.22\)</span>, so 12.5% more events are needed (<span class="math inline">\(0.25/0.22 = 1.125\)</span>). In short, <span class="math inline">\(d\)</span> grows with <strong>unequal groups</strong>, a <strong>smaller effect</strong> and <strong>smaller error risks</strong> <span class="math inline">\(\alpha\)</span> or <span class="math inline">\(\beta\)</span>.</p>
+</section>
+<section id="colletts-example-15.1-chronic-active-hepatitis" class="level3">
+<h3 class="anchored" data-anchor-id="colletts-example-15.1-chronic-active-hepatitis">Collett’s Example 15.1: chronic active hepatitis</h3>
+<p>Five-year survival is 0.41 on the standard treatment. The new treatment is hoped to raise it to 0.60. Under proportional hazards, <span class="math inline">\(S_N(t) = S_S(t)^{\psi}\)</span>, so <span class="math inline">\(\psi = \log S_N(t) / \log S_S(t)\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>c_ab    <span class="ot">&lt;-</span> (<span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.90</span>))<span class="sc">^</span><span class="dv">2</span>   <span class="co"># alpha = 0.05, power 0.90</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>psi_R   <span class="ot">&lt;-</span> <span class="fu">log</span>(<span class="fl">0.60</span>) <span class="sc">/</span> <span class="fu">log</span>(<span class="fl">0.41</span>)            <span class="co"># hazard ratio new vs standard</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>theta_R <span class="ot">&lt;-</span> <span class="fu">log</span>(psi_R)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d       <span class="ot">&lt;-</span> <span class="dv">4</span> <span class="sc">*</span> c_ab <span class="sc">/</span> theta_R<span class="sc">^</span><span class="dv">2</span>             <span class="co"># equal groups</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">c_ab =</span> c_ab, <span class="at">psi_R =</span> psi_R, <span class="at">theta_R =</span> theta_R, <span class="at">d =</span> d), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   c_ab   psi_R theta_R       d 
+ 10.507   0.573  -0.557 135.477 </code></pre>
+</div>
+</div>
+<p>The lecture rounds <span class="math inline">\(\theta_R\)</span> to −0.562 and gets 133 deaths; unrounded it is 135. Collett then rounds <strong>up to 140</strong>, because the formula tends to underestimate the number needed (p.&nbsp;411).</p>
+</section>
+<section id="step-2-from-events-to-participants" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-from-events-to-participants">Step 2: from events to participants</h3>
+<p><span class="math display">\[n = \frac{d}{P(\text{event})}\]</span></p>
+<p><span class="math inline">\(P(\text{event})\)</span> depends on the design: participants are recruited during an <strong>accrual period</strong> <span class="math inline">\(a\)</span> and then followed for a further <strong>follow-up period</strong> <span class="math inline">\(f\)</span>. Someone recruited early is followed for <span class="math inline">\(a + f\)</span>, someone recruited last only for <span class="math inline">\(f\)</span>. The simplest approximation uses the average survival at the <strong>middle</strong> time <span class="math inline">\(\tau = 0.5a + f\)</span>:</p>
+<p><span class="math display">\[P(\text{event}) \approx 1 - \frac{S_N(\tau) + S_S(\tau)}{2}\]</span></p>
+<p><span class="math inline">\(S_N(\tau)\)</span> is not known, so it is calculated from <span class="math inline">\(S_S(\tau)\)</span> and the assumed effect: <span class="math inline">\(S_N(\tau) = S_S(\tau)^{\psi_R}\)</span>. Collett’s more exact version averages over three times, <span class="math inline">\(f\)</span>, <span class="math inline">\(0.5a + f\)</span> and <span class="math inline">\(a + f\)</span>, with weights 1, 4, 1 (§15.3, p.&nbsp;413).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="dv">18</span>; f <span class="ot">&lt;-</span> <span class="dv">24</span>                            <span class="co"># months</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>tau <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> a <span class="sc">+</span> f</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>P_simple <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> (<span class="fl">0.73</span> <span class="sc">+</span> <span class="fl">0.57</span>) <span class="sc">/</span> <span class="dv">2</span>           <span class="co"># S_N(33) and S_S(33)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>P_exact  <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> (<span class="fl">0.76</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> <span class="fl">0.65</span> <span class="sc">+</span> <span class="fl">0.54</span>) <span class="sc">/</span> <span class="dv">6</span>  <span class="co"># mean survival at f, 0.5a + f, a + f</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">tau =</span> tau, <span class="at">P_simple =</span> P_simple, <span class="at">P_exact =</span> P_exact,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">n =</span> <span class="dv">140</span> <span class="sc">/</span> P_exact, <span class="at">per_month =</span> <span class="dv">140</span> <span class="sc">/</span> P_exact <span class="sc">/</span> a), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      tau  P_simple   P_exact         n per_month 
+    33.00      0.35      0.35    400.00     22.22 </code></pre>
+</div>
+</div>
+<div class="read-output">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tau</code> 33</td>
+<td>The middle of the follow-up, in months after the study starts</td>
+</tr>
+<tr class="even">
+<td><code>P_simple</code>, <code>P_exact</code> 0.35</td>
+<td>About 35% of the participants are expected to die during the study. Here both methods agree</td>
+</tr>
+<tr class="odd">
+<td><code>n</code> 400</td>
+<td>140 deaths / 0.35 = 400 participants</td>
+</tr>
+<tr class="even">
+<td><code>per_month</code> 22.2</td>
+<td>400 participants in 18 months is 22 per month. If recruitment is slower, the accrual period must be longer</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Accrual-only design (<span class="math inline">\(f = 0\)</span>).</strong> Follow-up ends when recruitment ends. With <span class="math inline">\(a = 20\)</span> months, only 15.5% die, so 903 participants (45 per month) are needed. It makes sense when the <strong>event rate is high</strong> (stroke, sepsis) or when the population is very large (for example a whole national register).</p>
+<p><strong>Non-inferiority trials</strong> test whether a new treatment is <strong>not unacceptably worse</strong> than the current one, by more than a margin <span class="math inline">\(\theta_{max}\)</span> chosen in advance. They are used when a placebo would be unethical, or when the new treatment has another advantage, such as fewer side effects. <span class="math inline">\(H_0\)</span>: the new treatment is worse by at least the margin. Non-inferiority is shown when the confidence interval for <span class="math inline">\(\theta\)</span> lies below <span class="math inline">\(\theta_{max}\)</span>. The same formulas apply, with a one-sided test at 0.025.</p>
+<div class="drill" data-drill="samplesize">
+
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Not built yet
+<span class="screen-reader-only">Warning</span>Common confusions
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This page is a skeleton. It will be filled in the same format as themes 1 to 4 (short reading, output with code, drills, paper tasks, exam-style questions) after your feedback on those pages.</p>
-</div>
-</div>
-<section id="planned-content" class="level3">
-<h3 class="anchored" data-anchor-id="planned-content">Planned content</h3>
 <ul>
-<li>A decision table: question → estimand → method (KM, log-rank, Cox, parametric, RMST, time-dependent, recurrent, competing risks)</li>
-<li>Mixed exam: questions from all themes in random order</li>
-<li>Survival analysis in decisions: absolute versus relative measures, and equity (who is censored, who is missing)</li>
-<li>Drill: chooser</li>
+<li><strong>Doubling the participants does not double the power.</strong> What matters is the number of events. A short follow-up with few events gives low power whatever <span class="math inline">\(n\)</span> is.</li>
+<li><strong><span class="math inline">\(\theta_R\)</span> is not the expected effect estimated from the data.</strong> It is a planning value, chosen before the study. Too optimistic a value gives too few events and an underpowered study.</li>
 </ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>✏️ On paper: how many more events?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A trial plans for <span class="math inline">\(\psi_R = 0.70\)</span>, <span class="math inline">\(\alpha = 0.05\)</span> and power 0.90 (<span class="math inline">\(c = 10.51\)</span>), with equal groups. (a) Calculate <span class="math inline">\(d\)</span>. (b) The sponsor wants twice as many patients on the new treatment (<span class="math inline">\(\pi = 2/3\)</span>). Calculate <span class="math inline">\(d\)</span> again. (c) Why is the answer the same as for <span class="math inline">\(\pi = 1/3\)</span>?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer to the paper task
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">log</span>(<span class="fl">0.70</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">equal =</span> <span class="dv">4</span> <span class="sc">*</span> <span class="fl">10.51</span> <span class="sc">/</span> theta<span class="sc">^</span><span class="dv">2</span>, <span class="at">two_thirds =</span> <span class="fl">10.51</span> <span class="sc">/</span> ((<span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">*</span> (<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>) <span class="sc">*</span> theta<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     equal two_thirds 
+  330.4589   371.7663 </code></pre>
+</div>
+</div>
+<ol type="a">
+<li><span class="math inline">\(\theta_R = \log 0.70 = -0.357\)</span>, so <span class="math inline">\(d = 4 \cdot 10.51 / 0.127 \approx 330\)</span> events. (b) <span class="math inline">\(\pi(1-\pi) = 2/9 = 0.222\)</span> gives about 372 events, 12.5% more. (c) <span class="math inline">\(\pi(1-\pi)\)</span> is symmetric around 0.5: <span class="math inline">\(\frac{2}{3} \cdot \frac{1}{3} = \frac{1}{3} \cdot \frac{2}{3}\)</span>. Only the imbalance matters, not which group is larger.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sta310-quiz" data-question="A survival trial needs 200 events. Which change gives most events without changing the number of participants?">
+  <div class="q-opt" data-correct="false">Using a two-sided test instead of a one-sided test</div>
+  <div class="q-opt" data-correct="true">Following the participants for a longer time after recruitment</div>
+  <div class="q-opt" data-correct="false">Choosing a larger minimal hazard ratio to detect</div>
+  <div class="q-opt" data-correct="false">Allocating two thirds of the participants to one arm</div>
+  <div class="q-exp">A longer follow-up period raises P(event), so the same participants give more events. A larger θR lowers the number of events needed, but does not create more events.</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>A trial of a new stroke treatment wants to detect a hazard ratio of 0.75 for death with power 0.80 at the 5% level, with equal groups. (a) Calculate the required number of deaths, using c(0.05, 0.20) = 7.85. (b) Recruitment takes 2 years and the death rate is high. Which design would you choose, and what more do you need to know to calculate the number of patients? (c) Why should the minimal effect be chosen before the study?</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><span class="math inline">\(\theta_R = \log 0.75 = -0.288\)</span>, so <span class="math inline">\(d = 4 \cdot 7.85 / 0.0828 \approx 380\)</span> deaths. (b) With a high death rate, an accrual-only design (or a short follow-up) may give 380 deaths during the recruitment years. To calculate <span class="math inline">\(n\)</span> you need <span class="math inline">\(P(\text{death})\)</span>, which requires the expected survival curve on the standard treatment during the study period and the assumed hazard ratio, from which the curve for the new treatment follows. (c) The power is calculated for that effect. Choosing it after seeing the data makes the power calculation meaningless; a too optimistic value gives too few events.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="t10-2" class="level2 topic" data-flag="notes">
+<h2 class="topic anchored" data-flag="notes" data-anchor-id="t10-2">10.2 Dependent censoring: is the result sensitive?</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Censoring is <strong>dependent</strong> (or <strong>informative</strong>) when the reason a person is censored is related to their risk of the event. Then the people still at risk are no longer representative of those who were censored, and standard methods (Kaplan–Meier, Cox) are biased.</p>
+<p><em>Everyday example:</em> a gym counts how long members keep training, but members who get injured cancel their membership and are recorded as “censored”. Those who are left are the healthy ones, so the gym overestimates how long people keep training.</p>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reason for censoring</th>
+<th>Likely informative?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Moving to another part of the country</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>End of follow-up (administrative)</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Withdrawal because of side effects</td>
+<td>Yes: those with side effects may be sicker</td>
+</tr>
+<tr class="even">
+<td>Rescue medication because the treatment did not work</td>
+<td>Yes: those are the non-responders</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The data cannot tell you.</strong> Dependence means a correlation between the time to the event <span class="math inline">\(T\)</span> and the time to censoring <span class="math inline">\(C\)</span> <strong>in the same person</strong>, but each person shows only one of them. So the correlation can never be estimated directly. Write <span class="math inline">\(\Phi\)</span> for it:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Censored people have</th>
+<th>Standard methods</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\Phi &gt; 0\)</span></td>
+<td>shorter event times than those still at risk (higher hazard)</td>
+<td><strong>underestimate</strong> the risk</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Phi &lt; 0\)</span></td>
+<td>longer event times (lower hazard)</td>
+<td><strong>overestimate</strong> the risk</td>
+</tr>
+</tbody>
+</table>
+<p>Since the dependence cannot be estimated, the lecture shows three ways to handle it: two crude re-analyses, a plot of two scores, and a weighted Cox model.</p>
+<section id="colletts-example-14.1-waiting-for-a-liver-transplant" class="level3">
+<h3 class="anchored" data-anchor-id="colletts-example-14.1-waiting-for-a-liver-transplant">Collett’s Example 14.1: waiting for a liver transplant</h3>
+<p>The event is <strong>death on the waiting list</strong> (or removal because the patient became too ill). A <strong>transplant</strong> censors the time. Livers go to the sickest patients, who also have the highest risk of death, so we expect <span class="math inline">\(\Phi &gt; 0\)</span>. Disease severity is measured with the UKELD score.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">status =</span> liver<span class="sc">$</span>status)   <span class="co"># 1 = died on the list, 0 = censored</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>status
+  0   1 
+217  64 </code></pre>
+</div>
+</div>
+</section>
+<section id="two-extreme-re-analyses" class="level3">
+<h3 class="anchored" data-anchor-id="two-extreme-re-analyses">Two extreme re-analyses</h3>
+<ol type="1">
+<li><strong>Scenario 1: censored people had the event right after being censored.</strong> All censoring times become event times. This assumes censored people have at least as high a risk as the others.</li>
+<li><strong>Scenario 2: censored people would have survived past the longest observed time.</strong> Censoring times are moved to the longest event time and stay censored. This assumes they have a low risk.</li>
+</ol>
+<p>If the conclusions are the same in the original analysis and both scenarios, dependent censoring is unlikely to matter. Fixed censoring at the end of follow-up is not changed. If people are censored because of <strong>another known outcome</strong>, use competing risks methods instead (<a href="./theme9.html">theme 9</a>).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fit_orig <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">data =</span> liver, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>liver<span class="sc">$</span>status_all <span class="ot">&lt;-</span> <span class="dv">1</span>                                  <span class="co"># scenario 1</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>fit_s1 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status_all) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">data =</span> liver, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>longest <span class="ot">&lt;-</span> <span class="fu">max</span>(liver<span class="sc">$</span>time[liver<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span>])          <span class="co"># scenario 2</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>liver<span class="sc">$</span>time_s2 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(liver<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span>, liver<span class="sc">$</span>time, longest)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>fit_s2 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time_s2, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">data =</span> liver, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">coef</span>(fit_orig), <span class="at">scenario_1 =</span> <span class="fu">coef</span>(fit_s1),</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">scenario_2 =</span> <span class="fu">coef</span>(fit_s2))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             age gender   bmi ukeld
+original   1.080  0.863 1.024 1.241
+scenario_1 1.009  1.071 0.993 1.097
+scenario_2 1.070  0.603 1.052 1.172</code></pre>
+</div>
+</div>
+<div class="read-output">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>original</code></td>
+<td>Hazard ratios per unit, with transplant treated as ordinary censoring. UKELD 1.24: each extra point raises the hazard of death by about 24%</td>
+</tr>
+<tr class="even">
+<td><code>scenario_1</code></td>
+<td>Every transplant counted as a death. The UKELD effect shrinks to 1.1, and the outcome is now really “death or transplant”</td>
+</tr>
+<tr class="odd">
+<td><code>scenario_2</code></td>
+<td>Transplanted patients assumed to live past 1470 days. UKELD 1.17</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Reading.</strong> The UKELD effect is in the same direction in all three, but its size changes a lot. Here 217 of 281 patients are censored, so the two extremes are far apart. The conclusion “higher UKELD, higher risk” holds, but the size of the hazard ratio is sensitive to the censoring assumption.</p>
+</section>
+<section id="a-plot-of-the-risk-score-against-the-censoring-score" class="level3">
+<h3 class="anchored" data-anchor-id="a-plot-of-the-risk-score-against-the-censoring-score">A plot of the risk score against the censoring score</h3>
+<p>Fit one model for the event and one for the censoring, with the same covariates. In the censoring model the roles swap: censoring is the “event” (<code>1 - status</code>) and deaths are censored. Then plot each patient’s two linear predictors against each other. A clear pattern <strong>suggests</strong> dependent censoring. Collett uses Weibull models (Figure 14.1, p.&nbsp;400); Cox models give the same picture.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fit_event  <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld, <span class="at">data =</span> liver)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fit_censor <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, <span class="dv">1</span> <span class="sc">-</span> status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld, <span class="at">data =</span> liver)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>risk_score   <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_event,  <span class="at">type =</span> <span class="st">"lp"</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>censor_score <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_censor, <span class="at">type =</span> <span class="st">"lp"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">base_plot</span>(<span class="fu">extendrange</span>(censor_score), <span class="fu">extendrange</span>(risk_score), <span class="at">xlab =</span> <span class="st">"Censoring score (transplant)"</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">ylab =</span> <span class="st">"Risk score (death)"</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(censor_score, risk_score, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> <span class="fl">0.6</span>, <span class="at">col =</span> col_blue)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="theme10_files/figure-html/liver-scores-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(risk_score, censor_score), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.68</code></pre>
+</div>
+</div>
+<p><strong>Reading.</strong> Patients with a high hazard of death also have a high hazard of transplant (correlation 0.68). This fits <span class="math inline">\(\Phi &gt; 0\)</span>: the patients who leave through a transplant are those who were closest to death. Standard methods then overestimate survival on the list.</p>
+<p><strong>The sensitivity index.</strong> Collett goes on to ask how much the risk score, or the median survival, would change if a small correlation <span class="math inline">\(\Phi\)</span> were assumed, usually trying values from −0.3 to 0.3. The teacher said not to focus on the formula. The result to remember: the risk score is <strong>most sensitive for the patients with the highest hazard of censoring</strong>. In the liver data, with <span class="math inline">\(\Phi = 0.3\)</span>, the median survival of a patient with an average censoring score could be about 30% shorter, and more than 50% shorter for those most likely to get a transplant (Figure 14.2, p.&nbsp;400).</p>
+</section>
+<section id="correcting-for-it-inverse-probability-of-censoring-weighting-ipcw" class="level3">
+<h3 class="anchored" data-anchor-id="correcting-for-it-inverse-probability-of-censoring-weighting-ipcw">Correcting for it: inverse probability of censoring weighting (IPCW)</h3>
+<p>The idea (Collett §14.3.1, p.&nbsp;401): suppose a patient is still on the list at time <span class="math inline">\(t\)</span>, and the censoring model says that only 1/3 of patients like them are still uncensored at <span class="math inline">\(t\)</span>. Then, on average, two similar patients were censored earlier. Had they not been censored, they would also have been at risk at <span class="math inline">\(t\)</span>. So this patient <strong>stands in for three people</strong>, and gets the weight 3 in the partial likelihood at <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[w_i(t) = \frac{1}{S_{ci}(t)}\]</span></p>
+<p>where <span class="math inline">\(S_{ci}(t)\)</span> is the probability that person <span class="math inline">\(i\)</span> is still uncensored at <span class="math inline">\(t\)</span>, from a model for the censoring with <strong>the same covariates</strong> as the event model. Patients with a high chance of being censored get large weights, so the people at risk again represent everyone.</p>
+<div class="drill" data-drill="ipcw">
+
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Weibull model for the censoring (transplant), as in Collett Table 14.2</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fit_c <span class="ot">&lt;-</span> <span class="fu">survreg</span>(<span class="fu">Surv</span>(time, <span class="dv">1</span> <span class="sc">-</span> status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> liver, <span class="at">dist =</span> <span class="st">"weibull"</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. One row per patient and event time, so each row gets its own weight</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>event_times <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(liver<span class="sc">$</span>time[liver<span class="sc">$</span>status <span class="sc">==</span> <span class="dv">1</span>]))</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>liver_long <span class="ot">&lt;-</span> <span class="fu">survSplit</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> patient <span class="sc">+</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                        <span class="at">data =</span> liver, <span class="at">cut =</span> event_times,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>                        <span class="at">start =</span> <span class="st">"tstart"</span>, <span class="at">end =</span> <span class="st">"tstop"</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>lp_c <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_c, <span class="at">newdata =</span> liver_long, <span class="at">type =</span> <span class="st">"lp"</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>liver_long<span class="sc">$</span>S_c <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">exp</span>((<span class="fu">log</span>(liver_long<span class="sc">$</span>tstop) <span class="sc">-</span> lp_c) <span class="sc">/</span> fit_c<span class="sc">$</span>scale))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>liver_long<span class="sc">$</span>w   <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> liver_long<span class="sc">$</span>S_c</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Weighted Cox model, with robust standard errors per patient</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>fit_ipcw <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tstart, tstop, status) <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> bmi <span class="sc">+</span> ukeld,</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>                  <span class="at">data =</span> liver_long, <span class="at">weights =</span> w, <span class="at">id =</span> patient, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">unweighted =</span> <span class="fu">coef</span>(fit_orig), <span class="at">weighted =</span> <span class="fu">coef</span>(fit_ipcw)), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       unweighted weighted
+age        0.0774   0.0118
+gender    -0.1471  -0.9908
+bmi        0.0236  -0.0218
+ukeld      0.2162   0.1559</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(fit_ipcw)[<span class="st">"ukeld"</span>]), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ukeld 
+1.169 </code></pre>
+</div>
+</div>
+<div class="read-output">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part of the output</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>unweighted</code></td>
+<td>Log hazard ratios when transplant is treated as ordinary censoring (Collett Table 14.4, right)</td>
+</tr>
+<tr class="even">
+<td><code>weighted</code></td>
+<td>The same model with IPCW weights (Table 14.4, left)</td>
+</tr>
+<tr class="odd">
+<td>UKELD 0.2162 → 0.1559</td>
+<td>Per point of UKELD, the hazard of death rises by 24% unweighted and 17% weighted</td>
+</tr>
+<tr class="even">
+<td>age 0.0774 → 0.0118</td>
+<td>Age is clearly significant without weights, but not after weighting</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Reading.</strong> UKELD affects <strong>both</strong> outcomes: high UKELD raises the hazard of death and the chance of a transplant. That is why it drives the dependent censoring, and why its coefficient changes most. Collett also shows that ignoring the dependent censoring overestimates survival on the list: for a 50-year-old woman with UKELD 60 and BMI 25, six-month survival is 77% unweighted but 65% weighted (p.&nbsp;405).</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common confusions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>“The censoring looks random in a plot, so it is independent.”</strong> The correlation between <span class="math inline">\(T\)</span> and <span class="math inline">\(C\)</span> can never be estimated from the data. Plots and sensitivity analyses only show whether it <strong>could</strong> matter.</li>
+<li><strong>Scenario 1 is not a new analysis of the same question.</strong> Counting every censoring as an event changes the outcome. It is a worst case, not an estimate to report.</li>
+<li><strong>IPCW weights are not fixed per person.</strong> They grow over time, because <span class="math inline">\(S_c(t)\)</span> falls, which is why the data are split at every event time.</li>
+</ul>
+</div>
+</div>
+<div class="sta310-quiz" data-question="In a trial, patients who get severe side effects leave the study and are censored. These patients are also sicker. What happens if standard Kaplan–Meier is used?">
+  <div class="q-opt" data-correct="false">The survival curve is unbiased because censoring is allowed</div>
+  <div class="q-opt" data-correct="true">The survival curve is too high, so the risk is underestimated</div>
+  <div class="q-opt" data-correct="false">The survival curve is too low, so the risk is overestimated</div>
+  <div class="q-opt" data-correct="false">Only the confidence interval is affected, not the curve</div>
+  <div class="q-exp">The censored patients had a higher risk than those still at risk (Φ &gt; 0). They disappear from the risk sets, so the remaining, healthier patients make survival look better than it is.</div>
+</div>
+<div class="sta310-quiz" data-question="True or false: a patient with a censoring probability of 0.25 at time t gets weight 4 at t in an IPCW Cox model.">
+  <div class="q-opt" data-correct="true">True</div>
+  <div class="q-opt" data-correct="false">False</div>
+  <div class="q-exp">True. w = 1/0.25 = 4: on average three similar patients were censored before t, and this patient stands in for all four.</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In a study of time to relapse of depression, 30% of the patients drop out, mostly those with the most side effects. (a) Is this censoring likely to be informative? In which direction would a standard Kaplan–Meier estimate be biased? (b) Describe two re-analyses that test how sensitive the result is. (c) Describe how IPCW would correct the analysis, and which covariates the censoring model needs.</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>Probably informative. If side effects go together with a worse course, those who drop out have a higher risk of relapse (<span class="math inline">\(\Phi &gt; 0\)</span>), so Kaplan–Meier overestimates the relapse-free survival and underestimates the risk. (b) Scenario 1: treat every dropout as a relapse right after dropping out (high risk). Scenario 2: move every dropout’s time to the longest observed relapse time, still censored (low risk). If the conclusions are the same as in the main analysis, dependent censoring is unlikely to matter. (c) Fit a model for the time to dropout, with dropout as the “event”, using the same covariates as the relapse model (for example side effects and severity). Weight each patient at each relapse time by <span class="math inline">\(1/S_c(t)\)</span>, the inverse of the probability of still being in the study, and fit a weighted Cox model with robust standard errors.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="t10-3" class="level2 topic" data-flag="objective">
+<h2 class="topic anchored" data-flag="objective" data-anchor-id="t10-3">10.3 Which method fits the question?</h2>
+<p>Start with the <strong>question</strong>, not with the method. Ask these in order:</p>
+<ol type="1">
+<li><strong>What is the event, and what is time zero?</strong> Everyone must be at risk from time zero, and groups must be known then.</li>
+<li><strong>Can another event prevent it?</strong> Then think of competing risks.</li>
+<li><strong>Can it happen more than once?</strong> Then think of recurrent events.</li>
+<li><strong>Do covariates or effects change with time?</strong> Then the standard Cox model is not enough.</li>
+<li><strong>Do you need an absolute answer</strong> (a probability, a time), <strong>a relative one</strong> (a ratio), or both?</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Quantity</th>
+<th>Method</th>
+<th>Theme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>How large a share survives 5 years?</td>
+<td><span class="math inline">\(S(5)\)</span></td>
+<td>Kaplan–Meier</td>
+<td><a href="./theme2.html">2</a></td>
+</tr>
+<tr class="even">
+<td>Do the curves of two groups differ?</td>
+<td>A test</td>
+<td>Log-rank test</td>
+<td><a href="./theme2.html">2</a></td>
+</tr>
+<tr class="odd">
+<td>How strong is the effect, adjusted for age and stage?</td>
+<td>Hazard ratio</td>
+<td>Cox model</td>
+<td><a href="./theme3.html">3</a></td>
+</tr>
+<tr class="even">
+<td>The curves cross, or the effect fades. How much time is gained?</td>
+<td>Difference in RMST</td>
+<td>Restricted mean survival time</td>
+<td><a href="./theme4.html#t4-4">4</a></td>
+</tr>
+<tr class="odd">
+<td>How much longer do treated patients survive?</td>
+<td>Time ratio</td>
+<td>AFT model</td>
+<td><a href="./theme5.html#t5-3">5</a></td>
+</tr>
+<tr class="even">
+<td>What is survival after the end of the study?</td>
+<td>Extrapolated <span class="math inline">\(S(t)\)</span></td>
+<td>Parametric or spline model</td>
+<td><a href="./theme5.html#t5-4">5</a>, <a href="./theme6.html#t6-3">6</a></td>
+</tr>
+<tr class="odd">
+<td>Time is measured in cycles or years</td>
+<td>Odds ratio or hazard ratio</td>
+<td>Discrete time model</td>
+<td><a href="./theme6.html#t6-2">6</a></td>
+</tr>
+<tr class="even">
+<td>Treatment starts during follow-up</td>
+<td>Hazard ratio for current status</td>
+<td>Time-dependent covariate or landmark</td>
+<td><a href="./theme7.html#t7-2">7</a></td>
+</tr>
+<tr class="odd">
+<td>Does a noisy marker drive survival?</td>
+<td><span class="math inline">\(\exp(\alpha)\)</span></td>
+<td>Joint model</td>
+<td><a href="./theme7.html#t7-4">7</a></td>
+</tr>
+<tr class="even">
+<td>Does treatment reduce the number of admissions?</td>
+<td>Rate ratio over all events</td>
+<td>Andersen–Gill or PWP</td>
+<td><a href="./theme8.html#t8-2">8</a></td>
+</tr>
+<tr class="odd">
+<td>Patients come from many hospitals</td>
+<td>Hazard ratio, dependence handled</td>
+<td>Shared frailty or robust standard errors</td>
+<td><a href="./theme8.html#t8-3">8</a></td>
+</tr>
+<tr class="even">
+<td>What is the actual risk when many die first?</td>
+<td>Cumulative incidence</td>
+<td>Aalen–Johansen, Fine and Gray</td>
+<td><a href="./theme9.html">9</a></td>
+</tr>
+<tr class="odd">
+<td>Is the exposure a <strong>cause</strong>, when many die first?</td>
+<td>Cause-specific hazard ratio</td>
+<td>Cox, competing events censored</td>
+<td><a href="./theme9.html#t9-2">9</a></td>
+</tr>
+<tr class="even">
+<td>How do patients move between stages?</td>
+<td>State probabilities</td>
+<td>Multistate model</td>
+<td><a href="./theme9.html#t9-3">9</a></td>
+</tr>
+<tr class="odd">
+<td>How many patients do we need?</td>
+<td>Events, then patients</td>
+<td>Sample size formula</td>
+<td><a href="#t10-1">10.1</a></td>
+</tr>
+</tbody>
+</table>
+<div class="drill" data-drill="chooser">
+
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common confusions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>More advanced is not better.</strong> If a Cox model answers the question and its assumption holds, use it.</li>
+<li><strong>A significant hazard ratio does not say how much it matters.</strong> Give an absolute measure as well.</li>
+</ul>
+</div>
+</div>
+<div class="sta310-quiz" data-question="A trial of a cancer drug shows curves that are equal for 6 months and then separate. What is the most informative summary?">
+  <div class="q-opt" data-correct="false">One hazard ratio from a Cox model over the whole period</div>
+  <div class="q-opt" data-correct="false">The p value from a log-rank test of the two curves</div>
+  <div class="q-opt" data-correct="true">The curves, with a difference in restricted mean survival</div>
+  <div class="q-opt" data-correct="false">The median survival time in the control group only</div>
+  <div class="q-exp">The hazards are not proportional, so one hazard ratio is an average of no effect and a clear effect. Curves and a difference in restricted mean survival time need no such assumption.</div>
+</div>
+</section>
+<section id="t10-4" class="level2 topic" data-flag="objective">
+<h2 class="topic anchored" data-flag="objective" data-anchor-id="t10-4">10.4 Survival analysis in decisions</h2>
+<p>The syllabus asks you to reflect on the role of survival analysis in evidence-based decisions, sustainable development and equal health. The points below are written for this app, as a starting point for your own reasoning.</p>
+<p><strong>Relative and absolute effects lead to different decisions.</strong> The same hazard ratio can mean very different things. With a constant hazard ratio, <span class="math inline">\(S_1(t) = S_0(t)^{\text{HR}}\)</span>:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>s0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">low_risk =</span> <span class="fl">0.98</span>, <span class="at">high_risk =</span> <span class="fl">0.60</span>)      <span class="co"># 5 year survival without treatment</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>s1 <span class="ot">&lt;-</span> s0<span class="sc">^</span><span class="fl">0.70</span>                                   <span class="co"># HR 0.70 in both groups</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">untreated =</span> s0, <span class="at">treated =</span> <span class="fu">round</span>(s1, <span class="dv">3</span>), <span class="at">gain =</span> <span class="fu">round</span>(s1 <span class="sc">-</span> s0, <span class="dv">3</span>),</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">treat_to_save_one =</span> <span class="fu">round</span>(<span class="dv">1</span> <span class="sc">/</span> (s1 <span class="sc">-</span> s0)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          untreated treated  gain treat_to_save_one
+low_risk       0.98   0.986 0.006               168
+high_risk      0.60   0.699 0.099                10</code></pre>
+</div>
+</div>
+<p>The hazard ratio is 0.70 in both rows. In the low-risk group about 168 people must be treated to prevent one death within 5 years, in the high-risk group about 10. A decision on priorities needs the absolute numbers.</p>
+<p><strong>Equal health: who is in the data?</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Ask</th>
+<th>Why it matters for equality</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Who was included?</strong></td>
+<td>If old people or people who do not speak the language are missing, we do not know if the result applies to them</td>
+</tr>
+<tr class="even">
+<td><strong>Who was censored?</strong></td>
+<td>If people with fewer resources drop out more often, and are sicker, their risk is underestimated (<a href="#t10-2">10.2</a>)</td>
+</tr>
+<tr class="odd">
+<td><strong>When does time start?</strong></td>
+<td>Groups with worse access to care are diagnosed later. Survival “from diagnosis” then looks different even with the same disease</td>
+</tr>
+<tr class="even">
+<td><strong>Which event is counted?</strong></td>
+<td>With competing risks, a group that dies early can look protected from other diseases (<a href="./theme9.html#t9-2">theme 9</a>)</td>
+</tr>
+<tr class="odd">
+<td><strong>Is the effect the same in all groups?</strong></td>
+<td>An average can hide that one group gains nothing. Test an interaction chosen in advance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sustainable development.</strong> Goal 3 of the 2030 Agenda (good health and well-being) and goal 10 (reduced inequalities) are followed up with measures such as survival and mortality. Resources are limited, so using a treatment where it gives most time also matters. Health economic models often need extrapolation, and then the choice of model can decide which patients get a treatment (<a href="./theme5.html#t5-4">theme 5</a>). That is why the assumptions should be reported openly.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>A new drug has HR 0.80 for death in a trial. Median survival was 11 months with the drug and 9 months without. The trial included people aged 40 to 70 at university hospitals. A region must decide whether to pay for it. Discuss which results from the survival analysis the region needs, and one possible consequence for equal health.</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The hazard ratio alone (20% lower hazard) does not say how much patients gain. The region needs absolute measures: the difference in median (2 months), survival at fixed times, or the difference in restricted mean survival time, all with confidence intervals. It should know whether the hazards were proportional, how many were censored and why, and how any extrapolation beyond the trial was made. Equal health: people over 70 and patients at smaller hospitals were not included. If they have other diseases, competing deaths may make the gain smaller, or they may be denied the drug because evidence is missing. The region can ask for follow-up in registers with these groups included.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="t10-5" class="level2 topic" data-flag="inferred">
+<h2 class="topic anchored" data-flag="inferred" data-anchor-id="t10-5">10.5 Mixed exam practice</h2>
+<p>This drill draws at random from <strong>all</strong> the drills in the app. You have to recognise the type yourself, as in an exam.</p>
+<div class="drill" data-drill="mixed">
+
+</div>
+<div class="drill" data-drill="mixed">
+
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question 1: choose and motivate
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Suggest a method for each study, with one reason. (a) Time until a second stroke in patients aged over 85. (b) Number of falls in a nursing home during a year. (c) Effect of starting home care at some point after a cancer diagnosis on survival. (d) Survival after 20 years, from a trial with 4 years of follow-up. (e) Time to pregnancy, counted in menstrual cycles.</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>Competing risks: many die before a second stroke, so use cumulative incidence. (b) Recurrent events: an Andersen–Gill model with robust standard errors, since one person can fall several times. (c) Home care as a time-dependent covariate, or a landmark analysis: otherwise there is immortal time bias. (d) A parametric or spline model, since extrapolation needs an assumed shape, with several models compared. (e) A discrete time model, since time comes in whole cycles and there are many ties.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question 2: read the output
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>A Cox model for death (240 deaths among 900 patients) gives:</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>coef</th>
+<th>se(coef)</th>
+<th>p</th>
+<th>cox.zph p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>treatment</td>
+<td>−0.36</td>
+<td>0.13</td>
+<td>0.006</td>
+<td>0.02</td>
+</tr>
+<tr class="even">
+<td>age (per 10 years)</td>
+<td>0.47</td>
+<td>0.07</td>
+<td>&lt;0.001</td>
+<td>0.61</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a) Calculate the hazard ratio for treatment with a 95% confidence interval, and interpret it. (b) Calculate the hazard ratio for a 20 year age difference. (c) What does the last column test, and what do you conclude? (d) Suggest two ways to go on. (e) How many covariates could the model hold, by the rule of thumb?</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">HR =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.36</span>), <span class="at">lower =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.36</span> <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> <span class="fl">0.13</span>), <span class="at">upper =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.36</span> <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> <span class="fl">0.13</span>),</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">HR_20_years =</span> <span class="fu">exp</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fl">0.47</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         HR       lower       upper HR_20_years 
+       0.70        0.54        0.90        2.56 </code></pre>
+</div>
+</div>
+<ol type="a">
+<li>HR 0.70 (0.54–0.90): 30% lower hazard of death with treatment, for patients of the same age. (b) <span class="math inline">\(\exp(2 \cdot 0.47) = 2.56\)</span>. (c) <span class="math inline">\(H_0\)</span>: proportional hazards for that covariate. For treatment <span class="math inline">\(p = 0.02\)</span>, so the effect seems to change over time. For age there is no sign of it. (d) For example: plot the Schoenfeld residuals to see how the effect changes; let the treatment effect depend on time, or estimate it in separate periods; report a difference in restricted mean survival time. Stratifying by treatment is not a good idea, because the treatment effect would no longer be estimated. (e) About <span class="math inline">\(240/10 = 24\)</span>, counting events and not patients.</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exam-style written question 3: true or false, with a reason
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>(a) “A hazard ratio of 0.5 means that half as many patients die.” (b) “A person who is censored gives no information.” (c) “In a Weibull AFT model a time ratio above 1 goes with a hazard ratio below 1.” (d) “Robust standard errors make the hazard ratio more correct.” (e) “1 − KM and the cumulative incidence are the same when there is only one type of event.”</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer (click to open)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>False. It is the rate among those still at risk that is halved. In the long run the shares who die may be almost the same. (b) False. The person is in the risk set until censoring. (c) True. <span class="math inline">\(\text{HR} = \exp(-\alpha/\sigma)\)</span>, so a positive <span class="math inline">\(\alpha\)</span> gives a time ratio above 1 and a hazard ratio below 1. (d) False. They change only the uncertainty. (e) True. Without competing events the two formulas give the same result.</li>
+</ol>
+</div>
+</div>
+</div>
 
 
 </section>
@@ -825,6 +1806,102 @@ window.STA310_TOPICS = [
 
  {
 
+  "id": "t5-0",
+
+  "title": "5.0 Introduction",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": null
+
+ },
+
+ {
+
+  "id": "t5-1",
+
+  "title": "5.1 Assuming a shape for the hazard",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t5-2",
+
+  "title": "5.2 Does the shape fit?",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t5-3",
+
+  "title": "5.3 Time ratio or hazard ratio: AFT models",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t5-4",
+
+  "title": "5.4 Beyond the last observation",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t5-5",
+
+  "title": "5.5 Exam-style practice",
+
+  "lecture": 5,
+
+  "label": "T5",
+
+  "page": "theme5.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
   "id": "q5",
 
   "title": "Course quiz: Chapter 5: Parametric regression models",
@@ -857,6 +1934,38 @@ window.STA310_TOPICS = [
 
  {
 
+  "id": "t6-0",
+
+  "title": "6.0 Introduction",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": null
+
+ },
+
+ {
+
+  "id": "t6-1",
+
+  "title": "6.1 The piecewise exponential model",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
   "id": "t6-2",
 
   "title": "6.2 Discrete time models",
@@ -868,6 +1977,54 @@ window.STA310_TOPICS = [
   "page": "theme6.html",
 
   "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t6-3",
+
+  "title": "6.3 Royston–Parmar spline models",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t6-4",
+
+  "title": "6.4 Fading effects and cure",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t6-5",
+
+  "title": "6.5 Exam-style practice",
+
+  "lecture": 6,
+
+  "label": "T6",
+
+  "page": "theme6.html",
+
+  "flag": "inferred"
 
  },
 
@@ -889,6 +2046,102 @@ window.STA310_TOPICS = [
 
  {
 
+  "id": "t7-0",
+
+  "title": "7.0 Introduction",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": null
+
+ },
+
+ {
+
+  "id": "t7-1",
+
+  "title": "7.1 Covariates that change",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t7-2",
+
+  "title": "7.2 Immortal time bias",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t7-3",
+
+  "title": "7.3 A covariate that changes, or an effect that changes?",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": "lab"
+
+ },
+
+ {
+
+  "id": "t7-4",
+
+  "title": "7.4 Joint models",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t7-5",
+
+  "title": "7.5 Exam-style practice",
+
+  "lecture": 7,
+
+  "label": "T7",
+
+  "page": "theme7.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
   "id": "q8",
 
   "title": "Course quiz: Chapter 8: Time-dependent variables",
@@ -900,6 +2153,86 @@ window.STA310_TOPICS = [
   "page": "theme7.html",
 
   "flag": "keyq"
+
+ },
+
+ {
+
+  "id": "t8-0",
+
+  "title": "8.0 Introduction",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": null
+
+ },
+
+ {
+
+  "id": "t8-1",
+
+  "title": "8.1 Several events per person",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t8-2",
+
+  "title": "8.2 Andersen–Gill and PWP: who is at risk?",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "lab"
+
+ },
+
+ {
+
+  "id": "t8-3",
+
+  "title": "8.3 Frailty: the unmeasured difference",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t8-4",
+
+  "title": "8.4 Exam-style practice",
+
+  "lecture": 8,
+
+  "label": "T8",
+
+  "page": "theme8.html",
+
+  "flag": "inferred"
 
  },
 
@@ -933,6 +2266,182 @@ window.STA310_TOPICS = [
 
   "flag": "keyq"
 
+ },
+
+ {
+
+  "id": "t9-0",
+
+  "title": "9.0 Introduction",
+
+  "lecture": 9,
+
+  "label": "T9",
+
+  "page": "theme9.html",
+
+  "flag": null
+
+ },
+
+ {
+
+  "id": "t9-1",
+
+  "title": "9.1 Why 1 − KM says too much",
+
+  "lecture": 9,
+
+  "label": "T9",
+
+  "page": "theme9.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t9-2",
+
+  "title": "9.2 Cause-specific or Fine and Gray?",
+
+  "lecture": 9,
+
+  "label": "T9",
+
+  "page": "theme9.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t9-3",
+
+  "title": "9.3 Multistate models: following the pathway",
+
+  "lecture": 9,
+
+  "label": "T9",
+
+  "page": "theme9.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t9-4",
+
+  "title": "9.4 Exam-style practice",
+
+  "lecture": 9,
+
+  "label": "T9",
+
+  "page": "theme9.html",
+
+  "flag": "inferred"
+
+ },
+
+ {
+
+  "id": "t10-0",
+
+  "title": "10.0 Introduction",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": null
+
+ },
+
+ {
+
+  "id": "t10-1",
+
+  "title": "10.1 Sample size: events first, then participants",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t10-2",
+
+  "title": "10.2 Dependent censoring: is the result sensitive?",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "notes"
+
+ },
+
+ {
+
+  "id": "t10-3",
+
+  "title": "10.3 Which method fits the question?",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t10-4",
+
+  "title": "10.4 Survival analysis in decisions",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "objective"
+
+ },
+
+ {
+
+  "id": "t10-5",
+
+  "title": "10.5 Mixed exam practice",
+
+  "lecture": 10,
+
+  "label": "T10",
+
+  "page": "theme10.html",
+
+  "flag": "inferred"
+
  }
 
 ];
@@ -940,983 +2449,494 @@ window.STA310_TOPICS = [
 </script>
 
 <script>
-
 /* Topic status tracking for STA310.
-
    Reads window.STA310_TOPICS (written by build_topics.py) and:
-
    1. adds an exam-flag badge and a status control under every topic heading,
-
    2. adds reviewed/total counters to the sidebar,
-
    3. renders the dashboard when the page has <div id="sta310-dashboard">. */
-
 (function () {
-
   'use strict';
 
-
-
   var STORAGE_KEY = 'sta310_topic_status';
-
   var TOPICS = window.STA310_TOPICS || [];
 
-
-
   var STATUS_LABELS = {
-
     '': 'Not reviewed',
-
     'reviewed': 'Reviewed',
-
     'confident': 'Confident'
-
   };
-
-
 
   var FLAG_BADGES = {
-
     objective: {
-
       text: '🎯 Syllabus learning outcome',
-
       title: 'Teaches something stated in a learning outcome of the course syllabus, or on a learning goals slide.'
-
     },
-
     keyq: {
-
       text: '❓ Instructor’s question',
-
       title: 'Answers a question the instructor posed in class or on a slide.'
-
     },
-
     notes: {
-
       text: '✏️ Emphasised in class',
-
       title: 'Written down as important in the lecture notes taken in class.'
-
     },
-
     chapter: {
-
       text: '📖 On the chapter list',
-
       title: 'Covered by a chapter on the instructor’s list of relevant book chapters.'
-
     },
-
     lab: {
-
       text: '🧪 In a computer exercise',
-
       title: 'Practised in a computer exercise (cs1 to cs3). Lab content may also come on the written exam.'
-
     },
-
     inferred: {
-
       text: '📌 Likely exam-relevant (AI-inferred)',
-
       title: 'Inferred, not confirmed by the instructor.'
-
     },
-
     optional: {
-
       text: '📎 Optional depth (beyond course scope)',
-
       title: 'Useful for understanding, but beyond what the course material states so far.'
-
     }
-
   };
-
-
 
   var EXAM_FLAGS = ['objective', 'keyq', 'notes', 'chapter', 'lab', 'inferred'];
-
   var FLAG_ORDER = { objective: 0, keyq: 1, notes: 2, chapter: 3, lab: 4, inferred: 5 };
-
   var FLAG_ICON = { objective: '🎯', keyq: '❓', notes: '✏️', chapter: '📖', lab: '🧪', inferred: '📌', optional: '📎' };
-
   function isExam(t) { return EXAM_FLAGS.indexOf(t.flag) !== -1; }
 
-
-
   /* Add one line per lecture page: key = 10 + lecture number, e.g. 11: 'Introduction'. */
-
   var LECTURE_TITLES = {
-
     1: 'Time to event and censoring',
-
     2: 'Kaplan–Meier and the log-rank test',
-
     3: 'The Cox model',
-
     4: 'Checking the Cox model',
-
     5: 'Parametric models',
-
     6: 'Flexible parametric models',
-
     7: 'Time-dependent covariates',
-
     8: 'Recurrent events and frailty',
-
-    9: 'Competing risks',
-
+    9: 'Competing risks and multistate models',
     10: 'Choosing a method'
-
   };
-
-
 
   /* Syllabus learning outcomes (the app's translation) and the topics that teach them. */
-
   var OUTCOMES = [
-
     { text: 'Explain basic concepts: time to event, censoring, survival and hazard functions',
-
       ids: ['t1-1', 't1-2', 't1-3'] },
-
     { text: 'Explain nonparametric, semiparametric and parametric models, hypothesis tests and relative measures',
-
-      ids: ['t2-4', 't3-1', 't3-2', 't3-3', 't3-4'] },
-
+      ids: ['t2-4', 't3-1', 't3-2', 't3-3', 't3-4', 't5-1', 't5-3', 't6-1', 't6-3'] },
     { text: 'Describe the purpose of advanced methods: nonproportional hazards, recurrent events, competing risks',
-
-      ids: ['t4-4'] },
-
+      ids: ['t4-4', 't6-4', 't7-4', 't8-1', 't8-2', 't8-3', 't9-1', 't9-2', 't9-3'] },
     { text: 'Visualise, estimate and interpret survival curves; carry out basic nonparametric tests',
-
       ids: ['t2-1', 't2-2', 't2-3', 't2-4'] },
-
     { text: 'Formulate, fit and evaluate regression based survival models with several covariates',
-
-      ids: ['t3-5', 't3-6', 't4-1', 't4-2', 't4-3', 't4-5', 't6-2'] },
-
+      ids: ['t3-5', 't3-6', 't4-1', 't4-2', 't4-3', 't4-5', 't5-2', 't5-4', 't5-5', 't6-2', 't6-5', 't7-1', 't7-3', 't8-4'] },
     { text: 'Critically evaluate the choice of method in relation to study design and research question',
-
-      ids: ['t2-5', 't3-7'] },
-
+      ids: ['t2-5', 't3-7', 't7-2', 't7-5', 't9-4', 't10-1', 't10-2', 't10-3', 't10-5'] },
     { text: 'Reflect on the role of survival analysis in evidence based decisions, sustainable development and equal health',
-
-      ids: [] }
-
+      ids: ['t10-1', 't10-4'] }
   ];
 
-
-
   /* Evidence of progress: quiz answers and solved drills, stored in this browser. */
-
   var WINS_KEY = 'sta310_wins';
-
   function loadWins() {
-
     try {
-
       var w = JSON.parse(localStorage.getItem(WINS_KEY) || '{}');
-
       return { quiz: w.quiz || {}, drills: w.drills || {}, skills: w.skills || {} };
-
     } catch (e) { return { quiz: {}, drills: {}, skills: {} }; }
-
   }
-
   function saveWins(w) {
-
     try { localStorage.setItem(WINS_KEY, JSON.stringify(w)); } catch (e) { /* storage blocked */ }
-
   }
-
   window.STA310_WINS = {
-
     quizCorrect: function (question) {
-
       var w = loadWins();
-
       var isNew = !w.quiz[question];
-
       w.quiz[question] = 1;
-
       saveWins(w);
-
       return { isNew: isNew, total: Object.keys(w.quiz).length };
-
     },
-
     drillSolved: function (name, skill) {
-
       var w = loadWins();
-
       w.drills[name] = (w.drills[name] || 0) + 1;
-
       if (skill) w.skills[skill] = 1;
-
       saveWins(w);
-
       return w.drills[name];
-
     }
-
   };
-
   function labelOf(t) { return t.label; }
 
-
-
   /* ── storage ───────────────────────────────────────────────────────── */
-
   function load() {
-
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
-
     catch (e) { return {}; }
-
   }
-
   function save(state) {
-
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
     catch (e) { /* storage blocked: status still works for this page view */ }
-
   }
-
   var state = load();
 
-
-
   function statusOf(id) { return state[id] || ''; }
-
   function setStatus(id, value) {
-
     if (value) { state[id] = value; } else { delete state[id]; }
-
     save(state);
-
     refreshAll();
-
   }
-
-
 
   /* ── helpers ───────────────────────────────────────────────────────── */
-
   function currentPage() {
-
     var last = window.location.pathname.split('/').pop();
-
     return last === '' ? 'index.html' : last;
-
   }
-
   function el(tag, cls, text) {
-
     var e = document.createElement(tag);
-
     if (cls) e.className = cls;
-
     if (text !== undefined) e.textContent = text;
-
     return e;
-
   }
-
   function summarise(list) {
-
     var s = { total: list.length, reviewed: 0, confident: 0 };
-
     list.forEach(function (t) {
-
       var st = statusOf(t.id);
-
       if (st === 'reviewed' || st === 'confident') s.reviewed++;
-
       if (st === 'confident') s.confident++;
-
     });
-
     return s;
-
   }
-
   function pct(n, d) { return d === 0 ? 0 : Math.round(100 * n / d); }
 
-
-
   /* ── 1. topic bars on lecture pages ────────────────────────────────── */
-
   var controls = [];
 
-
-
   function statusGroup(id) {
-
     var group = el('span', 'status-group');
-
     group.setAttribute('role', 'group');
-
     group.setAttribute('aria-label', 'Review status');
-
     ['', 'reviewed', 'confident'].forEach(function (value) {
-
       var btn = el('button', 'status-btn status-' + (value || 'none'), STATUS_LABELS[value]);
-
       btn.type = 'button';
-
       btn.addEventListener('click', function () { setStatus(id, value); });
-
       group.appendChild(btn);
-
       controls.push({ id: id, value: value, btn: btn });
-
     });
-
     return group;
-
   }
 
-
-
   function decorateTopics() {
-
     var page = currentPage();
-
     TOPICS.filter(function (t) { return t.page === page; }).forEach(function (t) {
-
       var section = document.getElementById(t.id);
-
       if (!section) return;
-
       var heading = section.tagName === 'H2' ? section : section.querySelector('h2');
-
       if (!heading) return;
-
-
 
       var bar = el('div', 'topic-bar');
 
-
-
       if (t.flag && FLAG_BADGES[t.flag]) {
-
         var badge = el('span', 'flag-badge flag-' + t.flag, FLAG_BADGES[t.flag].text);
-
         badge.title = FLAG_BADGES[t.flag].title;
-
         bar.appendChild(badge);
-
       }
-
-
 
       bar.appendChild(statusGroup(t.id));
-
       heading.parentNode.insertBefore(bar, heading.nextSibling);
 
-
-
       /* Same buttons at the end of the topic, so there is no need to scroll back up. */
-
       if (section.tagName !== 'H2') {
-
         var endBar = el('div', 'topic-bar topic-bar-end');
-
         endBar.appendChild(el('span', 'topic-end-label', 'End of topic: how did it go?'));
-
         endBar.appendChild(statusGroup(t.id));
-
         section.appendChild(endBar);
-
       }
-
     });
-
-
 
     /* Page summary under the title */
-
     var pageTopics = TOPICS.filter(function (t) { return t.page === page; });
-
     if (pageTopics.length) {
-
       var header = document.querySelector('#title-block-header') ||
-
                    document.querySelector('.quarto-title-block');
-
       if (header) {
-
         var summary = el('div', 'page-progress');
-
         summary.id = 'page-progress';
-
         header.appendChild(summary);
-
       }
-
     }
-
   }
-
-
 
   function refreshControls() {
-
     /* Colour the topic heading by status (yellow = reviewed, green = confident) */
-
     TOPICS.forEach(function (t) {
-
       var sec = document.getElementById(t.id);
-
       if (!sec) return;
-
       var h2 = sec.tagName === 'H2' ? sec : sec.querySelector('h2');
-
       if (!h2) return;
-
       h2.classList.toggle('topic-status-reviewed', statusOf(t.id) === 'reviewed');
-
       h2.classList.toggle('topic-status-confident', statusOf(t.id) === 'confident');
-
     });
-
     controls.forEach(function (c) {
-
       c.btn.classList.toggle('active', statusOf(c.id) === c.value);
-
       c.btn.setAttribute('aria-pressed', statusOf(c.id) === c.value ? 'true' : 'false');
-
     });
-
     var summary = document.getElementById('page-progress');
-
     if (summary) {
-
       var page = currentPage();
-
       var s = summarise(TOPICS.filter(function (t) { return t.page === page; }));
-
       summary.innerHTML = '';
-
       summary.appendChild(el('span', null,
-
         'This page: ' + s.reviewed + '/' + s.total + ' topics reviewed · ' +
-
         s.confident + ' confident'));
-
       var bar = el('span', 'mini-bar');
-
       var fillR = el('span', 'fill-reviewed'); fillR.style.width = pct(s.reviewed, s.total) + '%';
-
       var fillC = el('span', 'fill-confident'); fillC.style.width = pct(s.confident, s.total) + '%';
-
       bar.appendChild(fillR); bar.appendChild(fillC);
-
       summary.appendChild(bar);
-
     }
-
   }
-
-
 
   /* ── 2. sidebar counters ───────────────────────────────────────────── */
-
   function refreshSidebar() {
-
     document.querySelectorAll('#quarto-sidebar a').forEach(function (link) {
-
       var href = (link.getAttribute('href') || '').split('#')[0].split('/').pop();
-
       var list = TOPICS.filter(function (t) { return t.page === href; });
-
       if (!list.length) return;
-
       var s = summarise(list);
-
       var tag = link.querySelector('.sidebar-count');
-
       if (!tag) {
-
         tag = el('span', 'sidebar-count');
-
         link.appendChild(tag);
-
       }
-
       tag.textContent = s.reviewed + '/' + s.total;
-
       tag.classList.toggle('done', s.reviewed === s.total);
-
       tag.title = s.reviewed + ' of ' + s.total + ' topics reviewed, ' + s.confident + ' confident';
-
     });
-
   }
-
-
 
   /* ── 3. dashboard ──────────────────────────────────────────────────── */
-
   function statCard(label, s, cls) {
-
     var card = el('div', 'dash-card ' + (cls || ''));
-
     card.appendChild(el('div', 'dash-card-label', label));
-
     card.appendChild(el('div', 'dash-card-value', pct(s.reviewed, s.total) + '%'));
-
     card.appendChild(el('div', 'dash-card-sub',
-
       s.reviewed + '/' + s.total + ' reviewed · ' + s.confident + ' confident (' +
-
       pct(s.confident, s.total) + '%)'));
-
     var bar = el('div', 'dash-bar');
-
     var r = el('span', 'fill-reviewed'); r.style.width = pct(s.reviewed, s.total) + '%';
-
     var c = el('span', 'fill-confident'); c.style.width = pct(s.confident, s.total) + '%';
-
     bar.appendChild(r); bar.appendChild(c);
-
     card.appendChild(bar);
-
     return card;
-
   }
-
-
 
   function renderDashboard() {
-
     var root = document.getElementById('sta310-dashboard');
-
     if (!root) return;
-
     root.innerHTML = '';
 
-
-
     /* Evidence of progress */
-
     var wins = loadWins();
-
     var solved = Object.keys(wins.drills).reduce(function (n, k) { return n + wins.drills[k]; }, 0);
-
     var quizRight = Object.keys(wins.quiz).length;
-
     var confidentCount = summarise(TOPICS).confident;
-
     root.appendChild(el('h2', null, 'Evidence that it is going well'));
-
     var tiles = el('div', 'win-tiles');
-
     [[quizRight, 'quiz questions you have answered correctly'],
-
      [solved, 'drill problems you have solved in full'],
-
      [Object.keys(wins.skills).length, 'different skills shown in the drills'],
-
      [confidentCount, 'topics you marked as confident']].forEach(function (x) {
-
       var tile = el('div', 'win-tile');
-
       tile.appendChild(el('div', 'win-number', String(x[0])));
-
       tile.appendChild(el('div', 'win-label', x[1]));
-
       tiles.appendChild(tile);
-
     });
-
     root.appendChild(tiles);
-
     var skillNames = Object.keys(wins.skills);
-
     if (skillNames.length) {
-
       root.appendChild(el('h3', null, 'What you have shown you can do'));
-
       var skillList = el('ul', 'win-skills');
-
       skillNames.forEach(function (s) { skillList.appendChild(el('li', null, '✓ ' + s)); });
-
       root.appendChild(skillList);
-
     } else {
-
       root.appendChild(el('p', 'dash-note',
-
         'Nothing here yet, and that is only because nothing has been tried. The first skill appears here when you have solved a drill.'));
-
     }
-
-
 
     root.appendChild(el('h2', null, 'Syllabus learning outcomes'));
-
     root.appendChild(el('p', 'dash-note',
-
       'What the course asks of you when it ends. Each bar fills as you mark the topics that teach the outcome.'));
-
     var outTable = el('table', 'dash-table table');
-
     var outBody = el('tbody');
-
     OUTCOMES.forEach(function (o) {
-
       var list = TOPICS.filter(function (t) { return o.ids.indexOf(t.id) !== -1; });
-
       var s = summarise(list);
-
       var tr = el('tr');
-
       tr.appendChild(el('td', null, o.text));
-
       var td = el('td');
-
       var bar = el('div', 'dash-bar small');
-
       var f = el('span', 'fill-reviewed'); f.style.width = pct(s.reviewed, s.total) + '%';
-
       var g = el('span', 'fill-confident'); g.style.width = pct(s.confident, s.total) + '%';
-
       bar.appendChild(f); bar.appendChild(g);
-
       td.appendChild(bar);
-
       td.appendChild(el('span', 'bar-label', s.reviewed + '/' + s.total));
-
       tr.appendChild(td);
-
       outBody.appendChild(tr);
-
     });
-
     outTable.appendChild(outBody);
-
     root.appendChild(outTable);
 
-
-
     /* Rollup cards */
-
     root.appendChild(el('h2', null, 'Topic status'));
-
     var cards = el('div', 'dash-cards');
-
     cards.appendChild(statCard('All topics', summarise(TOPICS)));
-
     cards.appendChild(statCard('✍️ Exam-relevant (🎯 ❓ ✏️ 📖 📌)',
-
       summarise(TOPICS.filter(isExam)), 'card-exam'));
-
     cards.appendChild(statCard('🎯 Syllabus learning outcomes',
-
       summarise(TOPICS.filter(function (t) { return t.flag === 'objective'; })), 'card-objective'));
-
     cards.appendChild(statCard('✏️ Emphasised in class',
-
       summarise(TOPICS.filter(function (t) { return t.flag === 'notes'; })), 'card-notes'));
-
     cards.appendChild(statCard('📌 Likely relevant (AI-inferred)',
-
       summarise(TOPICS.filter(function (t) { return t.flag === 'inferred'; })), 'card-inferred'));
-
     cards.appendChild(statCard('📎 Optional depth',
-
       summarise(TOPICS.filter(function (t) { return t.flag === 'optional'; })), 'card-optional'));
-
     root.appendChild(cards);
 
-
-
     var legend = el('p', 'dash-legend');
-
     legend.innerHTML = '<span class="key key-reviewed"></span> reviewed (includes confident) &nbsp; ' +
-
                        '<span class="key key-confident"></span> confident';
-
     root.appendChild(legend);
 
-
-
     /* Per-lecture table */
-
     root.appendChild(el('h2', null, 'Progress per page'));
-
     var table = el('table', 'dash-table table');
-
     var thead = el('thead');
-
     var hr = el('tr');
-
     ['Page', 'Topics', '✍️ Exam', '📎', 'Reviewed', 'Confident'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
-
     thead.appendChild(hr); table.appendChild(thead);
-
     var tbody = el('tbody');
-
     for (var n = 1; n <= 30; n++) {
-
       var list = TOPICS.filter(function (t) { return t.lecture === n; });
-
       if (!list.length) continue;
-
       var s = summarise(list);
-
       var tr = el('tr');
-
       var tdName = el('td');
-
       var a = el('a', null, labelOf(list[0]) + ' · ' + (LECTURE_TITLES[n] || ''));
-
       a.href = list[0].page;
-
       tdName.appendChild(a);
-
       tr.appendChild(tdName);
-
       tr.appendChild(el('td', 'num', String(s.total)));
-
       [list.filter(isExam).length,
-
        list.filter(function (t) { return t.flag === 'optional'; }).length].forEach(function (k) {
-
         tr.appendChild(el('td', 'num', k ? String(k) : '–'));
-
       });
-
       [['reviewed', s.reviewed], ['confident', s.confident]].forEach(function (pair) {
-
         var td = el('td');
-
         var bar = el('div', 'dash-bar small');
-
         var f = el('span', 'fill-' + pair[0]); f.style.width = pct(pair[1], s.total) + '%';
-
         bar.appendChild(f);
-
         td.appendChild(bar);
-
         td.appendChild(el('span', 'bar-label', pair[1] + '/' + s.total));
-
         tr.appendChild(td);
-
       });
-
       tbody.appendChild(tr);
-
     }
-
     table.appendChild(tbody);
-
     root.appendChild(table);
 
-
-
     /* To-do list: flagged topics that are not yet confident */
-
     root.appendChild(el('h2', null, 'Exam topics not yet confident'));
-
     root.appendChild(el('p', 'dash-note',
-
       'In priority order: 🎯 syllabus outcomes, ❓ instructor questions, ✏️ emphasised in class, 📖 chapter list, 📌 AI-inferred. Optional depth (📎) is left out. ' +
-
       'Click a topic to jump to it.'));
-
     var todo = TOPICS.filter(function (t) {
-
       return (t.flag in FLAG_ORDER) && statusOf(t.id) !== 'confident';
-
     });
-
     todo.sort(function (a, b) {
-
       if (FLAG_ORDER[a.flag] !== FLAG_ORDER[b.flag]) return FLAG_ORDER[a.flag] - FLAG_ORDER[b.flag];
-
       return a.lecture - b.lecture;
-
     });
-
     if (!todo.length) {
-
       root.appendChild(el('p', 'dash-done', 'Every flagged topic is marked confident. 🎉'));
-
     } else {
-
       var ul = el('ul', 'dash-todo');
-
       todo.forEach(function (t) {
-
         var li = el('li');
-
         li.appendChild(el('span', 'dot dot-' + (statusOf(t.id) || 'none')));
-
         li.appendChild(el('span', 'todo-flag', FLAG_ICON[t.flag] || ''));
-
         var link = el('a', null, labelOf(t) + ' · ' + t.title);
-
         link.href = t.page + '#' + t.id;
-
         li.appendChild(link);
-
         li.appendChild(el('span', 'todo-status', STATUS_LABELS[statusOf(t.id)]));
-
         ul.appendChild(li);
-
       });
-
       root.appendChild(ul);
-
     }
 
-
-
     /* Backup / reset */
-
     root.appendChild(el('h2', null, 'Backup and reset'));
-
     root.appendChild(el('p', 'dash-note',
-
       'Status is saved in this browser only. Export a backup before clearing browser data or switching device.'));
-
     var tools = el('div', 'dash-tools');
 
-
-
     var exportBtn = el('button', 'btn btn-outline-secondary btn-sm', 'Export progress (.json)');
-
     exportBtn.addEventListener('click', function () {
-
       var blob = new Blob([JSON.stringify({ status: state, wins: loadWins() }, null, 1)], { type: 'application/json' });
-
       var link = document.createElement('a');
-
       link.href = URL.createObjectURL(blob);
-
       link.download = 'sta310-progress.json';
-
       link.click();
-
       URL.revokeObjectURL(link.href);
-
     });
-
     tools.appendChild(exportBtn);
 
-
-
     var importLabel = el('label', 'btn btn-outline-secondary btn-sm', 'Import progress');
-
     var input = document.createElement('input');
-
     input.type = 'file';
-
     input.accept = 'application/json';
-
     input.style.display = 'none';
-
     input.addEventListener('change', function () {
-
       var file = input.files[0];
-
       if (!file) return;
-
       file.text().then(function (text) {
-
         try {
-
           var data = JSON.parse(text);
-
           state = data.status || data;
-
           save(state);
-
           if (data.wins) saveWins(data.wins);
-
           refreshAll();
-
         } catch (e) { alert('That file is not a valid progress export.'); }
-
       });
-
     });
-
     importLabel.appendChild(input);
-
     tools.appendChild(importLabel);
 
-
-
     var resetBtn = el('button', 'btn btn-outline-danger btn-sm', 'Reset all progress');
-
     resetBtn.addEventListener('click', function () {
-
       if (confirm('Reset every topic status and all quiz and drill results?')) {
-
         state = {};
-
         save(state);
-
         saveWins({ quiz: {}, drills: {}, skills: {} });
-
         refreshAll();
-
       }
-
     });
-
     tools.appendChild(resetBtn);
-
     root.appendChild(tools);
-
   }
-
-
 
   function refreshAll() {
-
     refreshControls();
-
     refreshSidebar();
-
     renderDashboard();
-
   }
-
-
 
   function init() {
-
     decorateTopics();
-
     refreshAll();
-
   }
-
-
 
   if (document.readyState === 'loading') {
-
     document.addEventListener('DOMContentLoaded', init);
-
   } else {
-
     init();
-
   }
-
 })();
-
 </script>
-
 <script>
 
 (function () {
@@ -2180,1131 +3200,900 @@ window.STA310_TOPICS = [
 </script>
 
 <script>
-
 /* Randomised calculation drills for STA310.
-
    Place <div class="drill" data-drill="NAME"></div> in a page.
-
    Each drill shows a fresh problem, lets you type answers, checks them,
-
    and reveals a full worked solution. "New problem" draws new numbers. */
-
 (function () {
-
   'use strict';
 
-
-
   /* ── helpers ───────────────────────────────────────────────────────── */
-
   function rnd(min, max, dp) {
-
     var f = Math.pow(10, dp || 0);
-
     return Math.round((min + Math.random() * (max - min)) * f) / f;
-
   }
-
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
   function fmt(x, dp) {
-
     if (typeof dp !== 'number') dp = 3;
-
     return Number(x).toFixed(dp);
-
   }
-
   function h(tag, attrs, html) {
-
     var e = document.createElement(tag);
-
     if (attrs) Object.keys(attrs).forEach(function (k) {
-
       if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
-
     });
-
     if (html !== undefined) e.innerHTML = html;
-
     return e;
-
   }
-
   function table(header, rows) {
-
     var s = '<' + 'table class="table table-sm drill-table"><thead><tr>';
-
     header.forEach(function (c) { s += '<th>' + c + '</th>'; });
-
     s += '</tr></thead><tbody>';
-
     rows.forEach(function (r) {
-
       s += '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
-
     });
-
     return s + '</tbody></' + 'table>';
-
   }
-
   function close(a, b, tol) {
-
     if (isNaN(a)) return false;
-
     return Math.abs(a - b) <= (tol !== undefined ? tol : Math.max(0.005, Math.abs(b) * 0.02));
-
   }
-
   function typeset(el) {
-
     if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([el]);
-
   }
-
-
 
   /* ── drill definitions ─────────────────────────────────────────────
-
      Each returns { title, question (html), inputs: [{label, answer, tol}], solution (html) } */
-
   var DRILLS = {};
 
-
-
   /* Each table of made-up data is drawn fresh. Formulas are always given in the
-
      question: the instructor said not to memorise them. */
 
-
-
   function sortNum(a) { return a.slice().sort(function (x, y) { return x - y; }); }
-
   function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
 
-
-
   /* Kaplan–Meier by hand. Data: distinct times, each event or censored. */
-
   DRILLS.km = function () {
-
     var n = pick([7, 8, 9]);
-
     var times = [], t = 0;
-
     for (var i = 0; i < n; i++) { t += pick([1, 1, 2, 2, 3]); times.push(t); }
-
     var status = times.map(function () { return Math.random() < 0.7 ? 1 : 0; });
-
     status[0] = 1; status[1] = 1; status[2] = 1;
-
     var s = 1, rows = [], at = n, median = null;
-
     times.forEach(function (tt, k) {
-
       if (status[k] === 1) {
-
         s = s * (at - 1) / at;
-
         rows.push([tt, at, 1, fmt(s, 3)]);
-
         if (median === null && s <= 0.5 + 1e-9) median = tt;
-
       }
-
       at--;
-
     });
-
     var shown = times.map(function (tt, k) { return tt + (status[k] ? '' : '+'); }).join(', ');
-
     var noMedian = median === null;
-
     var inputs = [{ label: 'S(t) right after the last event time', answer: s, tol: 0.006 },
-
                   { label: 'Is the median survival reached?', options: ['Yes', 'No, the curve never reaches 0.5'], answer: noMedian ? 1 : 0 }];
-
     if (!noMedian) inputs.splice(1, 0, { label: 'Median survival time', answer: median, tol: 0.01 });
-
     return {
-
       title: 'Kaplan–Meier estimate by hand',
-
       skill: 'You can build a Kaplan–Meier curve by hand, including what censoring does to it.',
-
       question: '<p>Follow up times in months for ' + n + ' people (+ means censored): <b>' + shown + '</b>.</p>' +
-
         '<p>At each event time, S(t) = S(previous) × (1 − events / number at risk). The median is the first time S(t) is at or below 0.5.</p>',
-
       inputs: inputs,
-
       solution: table(['Event time', 'At risk', 'Events', 'S(t)'], rows) +
-
         '<p>Censored people have no row of their own, but each one lowers the number at risk at the next event time.</p>' +
-
         '<p>' + (noMedian ? 'S(t) stays above 0.5, so the median is <b>not reached</b>. That is a result, not an error: report it as such.' : 'First S(t) ≤ 0.5 is at t = <b>' + median + '</b>.') + '</p>'
-
     };
-
   };
-
-
 
   /* Number at risk with censoring */
-
   DRILLS.atrisk = function () {
-
     var n = pick([20, 30, 40, 50, 60]);
-
     var d = rnd(3, 8), c = rnd(2, 7);
-
     var t = pick([6, 12, 24]);
-
     var atRisk = n - d - c;
-
     return {
-
       title: 'Who is still at risk?',
-
       skill: 'You can count the risk set when people have been censored.',
-
       question: '<p>A cohort starts with <b>' + n + '</b> people. Just before month ' + t + ', <b>' + d + '</b> have had the event and <b>' + c + '</b> have been censored. Nobody has an event or is censored exactly at month ' + t + '.</p>',
-
       inputs: [
-
         { label: 'Number at risk at month ' + t, answer: atRisk, tol: 0.01 },
-
         { label: 'What did the censored people contribute?', options: ['Their event free time up to censoring', 'Nothing: they are dropped from the data', 'One event each at their censoring time'], answer: 0 }
-
       ],
-
       solution: '<p>At risk = ' + n + ' − ' + d + ' − ' + c + ' = <b>' + atRisk + '</b>.</p><p>Censored people count in every risk set up to the moment they leave. That partial information is exactly what dropping them would throw away.</p>'
-
     };
-
   };
-
-
 
   /* Classify the censoring */
-
   DRILLS.censortype = function () {
-
     var cases = [
-
       { s: 'A trial ends after 5 years. A participant who enrolled 3 years ago has not had the event.', a: 0, why: 'The event, if it comes, lies after the last observation: right censoring by the end of the study.' },
-
       { s: 'A participant moves abroad and cannot be followed up further.', a: 0, why: 'Loss to follow up. We know only that the event had not happened by then: right censoring.' },
-
       { s: 'Infection is tested at yearly visits. A person tests negative at year 2 and positive at year 3.', a: 1, why: 'The event happened somewhere between two visits: interval censoring.' },
-
       { s: 'At the first ever screening, a person already has the condition; when it began is unknown.', a: 2, why: 'The event happened before the first observation: left censoring.' },
-
       { s: 'A nursing home study can only include people alive at age 70, so people who died earlier are never seen.', a: 3, why: 'These people never enter the data at all, which is left truncation (delayed entry), not censoring.' }
-
     ];
-
     var c = pick(cases);
-
     return {
-
       title: 'Which kind of incomplete observation?',
-
       skill: 'You can tell the types of censoring and truncation apart.',
-
       question: '<p>' + c.s + '</p>',
-
       inputs: [{ label: 'This is', options: ['Right censoring', 'Interval censoring', 'Left censoring', 'Left truncation'], answer: c.a }],
-
       solution: '<p>' + c.why + '</p>'
-
     };
-
   };
-
-
 
   /* Log rank by hand */
-
   DRILLS.logrank = function () {
-
     var n1 = pick([10, 12, 15, 20]), n2 = pick([10, 12, 15, 20]);
-
     var rows = [], O1 = 0, O2 = 0, E1 = 0, a = n1, b = n2, time = 0;
-
     for (var i = 0; i < 4; i++) {
-
       time += pick([1, 2, 3]);
-
       var d1 = pick([0, 1, 1, 2]), d2 = pick([0, 0, 1]);
-
       if (d1 + d2 === 0) d1 = 1;
-
       var e = (d1 + d2) * a / (a + b);
-
       rows.push([time, a, d1, b, d2, fmt(e, 3)]);
-
       O1 += d1; O2 += d2; E1 += e;
-
       a -= d1; b -= d2;
-
     }
-
     var E2 = O1 + O2 - E1;
-
     var chi = Math.pow(O1 - E1, 2) / E1 + Math.pow(O2 - E2, 2) / E2;
-
     return {
-
       title: 'The log rank test: observed vs expected',
-
       skill: 'You can explain a log rank test from observed and expected events.',
-
       question: '<p>Two groups with no censoring in this time span:</p>' +
-
         table(['Event time', 'At risk A', 'Events A', 'At risk B', 'Events B'], rows.map(function (r) { return r.slice(0, 5); })) +
-
         '<p>At each event time, expected events in A = total events × (at risk A / total at risk). Then an approximate statistic is (O<sub>A</sub> − E<sub>A</sub>)²/E<sub>A</sub> + (O<sub>B</sub> − E<sub>B</sub>)²/E<sub>B</sub>, compared with χ² on 1 degree of freedom (5% critical value 3.84).</p>',
-
       inputs: [
-
         { label: 'Expected events in group A, in total', answer: E1, tol: 0.03 },
-
         { label: 'Approximate test statistic', answer: chi, tol: 0.04 },
-
         { label: 'Group A had', options: ['More events than expected', 'Fewer events than expected'], answer: O1 > E1 ? 0 : 1 }
-
       ],
-
       solution: table(['Event time', 'At risk A', 'Events A', 'At risk B', 'Events B', 'Expected A'], rows) +
-
         '<p>O<sub>A</sub> = ' + O1 + ', E<sub>A</sub> = ' + fmt(E1, 3) + '; O<sub>B</sub> = ' + O2 + ', E<sub>B</sub> = ' + fmt(E2, 3) + '.</p>' +
-
         '<p>Statistic = ' + fmt(Math.pow(O1 - E1, 2) / E1, 3) + ' + ' + fmt(Math.pow(O2 - E2, 2) / E2, 3) + ' = <b>' + fmt(chi, 3) + '</b>. ' +
-
         (chi > 3.84 ? 'Above 3.84: evidence of a difference between the curves.' : 'Below 3.84: no clear evidence of a difference. That is not the same as evidence that the curves are equal.') + '</p>' +
-
         '<p>R\'s <code>survdiff()</code> uses a more exact variance, so its value differs somewhat from this approximation.</p>'
-
     };
-
   };
-
-
 
   /* β to HR and percent change */
-
   DRILLS.hr = function () {
-
     var isProtective = Math.random() < 0.5;
-
     var beta = (isProtective ? -1 : 1) * rnd(0.15, 0.9, 2);
-
     var hr = Math.exp(beta);
-
     var pctChange = Math.abs(hr - 1) * 100;
-
     var name = pick(['current smoking', 'a new home visit programme', 'living alone', 'regular exercise']);
-
     return {
-
       title: 'From coefficient to hazard ratio',
-
       skill: 'You can translate a Cox coefficient into a hazard ratio and put it in words.',
-
       question: '<p>In a Cox model the coefficient for <b>' + name + '</b> (yes vs no) is β = <b>' + fmt(beta, 2) + '</b>. The hazard ratio is HR = exp(β).</p>',
-
       inputs: [
-
         { label: 'Hazard ratio', answer: hr, tol: 0.01 },
-
         { label: 'Percent change in the hazard (size only)', answer: pctChange, tol: 1 },
-
         { label: 'At any given time, among those still event free, the "yes" group has', options: ['A higher event rate', 'A lower event rate'], answer: hr > 1 ? 0 : 1 }
-
       ],
-
       solution: '<p>HR = exp(' + fmt(beta, 2) + ') = <b>' + fmt(hr, 3) + '</b>, so the hazard is ' + fmt(pctChange, 0) + '% ' + (hr > 1 ? 'higher' : 'lower') + ', given the other covariates.</p>' +
-
         '<p>It is a statement about the hazard. It does <b>not</b> say that ' + fmt(pctChange, 0) + '% ' + (hr > 1 ? 'more' : 'fewer') + ' people have the event by the end of follow up, and it does not say that survival time is ' + fmt(pctChange, 0) + '% ' + (hr > 1 ? 'shorter' : 'longer') + '.</p>'
-
     };
-
   };
-
-
 
   /* HR for a continuous covariate over several units */
-
   DRILLS.hrunits = function () {
-
     var beta = rnd(0.01, 0.06, 3);
-
     var k = pick([5, 10, 20]);
-
     var hrOne = Math.exp(beta), hrK = Math.exp(k * beta);
-
     return {
-
       title: 'Hazard ratio for a continuous covariate',
-
       skill: 'You can rescale a hazard ratio for a continuous covariate.',
-
       question: '<p>For age in years, a Cox model gives β = <b>' + fmt(beta, 3) + '</b>. Then HR per k years = exp(k × β).</p>',
-
       inputs: [
-
         { label: 'HR per 1 year', answer: hrOne, tol: 0.005 },
-
         { label: 'HR per ' + k + ' years', answer: hrK, tol: 0.02 },
-
         { label: 'Multiplying the 1 year HR by ' + k + ' gives', options: ['The same answer', 'A wrong answer: HRs multiply, they do not add'], answer: 1 }
-
       ],
-
       solution: '<p>exp(' + fmt(beta, 3) + ') = <b>' + fmt(hrOne, 3) + '</b>. Per ' + k + ' years: exp(' + k + ' × ' + fmt(beta, 3) + ') = <b>' + fmt(hrK, 3) + '</b>, which equals ' + fmt(hrOne, 3) + '<sup>' + k + '</sup>.</p>' +
-
         '<p>The linear scale is the log hazard: effects add there, so they multiply on the HR scale. The model also assumes each extra year has the same effect, which should be checked.</p>'
-
     };
-
   };
-
-
 
   /* CI from β and SE */
-
   DRILLS.hrci = function () {
-
     var beta = (Math.random() < 0.5 ? -1 : 1) * rnd(0.1, 0.7, 2);
-
     var se = rnd(0.08, 0.35, 2);
-
     var lo = Math.exp(beta - 1.96 * se), hi = Math.exp(beta + 1.96 * se);
-
     var includes = lo < 1 && hi > 1;
-
     var z = beta / se;
-
     return {
-
       title: 'Confidence interval and Wald test',
-
       skill: 'You can get a confidence interval for a hazard ratio and read it.',
-
       question: '<p>A Cox model gives β = <b>' + fmt(beta, 2) + '</b> with standard error <b>' + fmt(se, 2) + '</b>. The 95% CI for the HR is exp(β ± 1.96 × SE); the Wald statistic is z = β / SE.</p>',
-
       inputs: [
-
         { label: 'Lower limit of the CI for the HR', answer: lo, tol: 0.015 },
-
         { label: 'Upper limit', answer: hi, tol: 0.03 },
-
         { label: 'Wald z', answer: z, tol: 0.05 },
-
         { label: 'At the 5% level', options: ['Significant: the CI excludes 1', 'Not significant: the CI includes 1'], answer: includes ? 1 : 0 }
-
       ],
-
       solution: '<p>exp(' + fmt(beta, 2) + ' ± 1.96 × ' + fmt(se, 2) + ') = (<b>' + fmt(lo, 3) + '</b>, <b>' + fmt(hi, 3) + '</b>). z = ' + fmt(z, 2) + '.</p>' +
-
         '<p>The interval is symmetric on the log scale, not on the HR scale: it is built for β first and then transformed. Check by HR: exp(' + fmt(beta, 2) + ') = ' + fmt(Math.exp(beta), 3) + ', and the upper limit lies further from it than the lower.</p>'
-
     };
-
   };
-
-
 
   /* Proportional hazards: S1 = S0^HR */
-
   DRILLS.phsurv = function () {
-
     var s0 = pick([0.9, 0.85, 0.8, 0.7, 0.6, 0.5]);
-
     var hr = pick([0.5, 0.6, 0.75, 1.3, 1.5, 2]);
-
     var s1 = Math.pow(s0, hr);
-
     return {
-
       title: 'What a hazard ratio does to survival',
-
       skill: 'You can turn a hazard ratio into survival probabilities.',
-
       question: '<p>Under proportional hazards, S<sub>exposed</sub>(t) = S<sub>reference</sub>(t)<sup>HR</sup>. At 5 years, the reference group has S = <b>' + s0 + '</b>, and the HR is <b>' + hr + '</b>.</p>',
-
       inputs: [
-
         { label: 'S at 5 years, exposed', answer: s1, tol: 0.006 },
-
         { label: 'Risk ratio at 5 years (1 − S exposed) / (1 − S reference)', answer: (1 - s1) / (1 - s0), tol: 0.02 },
-
         { label: 'Compared with the HR, this risk ratio is', options: ['Exactly the same', 'Closer to 1'], answer: 1 }
-
       ],
-
       solution: '<p>' + s0 + '<sup>' + hr + '</sup> = <b>' + fmt(s1, 3) + '</b>. Risk by 5 years: ' + fmt(1 - s1, 3) + ' vs ' + fmt(1 - s0, 3) + ', risk ratio <b>' + fmt((1 - s1) / (1 - s0), 2) + '</b>.</p>' +
-
         '<p>The HR of ' + hr + ' is not the risk ratio. The two are close when events are rare, and they drift apart as the risk grows, with the risk ratio closer to 1.</p>'
-
     };
-
   };
-
-
 
   /* Exponential model */
-
   DRILLS.exponential = function () {
-
     var events = rnd(10, 60), py = pick([200, 400, 500, 800, 1000]);
-
     var rate = events / py;
-
     var t = pick([1, 2, 5]);
-
     return {
-
       title: 'The exponential model: rate, survival, median',
-
       skill: 'You can use the exponential model: rate, survival and median.',
-
       question: '<p>A cohort has <b>' + events + '</b> events over <b>' + py + '</b> person years. Under an exponential model the rate is λ = events / person time, S(t) = exp(−λt), and the median is ln(2) / λ.</p>',
-
       inputs: [
-
         { label: 'Rate λ per person year', answer: rate, tol: 0.002 },
-
         { label: 'S(' + t + ')', answer: Math.exp(-rate * t), tol: 0.01 },
-
         { label: 'Median survival in years', answer: Math.log(2) / rate, tol: Math.max(0.1, 0.02 * Math.log(2) / rate) }
-
       ],
-
       solution: '<p>λ = ' + events + ' / ' + py + ' = <b>' + fmt(rate, 3) + '</b>. S(' + t + ') = exp(−' + fmt(rate, 3) + ' × ' + t + ') = <b>' + fmt(Math.exp(-rate * t), 3) + '</b>. Median = 0.693 / ' + fmt(rate, 3) + ' = <b>' + fmt(Math.log(2) / rate, 1) + '</b> years.</p>' +
-
         '<p>The whole model rests on a constant hazard: someone event free after 10 years has the same rate as a newcomer. Whether that is plausible is the question to ask.</p>'
-
     };
-
   };
-
-
 
   /* Weibull shape and AFT */
-
   DRILLS.weibull = function () {
-
     var shape = pick([0.6, 0.8, 1, 1.4, 2]);
-
     var tr = pick([0.6, 0.8, 1.25, 1.5, 2]);
-
     var dir = shape > 1 ? 0 : (shape < 1 ? 1 : 2);
-
     var hr = Math.pow(tr, -shape);
-
     return {
-
       title: 'Weibull: hazard shape, time ratio and hazard ratio',
-
       skill: 'You can read a Weibull shape and move between time ratio and hazard ratio.',
-
       question: '<p>A Weibull model has shape p = <b>' + shape + '</b>. Its hazard rises if p > 1, falls if p < 1, and is constant if p = 1. A treatment has time ratio TR = <b>' + tr + '</b>. For a Weibull model, HR = TR<sup>−p</sup>.</p>',
-
       inputs: [
-
         { label: 'The hazard over time', options: ['Rises', 'Falls', 'Stays constant (exponential)'], answer: dir },
-
         { label: 'Hazard ratio for the treatment', answer: hr, tol: 0.02 },
-
         { label: 'TR = ' + tr + ' means that survival times are', options: ['Longer with treatment', 'Shorter with treatment'], answer: tr > 1 ? 0 : 1 }
-
       ],
-
       solution: '<p>HR = ' + tr + '<sup>−' + shape + '</sup> = <b>' + fmt(hr, 3) + '</b>.</p>' +
-
         '<p>TR = ' + tr + ' stretches or shrinks the time axis: the time by which any given share of people have had the event is multiplied by ' + tr + '. TR above 1 is good when the event is bad, and it goes with HR below 1. Direction flips between the two scales; the message does not.</p>'
-
     };
-
   };
-
-
 
   /* Restricted mean survival time */
-
   DRILLS.rmst = function () {
-
     var t1 = pick([2, 3, 4]), t2 = t1 + pick([2, 3]), tau = t2 + pick([2, 3]);
-
     var s1 = pick([0.9, 0.8]), s2 = s1 - pick([0.2, 0.3]);
-
     var area = t1 * 1 + (t2 - t1) * s1 + (tau - t2) * s2;
-
     return {
-
       title: 'Restricted mean survival time from a curve',
-
       skill: 'You can read restricted mean survival time as an area under a curve.',
-
       question: '<p>A survival curve is 1 until year ' + t1 + ', then ' + s1 + ' until year ' + t2 + ', then ' + fmt(s2, 1) + ' until year ' + tau + '. The restricted mean survival time up to τ = ' + tau + ' is the area under the curve from 0 to τ.</p>',
-
       inputs: [{ label: 'Restricted mean survival time, in years', answer: area, tol: 0.02 }],
-
       solution: '<p>Add the rectangles: ' + t1 + ' × 1 + ' + (t2 - t1) + ' × ' + s1 + ' + ' + (tau - t2) + ' × ' + fmt(s2, 1) + ' = <b>' + fmt(area, 2) + '</b> years.</p>' +
-
         '<p>In words: on average, a person lives event free ' + fmt(area, 1) + ' of the first ' + tau + ' years. It needs no proportional hazards and is measured in time, which is easy to communicate.</p>'
-
     };
-
   };
-
-
 
   /* Competing risks: 1−KM vs cumulative incidence */
-
   DRILLS.competing = function () {
-
     var n = pick([100, 200, 400]);
-
     var f = n / 100;
-
     var d1 = [pick([5, 10]) * f, pick([5, 10]) * f];
-
     var d2 = [pick([10, 15, 20]) * f, pick([10, 15]) * f];
-
     var at = n, sAll = 1, cif = 0, km = 1;
-
     var rows = [];
-
     for (var i = 0; i < 2; i++) {
-
       var inc = sAll * d1[i] / at;
-
       cif += inc;
-
       km *= (1 - d1[i] / at);
-
       sAll *= (1 - (d1[i] + d2[i]) / at);
-
       rows.push(['Year ' + (i + 1), at, d1[i], d2[i]]);
-
       at -= d1[i] + d2[i];
-
     }
-
     return {
-
       title: 'Competing risks: why 1 − KM says too much',
-
       skill: 'You can show why 1 − KM overstates the risk when there are competing events.',
-
       question: '<p>Relapse is the event of interest; death before relapse is a competing event. No other censoring.</p>' +
-
         table(['Period', 'At risk', 'Relapses', 'Deaths'], rows) +
-
         '<p>Treating deaths as censored: risk = 1 − Π(1 − relapses / at risk). The cumulative incidence adds, per period, S<sub>any</sub>(start) × relapses / at risk, where S<sub>any</sub> is the probability of having had neither event so far.</p>',
-
       inputs: [
-
         { label: '1 − KM at the end of year 2', answer: 1 - km, tol: 0.004 },
-
         { label: 'Cumulative incidence at the end of year 2', answer: cif, tol: 0.004 },
-
         { label: 'Which one answers "what share will actually relapse by year 2"?', options: ['1 − KM', 'Cumulative incidence'], answer: 1 }
-
       ],
-
       solution: '<p>1 − KM = <b>' + fmt(1 - km, 3) + '</b>; cumulative incidence = <b>' + fmt(cif, 3) + '</b>.</p>' +
-
         '<p>Treating death as censoring pretends those people could still relapse later, in a world where they cannot die. So 1 − KM overstates the share who actually relapse. Here the share is simply the relapses divided by the starting group: ' + (d1[0] + d1[1]) + ' / ' + n + ' = ' + fmt((d1[0] + d1[1]) / n, 3) + '.</p>'
-
     };
-
   };
-
-
 
   /* Choosing a method */
-
   DRILLS.chooser = function () {
-
     var cases = [
-
       { s: 'You want to show and compare the survival of three treatment groups, unadjusted, in a report.', a: 0, why: 'Kaplan–Meier curves with number at risk, and a log rank test.' },
-
       { s: 'You want the effect of a treatment adjusted for age, sex and stage, with no assumption on the shape of the baseline hazard.', a: 1, why: 'A Cox model estimates hazard ratios and leaves the baseline hazard unspecified.' },
-
       { s: 'A health economist needs survival predicted 20 years beyond the 5 years of follow up.', a: 2, why: 'Extrapolation needs a specified hazard shape, so a parametric model, and the extrapolation stays an assumption.' },
-
       { s: 'You want the risk of dying from cancer in a frail group where many die from other causes first.', a: 3, why: 'Deaths from other causes are competing events: use cumulative incidence (and cause specific or Fine–Gray models for regression).' },
-
       { s: 'Patients are hospitalised several times each, and every hospitalisation should count.', a: 4, why: 'Repeated events per person need a recurrent event approach that handles dependence within a person.' }
-
     ];
-
     var c = pick(cases);
-
     return {
-
       title: 'Which method fits the question?',
-
       skill: 'You can match a research question to a survival method.',
-
       question: '<p>' + c.s + '</p>',
-
       inputs: [{ label: 'First choice', options: ['Kaplan–Meier and log rank', 'Cox model', 'Parametric model', 'Competing risks methods', 'Recurrent event methods'], answer: c.a }],
-
       solution: '<p>' + c.why + '</p>'
-
     };
-
   };
-
-
-
 
 
   /* S(t) and H(t): H = −log S, S = exp(−H) (theme 1) */
-
   DRILLS.sh = function () {
-
     var s = rnd(0.15, 0.95, 2);
-
     var hval = rnd(0.1, 2.5, 1);
-
     var t = pick([2, 3, 5, 10]);
-
     return {
-
       title: 'From survival to cumulative hazard and back',
-
       skill: 'You can move between S(t) and H(t).',
-
       question: '<p>Use H(t) = −log S(t) and S(t) = exp(−H(t)) (natural log).</p>' +
-
         '<p>(a) In cohort A, <b>' + Math.round(s * 100) + '%</b> are event-free at ' + t + ' years: S(' + t + ') = ' + s + '.</p>' +
-
         '<p>(b) In cohort B the cumulative hazard at ' + t + ' years is H(' + t + ') = <b>' + hval + '</b>.</p>',
-
       inputs: [
-
         { label: '(a) H(' + t + ') in cohort A', answer: -Math.log(s), tol: 0.01 },
-
         { label: '(a) Proportion who had the event by ' + t + ' years', answer: 1 - s, tol: 0.01 },
-
         { label: '(b) S(' + t + ') in cohort B', answer: Math.exp(-hval), tol: 0.01 },
-
         { label: '(b) Can H(t) be above 1?', options: ['Yes, it is not a probability', 'No, it is a probability'], answer: 0 }
-
       ],
-
       solution: '<p>(a) H = −log(' + s + ') = <b>' + fmt(-Math.log(s), 3) + '</b>. The proportion with the event is 1 − S = <b>' + fmt(1 - s, 2) + '</b>, which is <i>not</i> the same as H.</p>' +
-
         '<p>(b) S = exp(−' + hval + ') = <b>' + fmt(Math.exp(-hval), 3) + '</b>. H is accumulated risk (the odometer), so it can exceed 1; at H = 1, S = 0.37.</p>' +
-
         '<p>Magnitude check: small H gives S close to 1; H around 1 gives S around a third.</p>'
-
     };
-
   };
-
-
 
   /* Read one line of coxph output (theme 3) */
-
   DRILLS.coxread = function () {
-
     var c = pick([
-
       { v: 'smoker', d: 'smokers versus non-smokers', unit: null },
-
       { v: 'treatment', d: 'new treatment versus placebo', unit: null },
-
       { v: 'stage_III', d: 'stage III versus stage I (reference)', unit: null },
-
       { v: 'age', d: 'per 1 year of age', unit: 10 },
-
       { v: 'bmi', d: 'per 1 kg/m² of BMI', unit: 5 }
-
     ]);
-
     var beta = c.unit ? rnd(-0.06, 0.08, 3) : rnd(-0.9, 1.1, 2);
-
     if (Math.abs(beta) < (c.unit ? 0.005 : 0.05)) beta = c.unit ? 0.02 : 0.3;
-
     var se = c.unit ? rnd(0.008, 0.03, 3) : rnd(0.12, 0.45, 2);
-
     var hr = Math.exp(beta), lo = Math.exp(beta - 1.96 * se), hi = Math.exp(beta + 1.96 * se);
-
     var sig = (lo > 1 || hi < 1) ? 0 : 1;
-
     var z = beta / se;
-
     var inputs = [
-
       { label: 'Hazard ratio exp(coef)', answer: hr, tol: 0.01 },
-
       { label: 'Lower 95% limit exp(coef − 1.96 × se)', answer: lo, tol: 0.01 },
-
       { label: 'Upper 95% limit exp(coef + 1.96 × se)', answer: hi, tol: 0.015 },
-
       { label: 'Significant at the 5% level?', options: ['Yes: the CI excludes 1', 'No: the CI includes 1'], answer: sig }
-
     ];
-
     if (c.unit) inputs.push({ label: 'HR per ' + c.unit + ' units', answer: Math.exp(c.unit * beta), tol: 0.015 });
-
     return {
-
       title: 'Read a line of coxph output',
-
       skill: 'You can turn a Cox coefficient into a hazard ratio with a confidence interval.',
-
       question: '<p>A Cox model gives this line for <b>' + c.v + '</b> (' + c.d + '):</p>' +
-
         '<pre>' + '            coef  se(coef)      z\n' + (c.v + '            ').slice(0, 10) + '  ' + fmt(beta, c.unit ? 3 : 2) + '    ' + fmt(se, c.unit ? 3 : 2) + '  ' + fmt(z, 2) + '</pre>',
-
       inputs: inputs,
-
       solution: '<p>HR = exp(' + fmt(beta, 3) + ') = <b>' + fmt(hr, 3) + '</b>. CI = exp(' + fmt(beta, 3) + ' ± 1.96 × ' + fmt(se, 3) + ') = <b>' + fmt(lo, 3) + '</b> to <b>' + fmt(hi, 3) + '</b>. ' +
-
         (sig === 0 ? 'The interval excludes 1, so the effect is significant at 5% (|z| = ' + fmt(Math.abs(z), 2) + ' > 1.96).' : 'The interval includes 1, so it is not significant at 5% (|z| = ' + fmt(Math.abs(z), 2) + ' < 1.96).') + '</p>' +
-
         (c.unit ? '<p>Per ' + c.unit + ' units: exp(' + c.unit + ' × ' + fmt(beta, 3) + ') = <b>' + fmt(Math.exp(c.unit * beta), 3) + '</b>. Multiply before exponentiating.</p>' : '') +
-
         '<p>Sentence: "At any time during follow-up, the hazard ' + (c.unit ? 'per ' + c.unit + ' units higher ' + c.v : 'for ' + c.d) + ' is ' + fmt(c.unit ? Math.exp(c.unit * beta) : hr, 2) + ' times as large, holding the other covariates fixed."</p>'
-
     };
-
   };
-
-
 
   /* Likelihood ratio test for nested models (theme 3) */
-
   DRILLS.lrt = function () {
-
     var q = pick([1, 2, 3, 4]);
-
     var crit = { 1: 3.84, 2: 5.99, 3: 7.81, 4: 9.49 }[q];
-
     var small = rnd(180, 420, 1);
-
     var drop = pick([rnd(0.4, crit - 0.6, 1), rnd(crit + 0.5, crit + 9, 1)]);
-
     var big = Math.round((small - drop) * 10) / 10;
-
     drop = Math.round((small - big) * 10) / 10;
-
     var k = rnd(2, 5, 0);
-
     return {
-
       title: 'Likelihood ratio test: does the bigger model help?',
-
       skill: 'You can compare two nested Cox models with a likelihood ratio test.',
-
       question: '<p>Model 1 has ' + k + ' covariates and −2 log L = <b>' + fmt(small, 1) + '</b>. Model 2 has the same ' + k + ' plus <b>' + q + '</b> more, and −2 log L = <b>' + fmt(big, 1) + '</b>. Both are fitted to the same data.</p>' +
-
         '<p>LR statistic = (−2 log L of model 1) − (−2 log L of model 2), compared with χ² on df = number of added coefficients. 5% critical values: 3.84 (1 df), 5.99 (2), 7.81 (3), 9.49 (4).</p>',
-
       inputs: [
-
         { label: 'LR statistic', answer: drop, tol: 0.05 },
-
         { label: 'Degrees of freedom', answer: q, tol: 0 },
-
         { label: 'Conclusion at the 5% level', options: ['Reject H0: the added covariates improve the model', 'Keep H0: prefer the smaller model'], answer: drop > crit ? 0 : 1 }
-
       ],
-
       solution: '<p>LR = ' + fmt(small, 1) + ' − ' + fmt(big, 1) + ' = <b>' + fmt(drop, 1) + '</b> on <b>' + q + '</b> df. Critical value ' + crit + '. ' +
-
         (drop > crit ? 'Since ' + fmt(drop, 1) + ' > ' + crit + ', reject H0 (all ' + q + ' added coefficients are 0).' : 'Since ' + fmt(drop, 1) + ' < ' + crit + ', H0 is not rejected: the smaller model is enough.') + '</p>' +
-
         '<p>H0: β = 0 for every added covariate. H1: at least one of them is not 0. The bigger model always has the smaller −2 log L; the test asks whether the drop is larger than chance.</p>'
-
     };
-
   };
-
-
 
   /* Read a cox.zph table (theme 4) */
-
   DRILLS.zph = function () {
-
     var names = ['treatment', 'age', 'stage', 'sex', 'smoking'];
-
     var bad = rnd(0, 4, 0);
-
     var rows = names.map(function (n, i) {
-
       var p = i === bad ? rnd(0.001, 0.02, 3) : rnd(0.12, 0.95, 2);
-
       return [n, fmt(rnd(0.05, 2.5, 2), 2), '1', String(p)];
-
     });
-
     var globalP = rnd(0.01, 0.06, 3);
-
     rows.push(['GLOBAL', fmt(rnd(8, 15, 1), 1), '5', String(globalP)]);
-
     return {
-
       title: 'Read a cox.zph table',
-
       skill: 'You can spot a proportional hazards violation in cox.zph output.',
-
       question: '<p>H0 for each row: the effect of that covariate is constant over time (proportional hazards). The GLOBAL row tests all covariates together.</p>' +
-
         table(['', 'chisq', 'df', 'p'], rows),
-
       inputs: [
-
         { label: 'Which covariate shows evidence against PH?', options: names, answer: bad },
-
         { label: 'What does a small p-value here mean?', options: ['The HR for it changes over time', 'The covariate has no effect'], answer: 0 },
-
         { label: 'A good next step', options: ['Look at the Schoenfeld residual plot for it', 'Drop the covariate from the model'], answer: 0 }
-
       ],
-
       solution: '<p><b>' + names[bad] + '</b> has a small p-value, so its hazard ratio seems to change over follow-up. The others give no evidence against PH.</p>' +
-
         '<p>Look at <code>plot(cox.zph(fit))</code> for that covariate: a trend in the smoothed line shows <i>how</i> the effect changes. In a large data set even a tiny, harmless change can be significant, so judge the size from the plot. Remedies: stratify by it (if it is only a nuisance variable), let its effect depend on time, or use a different model. Dropping a confounder is not a remedy.</p>'
-
     };
-
   };
-
-
 
   /* Discrete time hazard and survival from a small period table (lecture 12). */
-
   DRILLS.discrete = function () {
-
     var unit = pick(['Cycle', 'Year', 'Attempt']);
-
     var at = pick([60, 80, 100, 120]), s = 1, rows = [], hz = [];
-
     for (var k = 1; k <= 3; k++) {
-
       var d = Math.round(at * rnd(0.08, 0.25, 2)), c = pick([2, 3, 4, 5, 6]);
-
       hz.push({ d: d, n: at, h: d / at });
-
       s *= 1 - d / at;
-
       rows.push([k, at, d, c]);
-
       at = at - d - c;
-
     }
-
     var last = hz[2];
-
     return {
-
       title: 'Discrete time hazard and survival',
-
       skill: 'You can calculate a discrete time hazard and the survival probability it gives.',
-
       question: '<p>Censoring happens after the events in each period. ' +
-
         'Formulas: h<sub>t</sub> = events / at risk, and S(t) = (1 − h<sub>1</sub>)(1 − h<sub>2</sub>)…(1 − h<sub>t</sub>).</p>' +
-
         table([unit, 'At risk', 'Events', 'Censored'], rows),
-
       inputs: [{ label: 'Hazard in period 3', answer: last.h, tol: 0.006 },
-
                { label: 'Probability of no event after three periods', answer: s, tol: 0.006 }],
-
       solution: '<p>Hazards: ' + hz.map(function (x) {
-
           return x.d + '/' + x.n + ' = ' + fmt(x.h, 3); }).join(', ') + '.</p>' +
-
         '<p>Survival: ' + hz.map(function (x) { return '(1 − ' + fmt(x.h, 3) + ')'; }).join(' × ') +
-
         ' = <strong>' + fmt(s, 3) + '</strong>.</p>' +
-
         '<p>Each hazard is a probability among those still at risk. Multiplying the complements is the Kaplan–Meier calculation.</p>'
-
     };
-
   };
 
+  /* Required events and participants for a log-rank test (lecture 13, Collett ch 15). */
+  DRILLS.samplesize = function () {
+    var hr = pick([0.5, 0.6, 0.65, 0.7, 0.75]);
+    var pw = pick([{ p: 0.8, c: 7.85 }, { p: 0.9, c: 10.51 }]);
+    var unequal = Math.random() < 0.35;
+    var pi = unequal ? 1 / 3 : 0.5;
+    var pEvent = rnd(0.30, 0.70, 2);
+    var theta = Math.log(hr);
+    var d = pw.c / (pi * (1 - pi) * theta * theta);
+    var dUp = Math.ceil(d);
+    var n = dUp / pEvent;
+    return {
+      title: 'Events first, then participants',
+      skill: 'You can calculate the number of events and participants a survival trial needs.',
+      question: '<p>A two-arm trial is planned with two-sided α = 0.05 and power ' + pw.p +
+        ', so c(α, β) = ' + pw.c + '. The smallest hazard ratio worth detecting is ψ<sub>R</sub> = ' + hr +
+        '. ' + (unequal ? 'One third of the participants get the new treatment (π = 1/3).' : 'The groups are equal (π = 0.5).') +
+        ' The probability that a participant has the event during the study is ' + fmt(pEvent, 2) + '.</p>' +
+        '<p>Formulas: θ<sub>R</sub> = log ψ<sub>R</sub>, d = c(α, β) / (π(1 − π) θ<sub>R</sub><sup>2</sup>), and n = d / P(event).</p>',
+      inputs: [
+        { label: 'θ_R', answer: theta, tol: 0.005 },
+        { label: 'Required number of events d (before rounding up)', answer: d, tol: Math.max(1, d * 0.02) },
+        { label: 'Participants n, using d rounded up', answer: n, tol: Math.max(2, n * 0.02) }
+      ],
+      solution: '<p>θ<sub>R</sub> = log ' + hr + ' = ' + fmt(theta, 3) + ', so θ<sub>R</sub><sup>2</sup> = ' + fmt(theta * theta, 4) + '.</p>' +
+        '<p>π(1 − π) = ' + fmt(pi * (1 - pi), 3) + '. d = ' + pw.c + ' / (' + fmt(pi * (1 - pi), 3) + ' × ' +
+        fmt(theta * theta, 4) + ') = <strong>' + fmt(d, 1) + '</strong>, rounded up to ' + dUp + ' events.</p>' +
+        '<p>n = ' + dUp + ' / ' + fmt(pEvent, 2) + ' = <strong>' + fmt(n, 0) + '</strong> participants.</p>' +
+        '<p>The power depends on the events. The participants are only the way to get them, so a lower event probability means more participants for the same d.' +
+        (unequal ? ' Unequal groups make π(1 − π) smaller than 0.25, so more events are needed than with equal groups.' : '') + '</p>'
+    };
+  };
 
+  /* Inverse probability of censoring weights (lecture 13, Collett §14.3.1). */
+  DRILLS.ipcw = function () {
+    var times = [pick([10, 12, 15, 18]), pick([30, 40, 55]), pick([70, 73, 90])];
+    var p1 = rnd(0.90, 0.97, 2), p2 = rnd(0.75, p1 - 0.05, 2), p3 = rnd(0.40, p2 - 0.08, 2);
+    var probs = [p1, p2, p3];
+    var w = probs.map(function (p) { return 1 / p; });
+    return {
+      title: 'Inverse probability of censoring weights',
+      skill: 'You can turn censoring probabilities into IPCW weights and explain what they do.',
+      question: '<p>A censoring model gives the probability that this person is still uncensored at each event time. Formula: w(t) = 1 / S<sub>c</sub>(t).</p>' +
+        table(['Event time', 'S<sub>c</sub>(t)'], times.map(function (t, i) { return [t, fmt(probs[i], 2)]; })),
+      inputs: [
+        { label: 'Weight at time ' + times[0], answer: w[0], tol: 0.01 },
+        { label: 'Weight at time ' + times[2], answer: w[2], tol: 0.02 },
+        { label: 'At time ' + times[2] + ', this person stands in for about how many people in total?', answer: w[2], tol: 0.15 }
+      ],
+      solution: '<p>Weights: ' + probs.map(function (p, i) { return '1 / ' + fmt(p, 2) + ' = ' + fmt(w[i], 3); }).join(', ') + '.</p>' +
+        '<p>At time ' + times[2] + ' only ' + fmt(probs[2] * 100, 0) + '% of people like this one are still uncensored, so this person counts for about <strong>' +
+        fmt(w[2], 1) + '</strong> people: themself plus those like them who were censored earlier. The weight grows over time as more similar people are censored.</p>'
+    };
+  };
+
+  /* Reading survreg output: time ratio and hazard ratio (theme 5) */
+  DRILLS.timeratio = function () {
+    var a = pick([-0.9, -0.7, -0.5, -0.3, 0.3, 0.4, 0.6, 0.8]);
+    var s = pick([0.5, 0.7, 0.8, 1.2, 1.5]);
+    var tr = Math.exp(a), hr = Math.exp(-a / s), med = pick([10, 20, 24, 36]);
+    return {
+      title: 'Read a Weibull model from survreg',
+      skill: 'You can turn survreg output into a time ratio and a hazard ratio.',
+      question: '<p>The event is death. A Weibull model from <code>survreg</code> gives:</p>' +
+        table(['', 'Value'], [['treatment', fmt(a, 2)], ['Scale (σ)', fmt(s, 1)]]) +
+        '<p>Time ratio = exp(α). Hazard ratio = exp(−α/σ). Shape γ = 1/σ. The median in the control group is <b>' + med + '</b> months.</p>',
+      inputs: [
+        { label: 'Time ratio', answer: tr, tol: 0.015 },
+        { label: 'Median with treatment (months)', answer: med * tr, tol: Math.max(0.15, 0.015 * med * tr) },
+        { label: 'Hazard ratio', answer: hr, tol: Math.max(0.015, 0.01 * hr) },
+        { label: 'The hazard over time', options: ['Rises (γ above 1)', 'Falls (γ below 1)'], answer: s < 1 ? 0 : 1 }
+      ],
+      solution: '<p>Time ratio = exp(' + fmt(a, 2) + ') = <b>' + fmt(tr, 2) + '</b>, so the median becomes ' + med + ' × ' + fmt(tr, 2) + ' = <b>' + fmt(med * tr, 1) + '</b> months.</p>' +
+        '<p>HR = exp(−(' + fmt(a, 2) + ') / ' + fmt(s, 1) + ') = <b>' + fmt(hr, 2) + '</b>. Shape = 1/' + fmt(s, 1) + ' = ' + fmt(1 / s, 2) + ', so the hazard ' + (s < 1 ? 'rises' : 'falls') + '.</p>' +
+        '<p>Treatment ' + (a > 0 ? 'lengthens survival: time ratio above 1, hazard ratio below 1' : 'shortens survival: time ratio below 1, hazard ratio above 1') + '.</p>'
+    };
+  };
+
+  /* Comparing parametric models with AIC (theme 5) */
+  DRILLS.aic = function () {
+    var names = ['Exponential', 'Weibull', 'Log-logistic'], k = [1, 2, 2];
+    var base = rnd(200, 900, 1), lo, aic, best, second;
+    do {
+      lo = [base + rnd(1, 9, 1), base + rnd(0, 7, 1), base + rnd(0, 7, 1)];
+      aic = lo.map(function (l, i) { return 2 * l + 2 * k[i]; });
+      best = aic.indexOf(Math.min.apply(null, aic));
+      second = sortNum(aic)[1] - aic[best];
+    } while (Math.abs(second - 2) < 0.3 || Math.abs(second - 4) < 0.3 || second < 0.2);
+    return {
+      title: 'Compare parametric models with AIC',
+      skill: 'You can compare parametric models with AIC.',
+      question: '<p>Three models are fitted to the same data. AIC = −2 log L + 2 × (number of parameters).</p>' +
+        table(['Model', 'log L', 'Parameters'], names.map(function (m, i) { return [m, '−' + fmt(lo[i], 1), k[i]]; })) +
+        '<p>Rule of thumb from the lecture: a difference below 2 means no real difference.</p>',
+      inputs: [
+        { label: 'AIC of the exponential model', answer: aic[0], tol: 0.06 },
+        { label: 'Model with the best AIC', options: names, answer: best },
+        { label: 'Is it clearly ahead of the second best (difference of 2 or more)?', options: ['Yes', 'No'], answer: second >= 2 ? 0 : 1 }
+      ],
+      solution: '<p>AIC: ' + names.map(function (m, i) { return m + ' ' + fmt(aic[i], 1); }).join(', ') + '. Lowest is best: <b>' + names[best] + '</b>, ahead by ' + fmt(second, 1) + '.</p>' +
+        '<p>AIC only <b>ranks</b> the models you tried. The best of three bad models is still bad, so check the fit in a plot as well.</p>'
+    };
+  };
+
+  /* Piecewise exponential model by hand (theme 6) */
+  DRILLS.piecewise = function () {
+    var pt = [pick([100, 200, 400]), pick([100, 200, 250])], d = [pick([10, 20, 30]), pick([5, 10, 15])];
+    var r = [d[0] / pt[0], d[1] / pt[1]];
+    var S = Math.exp(-(r[0] * 1 + r[1] * 1));
+    return {
+      title: 'Piecewise exponential model by hand',
+      skill: 'You can estimate a piecewise constant hazard.',
+      question: '<p>Follow up is cut into two intervals. The hazard is constant within each: rate = events / person time.</p>' +
+        table(['Interval', 'Events', 'Person years'], [['Year 0 to 1', d[0], pt[0]], ['Year 1 to 2', d[1], pt[1]]]) +
+        '<p>S(2) = exp(−H(2)), where H(2) = rate 1 × 1 year + rate 2 × 1 year.</p>',
+      inputs: [
+        { label: 'Rate in year 0 to 1 (3 decimals)', answer: r[0], tol: 0.003 },
+        { label: 'Rate in year 1 to 2 (3 decimals)', answer: r[1], tol: 0.003 },
+        { label: 'S(2)', answer: S, tol: 0.006 }
+      ],
+      solution: '<p>Rates: ' + d[0] + '/' + pt[0] + ' = <b>' + fmt(r[0], 3) + '</b> and ' + d[1] + '/' + pt[1] + ' = <b>' + fmt(r[1], 3) + '</b> per person year. H(2) = ' + fmt(r[0] + r[1], 3) + ', so S(2) = <b>' + fmt(S, 3) + '</b>.</p>' +
+        '<p>With one interval this is the exponential model. With one interval per event time it gives the Cox estimates.</p>'
+    };
+  };
+
+  /* Mixture cure model (theme 6) */
+  DRILLS.cure = function () {
+    var p = pick([0.2, 0.3, 0.4, 0.5]), s = pick([0.1, 0.2, 0.4, 0.5, 0.6]);
+    var S = p + (1 - p) * s;
+    return {
+      title: 'Survival in a cure model',
+      skill: 'You can calculate survival in a mixture cure model.',
+      question: '<p>In a mixture cure model S(t) = π + (1 − π) × S<sub>n</sub>(t). The cured share is π = <b>' + p + '</b>. Among those not cured, survival at 5 years is S<sub>n</sub>(5) = <b>' + s + '</b>.</p>',
+      inputs: [
+        { label: 'S(5) in the whole group', answer: S, tol: 0.006 },
+        { label: 'The level where the curve flattens out', answer: p, tol: 0.001 },
+        { label: 'Share of the 5 year survivors who are cured', answer: p / S, tol: 0.012 }
+      ],
+      solution: '<p>S(5) = ' + p + ' + ' + fmt(1 - p, 1) + ' × ' + s + ' = <b>' + fmt(S, 2) + '</b>. The curve flattens at π = <b>' + p + '</b>, because S<sub>n</sub> goes to 0.</p>' +
+        '<p>Cured share among the survivors: ' + p + ' / ' + fmt(S, 2) + ' = <b>' + fmt(p / S, 2) + '</b>. It is higher than π, since only those not cured leave.</p>'
+    };
+  };
+
+  /* Internal or external covariate (theme 7) */
+  DRILLS.internal = function () {
+    var cases = [
+      ['Blood pressure measured at every visit', 0, 'It is produced by the patient and exists only while the patient is alive and followed.'],
+      ['Onset of graft versus host disease after a transplant', 0, 'The patient has to be alive to develop it, and it reflects the disease process.'],
+      ['CD4 count in patients with HIV', 0, 'A biomarker is produced by the patient and stops existing at death.'],
+      ['Tumour size on repeated scans', 0, 'It can only be measured on a living patient and is part of the disease process.'],
+      ['Daily level of air pollution in the city', 1, 'It is the same whether the patient lives or not.'],
+      ['Age during follow up', 1, 'Once the birth date is known, age is known for every future day.'],
+      ['A dose schedule fixed before the study started', 1, 'It is known in advance and not affected by how the patient is doing.'],
+      ['Season of the year', 1, 'It does not depend on the patient at all.']
+    ];
+    var c = pick(cases);
+    return {
+      title: 'Internal or external covariate?',
+      skill: 'You can tell internal from external time-dependent covariates.',
+      question: '<p>A covariate changes during follow up: <b>' + c[0] + '</b>.</p>',
+      inputs: [
+        { label: 'Type', options: ['Internal', 'External'], answer: c[1] },
+        { label: 'Is a value still defined after the patient has died?', options: ['Yes', 'No'], answer: c[1] === 1 ? 0 : 1 }
+      ],
+      solution: '<p><b>' + (c[1] ? 'External' : 'Internal') + '.</b> ' + c[2] + '</p>' +
+        '<p>Test question: would the value still exist if the patient had died yesterday?</p>'
+    };
+  };
+
+  /* Immortal time: move the waiting time to the right group (theme 7) */
+  DRILLS.immortal = function () {
+    var d0 = pick([10, 20, 30]), d1 = pick([10, 20, 30]);
+    var p0 = pick([100, 200]), wait = pick([100, 200, 300]), p1 = pick([200, 400, 500]);
+    var naive = (d1 / (p1 + wait)) / (d0 / p0), right = (d1 / p1) / (d0 / (p0 + wait));
+    return {
+      title: 'Put the waiting time in the right group',
+      skill: 'You can show how immortal time makes a treatment look protective.',
+      question: '<p>Patients join a waiting list. Some get a transplant, others never do. Person years and deaths:</p>' +
+        table(['', 'Person years', 'Deaths'], [
+          ['Never transplanted', p0, d0],
+          ['Transplanted: time <b>before</b> the transplant', wait, 0],
+          ['Transplanted: time <b>after</b> the transplant', p1, d1]]) +
+        '<p>Rate = deaths / person years. Rate ratio = transplant rate / no transplant rate.</p>',
+      inputs: [
+        { label: 'Naive rate ratio ("ever transplanted" from day 0)', answer: naive, tol: 0.015 },
+        { label: 'Correct rate ratio (waiting time counted as not transplanted)', answer: right, tol: Math.max(0.015, 0.01 * right) },
+        { label: 'The naive analysis makes the transplant look', options: ['Better than it is', 'Worse than it is'], answer: 0 }
+      ],
+      solution: '<p>Naive: (' + d1 + '/' + (p1 + wait) + ') / (' + d0 + '/' + p0 + ') = <b>' + fmt(naive, 2) + '</b>. Correct: (' + d1 + '/' + p1 + ') / (' + d0 + '/' + (p0 + wait) + ') = <b>' + fmt(right, 2) + '</b>.</p>' +
+        '<p>The ' + wait + ' waiting years have 0 deaths <b>by construction</b>: anyone who died there never got a transplant. The naive analysis gives that safe time to the transplant group.</p>'
+    };
+  };
+
+  /* Joint model: effect of the current marker value (theme 7) */
+  DRILLS.joint = function () {
+    var a = pick([0.005, 0.008, 0.01, 0.02]), u = pick([10, 20, 50]);
+    var b0 = pick([100, 120, 150]), b1 = pick([-2, -1, 2, 3]), t = pick([2, 4, 5]);
+    return {
+      title: 'Read a joint model',
+      skill: 'You can read the two parts of a joint model.',
+      question: '<p>Longitudinal part, for one patient: m(t) = <b>' + b0 + ' ' + (b1 < 0 ? '− ' : '+ ') + Math.abs(b1) + 't</b> (t in years). Survival part: h(t) = h<sub>0</sub>(t) exp(α m(t)) with α = <b>' + a + '</b>.</p>',
+      inputs: [
+        { label: 'The underlying marker value m(' + t + ')', answer: b0 + b1 * t, tol: 0.05 },
+        { label: 'Hazard ratio for a marker value ' + u + ' units higher', answer: Math.exp(a * u), tol: 0.012 }
+      ],
+      solution: '<p>m(' + t + ') = ' + b0 + (b1 < 0 ? ' − ' : ' + ') + Math.abs(b1) + ' × ' + t + ' = <b>' + (b0 + b1 * t) + '</b>.</p>' +
+        '<p>HR = exp(' + a + ' × ' + u + ') = <b>' + fmt(Math.exp(a * u), 2) + '</b>: at any time, a patient whose <b>true current</b> value is ' + u + ' units higher has ' + fmt(100 * (Math.exp(a * u) - 1), 0) + '% higher hazard.</p>'
+    };
+  };
+
+  /* Risk sets for repeated events: AG vs PWP (theme 8) */
+  DRILLS.riskset = function () {
+    var ids = ['A', 'B', 'C', 'D', 'E'], people, day, ag, pwp;
+    do {
+      day = pick([30, 40, 50, 60]);
+      people = ids.map(function () {
+        var end = pick([25, 45, 70, 90, 100]), ev = [], n = pick([0, 1, 1, 2]);
+        while (ev.length < n) { var e = rnd(5, end - 1); if (ev.indexOf(e) < 0 && e !== day) ev.push(e); }
+        return { end: end, ev: sortNum(ev) };
+      });
+      ag = people.filter(function (p) { return p.end >= day; }).length;
+      pwp = people.filter(function (p) { return p.end >= day && p.ev.filter(function (e) { return e < day; }).length === 1; }).length;
+    } while (ag === pwp || pwp === 0);
+    return {
+      title: 'Who is at risk? Andersen–Gill and PWP',
+      skill: 'You can count the risk set for repeated events in the AG and PWP models.',
+      question: '<p>Five patients and their infections (days):</p>' +
+        table(['Patient', 'Infections on day', 'Followed to day'], people.map(function (p, i) { return [ids[i], p.ev.length ? p.ev.join(', ') : 'none', p.end]; })) +
+        '<p>Look at day <b>' + day + '</b>. AG: everyone still followed is at risk of an infection. PWP, second infection: only those still followed who have had exactly one.</p>',
+      inputs: [
+        { label: 'Number at risk on day ' + day + ' in the AG model', answer: ag, tol: 0 },
+        { label: 'Number at risk of a second infection in the PWP model', answer: pwp, tol: 0 }
+      ],
+      solution: '<p>Still followed on day ' + day + ': ' + ids.filter(function (x, i) { return people[i].end >= day; }).join(', ') + ' = <b>' + ag + '</b>. Of these, exactly one earlier infection: ' +
+        ids.filter(function (x, i) { return people[i].end >= day && people[i].ev.filter(function (e) { return e < day; }).length === 1; }).join(', ') + ' = <b>' + pwp + '</b>.</p>'
+    };
+  };
+
+  /* Start-stop rows for repeated events (theme 8) */
+  DRILLS.startstop = function () {
+    var e1 = rnd(5, 40), e2 = e1 + rnd(5, 40), end = e2 + rnd(5, 40);
+    var opts = [
+      '(0, ' + e1 + '] event · (' + e1 + ', ' + e2 + '] event · (' + e2 + ', ' + end + '] censored',
+      '(0, ' + e1 + '] event · (0, ' + e2 + '] event · (0, ' + end + '] censored',
+      '(0, ' + e1 + '] censored · (' + e1 + ', ' + e2 + '] event · (' + e2 + ', ' + end + '] event'
+    ];
+    var order = pick([[0, 1, 2], [1, 0, 2], [2, 1, 0], [1, 2, 0]]);
+    return {
+      title: 'From a patient history to rows',
+      skill: 'You can write a history of repeated events as start and stop rows.',
+      question: '<p>A patient has infections on days <b>' + e1 + '</b> and <b>' + e2 + '</b> and is followed to day <b>' + end + '</b>.</p>',
+      inputs: [
+        { label: 'Rows, with time counted from the start', options: order.map(function (i) { return opts[i]; }), answer: order.indexOf(0) },
+        { label: 'Number of events this patient adds in an AG model', answer: 2, tol: 0 },
+        { label: 'Gap time from the first to the second infection', answer: e2 - e1, tol: 0 }
+      ],
+      solution: '<p><b>' + opts[0] + '</b>. Each row starts where the last one stopped, and only the final row is censored.</p>' +
+        '<p>Gap time restarts the clock after each event: ' + e2 + ' − ' + e1 + ' = <b>' + (e2 - e1) + '</b> days.</p>'
+    };
+  };
+
+  /* Frailty multiplies the hazard (theme 8) */
+  DRILLS.frailty = function () {
+    var z = pick([0.5, 0.7, 1.4, 2, 2.5]), hr = pick([0.5, 0.6, 0.8]), b = pick([2, 4, 5, 10]);
+    return {
+      title: 'What a frailty does to the hazard',
+      skill: 'You can calculate a hazard with a frailty.',
+      question: '<p>h(t) = z × h<sub>0</sub>(t) × exp(βx). At this time the baseline hazard is <b>' + b + '</b> per 100 person years. The treatment HR is <b>' + hr + '</b>. A patient has frailty z = <b>' + z + '</b>.</p>',
+      inputs: [
+        { label: 'Hazard without treatment (per 100 person years)', answer: z * b, tol: 0.02 },
+        { label: 'Hazard with treatment (per 100 person years)', answer: z * b * hr, tol: 0.02 },
+        { label: 'Compared with an average person (z = 1), this person is', options: ['More prone to the event', 'Less prone to the event'], answer: z > 1 ? 0 : 1 }
+      ],
+      solution: '<p>Without: ' + z + ' × ' + b + ' = <b>' + fmt(z * b, 2) + '</b>. With: × ' + hr + ' = <b>' + fmt(z * b * hr, 2) + '</b>.</p>' +
+        '<p>The treatment HR compares people with the <b>same</b> frailty. That is why it is called a conditional hazard ratio.</p>'
+    };
+  };
+
+  /* Cause-specific or Fine-Gray (theme 9) */
+  DRILLS.csfg = function () {
+    var cases = [
+      ['Does smoking raise the rate of dementia among people who are still alive and free of dementia?', 0],
+      ['Does a new drug act on the biological process that causes relapse?', 0],
+      ['Is the exposure a cause of kidney failure, or do exposed people just die earlier?', 0],
+      ['What share of 80 year old patients will actually have a relapse within 10 years?', 1],
+      ['A clinic wants a risk score for the 5 year probability of a second fracture.', 1],
+      ['How many hip replacements will need a revision, given that many patients die first?', 1]
+    ];
+    var c = pick(cases);
+    return {
+      title: 'Cause-specific or Fine and Gray?',
+      skill: 'You can choose between cause-specific and Fine and Gray models.',
+      question: '<p>There is a competing event. The question is: <b>' + c[0] + '</b></p>',
+      inputs: [
+        { label: 'The question is about', options: ['Rate among those still event-free (cause)', 'Share who will have the event (prediction)'], answer: c[1] },
+        { label: 'Model', options: ['Cause-specific Cox model', 'Fine and Gray model'], answer: c[1] }
+      ],
+      solution: c[1] ? '<p>This asks how many will <b>actually</b> get the event, so people who die first must count as people who never get it: <b>cumulative incidence</b> and the <b>Fine and Gray</b> model.</p>'
+        : '<p>This asks what drives the event <b>among those who can still have it</b>: a <b>cause-specific</b> Cox model, with competing events treated as censored.</p>'
+    };
+  };
+
+  /* State probabilities one step at a time: Aalen-Johansen (theme 9) */
+  DRILLS.states = function () {
+    var a = pick([0.2, 0.3, 0.4]), b = pick([0.1, 0.2]), c = pick([0.1, 0.2, 0.25]);
+    var p1 = 1 - a - b, p2 = a, p3 = b;
+    var q1 = p1 * (1 - a - b), q2 = p1 * a + p2 * (1 - c), q3 = p3 + p1 * b + p2 * c;
+    return {
+      title: 'Where are the patients after two periods?',
+      skill: 'You can calculate state probabilities in an illness–death model.',
+      question: '<p>Everyone starts in <b>Transplant</b>. In each period:</p>' +
+        table(['From', 'To', 'Probability'], [['Transplant', 'Recovery', a], ['Transplant', 'Relapse/death', b], ['Recovery', 'Relapse/death', c]]) +
+        '<p>Those who do not move stay where they are. Relapse/death cannot be left.</p>',
+      inputs: [
+        { label: 'In Transplant after 1 period', answer: p1, tol: 0.003 },
+        { label: 'In Transplant after 2 periods', answer: q1, tol: 0.006 },
+        { label: 'In Recovery after 2 periods', answer: q2, tol: 0.006 },
+        { label: 'In Relapse/death after 2 periods', answer: q3, tol: 0.006 }
+      ],
+      solution: '<p>After 1: ' + fmt(p1, 2) + ', ' + fmt(p2, 2) + ', ' + fmt(p3, 2) + '.</p>' +
+        '<p>After 2: Transplant ' + fmt(p1, 2) + ' × ' + fmt(1 - a - b, 2) + ' = <b>' + fmt(q1, 3) + '</b>. Recovery = new ' + fmt(p1 * a, 3) + ' + those who stayed ' + fmt(p2 * (1 - c), 3) + ' = <b>' + fmt(q2, 3) + '</b>. Relapse/death is the rest, <b>' + fmt(q3, 3) + '</b>.</p>' +
+        '<p>The Aalen–Johansen estimator does this at every event time. The three numbers always add up to 1.</p>'
+    };
+  };
+
+  /* A random drill from the whole app (theme 10) */
+  DRILLS.mixed = function () {
+    var names = Object.keys(DRILLS).filter(function (k) { return k !== 'mixed'; });
+    var d = DRILLS[pick(names)]();
+    return { title: 'Mixed practice: ' + d.title, skill: d.skill, question: d.question, inputs: d.inputs, solution: d.solution };
+  };
 
   /* ── rendering ─────────────────────────────────────────────────────── */
-
   function render(box) {
-
     var name = box.getAttribute('data-drill');
-
     if (!DRILLS[name]) { box.textContent = 'Unknown drill: ' + name; return; }
-
     var d = DRILLS[name]();
-
     box.innerHTML = '';
-
     box.appendChild(h('div', { 'class': 'drill-title' }, '🧮 ' + d.title));
-
     box.appendChild(h('div', { 'class': 'drill-question' }, d.question));
 
-
-
     var form = h('div', { 'class': 'drill-inputs' });
-
     var fields = d.inputs.map(function (inp) {
-
       var row = h('label', { 'class': 'drill-row' });
-
       row.appendChild(h('span', { 'class': 'drill-label' }, inp.label));
-
       var field;
-
       if (inp.options) {
-
         field = h('select', { 'class': 'form-select form-select-sm drill-select' });
-
         field.appendChild(h('option', { value: '' }, 'Choose …'));
-
         inp.options.forEach(function (o, i) { field.appendChild(h('option', { value: String(i) }, o)); });
-
       } else {
-
         field = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off' });
-
       }
-
       row.appendChild(field);
-
       var mark = h('span', { 'class': 'drill-mark' });
-
       row.appendChild(mark);
-
       form.appendChild(row);
-
       return { inp: inp, field: field, mark: mark };
-
     });
-
     box.appendChild(form);
 
-
-
     var btns = h('div', { 'class': 'drill-buttons' });
-
     var check = h('button', { type: 'button', 'class': 'btn btn-sm btn-primary' }, 'Check');
-
     var show = h('button', { type: 'button', 'class': 'btn btn-sm btn-outline-secondary' }, 'Show solution');
-
     var again = h('button', { type: 'button', 'class': 'btn btn-sm btn-outline-secondary' }, 'New problem ↻');
-
     btns.appendChild(check); btns.appendChild(show); btns.appendChild(again);
-
     box.appendChild(btns);
 
-
-
     var sol = h('div', { 'class': 'drill-solution' }, d.solution);
-
     sol.style.display = 'none';
-
     box.appendChild(sol);
 
-
-
     var counted = false;
-
     var winBox = h('div', { 'class': 'win-note' });
-
     winBox.style.display = 'none';
-
     box.insertBefore(winBox, sol);
 
-
-
     check.addEventListener('click', function () {
-
       var allRight = true;
-
       fields.forEach(function (f) {
-
         var raw = f.field.value.replace(',', '.').replace('×10', 'e').trim();
-
         if (raw === '') { f.mark.textContent = ''; allRight = false; return; }
-
         var ok = f.inp.options ? parseInt(raw, 10) === f.inp.answer
-
                                : close(parseFloat(raw), f.inp.answer, f.inp.tol);
-
         f.mark.textContent = ok ? '✓' : '✗';
-
         f.mark.className = 'drill-mark ' + (ok ? 'ok' : 'bad');
-
         if (!ok) allRight = false;
-
       });
-
       if (allRight && !counted && window.STA310_WINS) {
-
         counted = true;
-
         var nSolved = window.STA310_WINS.drillSolved(name, d.skill);
-
         winBox.textContent = 'All correct. ' + (d.skill ? d.skill + ' ' : '') +
-
           '(' + nSolved + (nSolved === 1 ? ' problem' : ' problems') + ' of this type solved.)';
-
         winBox.style.display = 'block';
-
       }
-
     });
-
     show.addEventListener('click', function () {
-
       sol.style.display = sol.style.display === 'none' ? 'block' : 'none';
-
       show.textContent = sol.style.display === 'none' ? 'Show solution' : 'Hide solution';
-
       typeset(sol);
-
     });
-
     again.addEventListener('click', function () { render(box); });
-
     typeset(box);
-
   }
-
-
 
   function init() {
-
     document.querySelectorAll('.drill').forEach(render);
-
   }
-
   if (document.readyState === 'loading') {
-
     document.addEventListener('DOMContentLoaded', init);
-
   } else {
-
     init();
-
   }
-
 })();
-
 </script>
-
 <script>window.STA310_EPISODES = [{"id": "lecture1", "title": "Lecture 1 · The people who left early", "minutes": 17}];</script>
 
 <script>
@@ -4055,8 +4844,8 @@ window.STA310_TOPICS = [
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./theme9.html" class="pagination-link" aria-label="9 · Competing risks">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">9 · Competing risks</span>
+      <a href="./theme9.html" class="pagination-link" aria-label="9 · Competing risks and multistate models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">9 · Competing risks and multistate models</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
