@@ -442,3 +442,15 @@ h2.topic-status-reviewed  { background: #fff3cd; border-radius: 4px; padding: 0.
 h2.topic-status-confident { background: #d4edda; border-radius: 4px; padding: 0.2rem 0.5rem; }
 h2.topic-status-reviewed::after  { content: " · Reviewed"; font-size: 0.6em; color: #7a5b00; font-weight: 600; }
 h2.topic-status-confident::after { content: " · Confident"; font-size: 0.6em; color: #155724; font-weight: 600; }
+
+/* Phone: wide tables, long answer options and formulas scroll or wrap instead of widening the page */
+@media (max-width: 767px) {
+  main table { display: block; overflow-x: auto; max-width: 100%; }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  .drill-row { flex-wrap: wrap; min-width: 0; }
+  .drill-inputs { grid-template-columns: minmax(0, 1fr); }
+  .drill-label { flex: 1 1 100%; min-width: 0; }
+  .drill-select { width: 100%; min-width: 0; }
+  .read-output td:first-child { white-space: normal; }
+  mjx-container:not([display="true"]) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+}
